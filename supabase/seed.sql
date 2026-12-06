@@ -60,3 +60,9 @@ insert into public.pub_investment_totals (cumulative_amount, investment_count) v
 
 insert into public.applications (type, applicant_name, email, payload, kvkk_consent_at)
 values ('startup', 'Örnek Başvuran', 'basvuran@example.test', '{"not":"örnek başvuru"}', now());
+
+-- Örnek sync tabloları (task 2.4)
+insert into public.referrals (yonetim_id, startup_id, title, summary)
+values ('00000000-0000-4000-8000-0000000d0001', '00000000-0000-4000-8000-00000000c001', 'Örnek fırsat', 'Örnek fırsat özeti.');
+insert into public.startup_progress (startup_id, current_stage, overdue_step_count)
+values ('00000000-0000-4000-8000-00000000c001', 'Örnek aşama', 1);

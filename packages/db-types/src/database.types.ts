@@ -141,6 +141,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"referrals": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"link_url": string | null,"responded_at": string | null,"response": Database["public"]['Enums']["referral_response"] | null,"startup_id": string,"summary": string | null,"title": string,"updated_at": string,"yonetim_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"link_url"?: string | null,"responded_at"?: string | null,"response"?: Database["public"]['Enums']["referral_response"] | null,"startup_id": string,"summary"?: string | null,"title": string,"updated_at"?: string,"yonetim_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"link_url"?: string | null,"responded_at"?: string | null,"response"?: Database["public"]['Enums']["referral_response"] | null,"startup_id"?: string,"summary"?: string | null,"title"?: string,"updated_at"?: string,"yonetim_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referrals_startup_id_fkey"
+      columns: ["startup_id"]
+isOneToOne: false
+      referencedRelation: "startups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"startup_progress": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"current_stage": string | null,"id": string,"last_kpi_entry_at": string | null,"next_deadline_at": string | null,"overdue_step_count": number,"reported_at": string,"startup_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"current_stage"?: string | null,"id"?: string,"last_kpi_entry_at"?: string | null,"next_deadline_at"?: string | null,"overdue_step_count"?: number,"reported_at"?: string,"startup_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"current_stage"?: string | null,"id"?: string,"last_kpi_entry_at"?: string | null,"next_deadline_at"?: string | null,"overdue_step_count"?: number,"reported_at"?: string,"startup_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "startup_progress_startup_id_fkey"
+      columns: ["startup_id"]
+isOneToOne: true
+      referencedRelation: "startups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"startups": {
                   Row: {
                     "contact_email": string | null,"created_at": string,"created_by": string | null,"id": string,"membership": Database["public"]['Enums']["membership_kind"],"name": string,"panel_enabled": boolean,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null,"yonetim_org_id": string
@@ -214,7 +254,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "application_status": "new"|"in_review"|"accepted"|"rejected","application_type": "startup"|"map_listing"|"independent_startup","membership_kind": "studio"|"independent"|"none","user_role": "admin"|"startup"|"member"
+            "application_status": "new"|"in_review"|"accepted"|"rejected","application_type": "startup"|"map_listing"|"independent_startup","membership_kind": "studio"|"independent"|"none","referral_response": "interested"|"declined","user_role": "admin"|"startup"|"member"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -334,7 +374,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "application_status": ["new", "in_review", "accepted", "rejected"],"application_type": ["startup", "map_listing", "independent_startup"],"membership_kind": ["studio", "independent", "none"],"user_role": ["admin", "startup", "member"]
+            "application_status": ["new", "in_review", "accepted", "rejected"],"application_type": ["startup", "map_listing", "independent_startup"],"membership_kind": ["studio", "independent", "none"],"referral_response": ["interested", "declined"],"user_role": ["admin", "startup", "member"]
           }
         }
 } as const
