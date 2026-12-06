@@ -31,7 +31,7 @@ describe('tokens.json', () => {
 });
 
 describe('tokens.css', () => {
-  const light = declarations(out.tokensCss, ':root');
+  const light = declarations(out.tokensCss, ':root, [data-theme="light"]');
   const dark = declarations(out.tokensCss, '[data-theme="dark"]');
 
   it('has every colour token in both themes', () => {
@@ -93,7 +93,7 @@ describe('theme.css', () => {
 
   it('exposes only the allowed spacing steps', () => {
     const steps = [...out.themeCss.matchAll(/--spacing-(\d+):/g)].map((m) => Number(m[1]));
-    expect(steps).toEqual([4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128]);
+    expect(steps).toEqual([0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128]);
   });
 
   it('has breakpoints and the dark variant', () => {

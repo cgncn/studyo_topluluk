@@ -5,7 +5,7 @@ describe('generate', () => {
   it('produces empty but valid outputs for an empty tokens file', () => {
     const out = generate({});
     expect(out.tokensCss).toContain('[data-theme="dark"] {\n}');
-    expect(out.themeCss).toContain('@theme {\n}');
+    expect(out.themeCss).toContain('@theme inline {\n}');
     expect(out.tokensTs).toContain('export const tokens =');
   });
 
