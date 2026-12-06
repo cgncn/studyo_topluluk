@@ -36,3 +36,17 @@
   - Mobil satır yüksekliği tasarım sisteminde verilmiyor; display-xl 40/48 ve display-l 32/40 olarak h1 ve h2 çiftlerinden alındı. Değiştirmek istersen söyle.
   - `html lang="tr"` için henüz HTML kökü yok; Görev 1.2'deki /styleguide giriş sayfasına ve Görev 4.1'deki site layout'una eklenecek. Büyük harfe çevirmede i/ı doğrulaması o zaman tarayıcıda yapılacak.
   - `--spacing-*` yalnız 4…128 adımlarını içeriyor (space-0 temada yok); Tailwind varsayılan renk, spacing, text ve radius ölçekleri `initial` ile kapatıldı.
+
+## Görev 1.2: Temel bileşenler — tamamlandı
+
+- Sonuç: `packages/ui` içinde 14 bileşen (Logo, Button, Header, TextField, Select, VentureCard, StageBadge, DataTable, BarChart, Tabs, Toast, Modal, EmptyState, Skeleton) TypeScript React olarak yazıldı; plana ek olarak Checkbox, Card, Badge, Sidebar, ThemeToggle, KanbanBoard, LineChart, DateText, NumberText eklendi. Stil Tailwind 4 sınıflarıyla ve Görev 1.1 temasıyla; `bundle.css` kopyalanmadı.
+- Prop uyumu: `src/contract.typecheck.ts`, 14 bileşenin prop tiplerini `docs/design-system/components/index.d.ts` ile birebir eşitlik olarak denetliyor (bir alan eklenince `pnpm typecheck` kırılıyor, denendi).
+- `apps/girisim-paneli` artık React + Vite + React Router + Tailwind uygulaması; `/styleguide` tüm bileşenleri önce açık, sonra koyu tema panelinde gösteriyor. `index.html` `lang="tr"` taşıyor. Tarayıcıda iki tema, yazı tipleri ve Türkçe büyük harf (IĞÜŞ) doğrulandı.
+- Testler (77 geçiyor): her bileşen için render testi ve axe-core erişilebilirlik testi (ihlal yok); Modal Escape, odak tuzağı ve odağı geri verme; Tabs ok tuşları; Kanban klavyeyle taşıma; DateText `06/12/2026`; NumberText `18,810,000 TL`.
+- Notlar:
+  - Tema düzeltmeleri (Görev 1.1 çıktısında): `tokens.css` açık değerleri artık `:root, [data-theme="light"]` altında, ve `theme.css` `@theme inline` kullanıyor; böylece bir koyu sayfa içinde açık panel (ve tersi) doğru çalışıyor. `--spacing-0` de temaya eklendi, çünkü `m-0`/`p-0` olmadan Tailwind sıfır boşluk üretemiyor.
+  - axe-core jsdom'da renk kontrastını hesaplayamaz; kontrast Görev 1.1'deki token testleriyle güvence altında.
+  - Logo şimdilik `packages/ui/src/assets` altındaki geçici el izi PNG'lerini kullanıyor; tek değişiklik noktası `src/logo-assets.ts`.
+  - Header mobilde (768 px altı) logo + etiketli "Menü" düğmesi gösteriyor. Sidebar bağlantıları düz `<a>`; React Router ile kullanırken `onClick` verilecek.
+  - KanbanBoard kontrollü: ebeveyn `onMove` ile durumu tutar. Klavyede Boşluk alır, ok tuşları taşır, Boşluk/Escape bırakır (Escape taşımayı geri almaz).
+  - Küçük tasarım ölçüleri (44 px dokunma hedefi, 120 px textarea, 72 px header) tokenlarda olmadığı için köşeli parantezli değerle yazıldı.

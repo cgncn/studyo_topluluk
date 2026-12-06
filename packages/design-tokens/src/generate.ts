@@ -78,7 +78,7 @@ export const SEMANTIC_COLORS = [
 ] as const;
 
 /** Spacing steps exposed to Tailwind. */
-export const THEME_SPACING = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128] as const;
+export const THEME_SPACING = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128] as const;
 
 /** Mobile sizes from 04-tipografi.md; line heights reuse the h1 and h2 pairs (40/48, 32/40). */
 export const MOBILE_TEXT = {
@@ -146,7 +146,7 @@ export function generate(tokens: TokensFile): GeneratedOutputs {
   });
   const noMotion = Object.keys(MOTION).map((k) => `${v(`motion-${k}`)}: 0ms;`);
 
-  let tokensCss = HEADER + block(':root', root);
+  let tokensCss = HEADER + block(':root, [data-theme="light"]', root);
   tokensCss += `\n${block('[data-theme="dark"]', dark)}`;
   const media = (query: string, lines: string[]): string =>
     `\n@media (${query}) {\n  :root {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }\n}\n`;
@@ -214,7 +214,7 @@ export function generate(tokens: TokensFile): GeneratedOutputs {
   }
   const content = breakpoints.find((t) => t.name === 'content-max');
   if (content) theme.push(`--container-content: var(${v('content-max')});`);
-  let themeCss = HEADER + block('@theme', theme);
+  let themeCss = HEADER + block('@theme inline', theme);
   themeCss += '\n@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));\n';
 
   // ---- ts/tokens.ts
