@@ -15,3 +15,12 @@
   - `packages/db-types/src/database.types.ts` üretilmiş dosyadır, Prettier dışında tutulur.
   - Yerel portlar varsayılan (API 54321, DB 54322, Studio 54323).
 - Bekleyen: yonetim deposunda aynı iş, Görev 0.4'ten sonra; portlar Topluluk'unkilerle çakışmayacak.
+
+## Görev 0.3: Tasarım tokenları paketi iskeleti — tamamlandı
+
+- Sonuç: `packages/design-tokens` içinde `tokens.json` (boş `{}`), `src/build.ts` ve `src/generate.ts` var. `pnpm build` `dist/css/tokens.css`, `dist/css/theme.css` ve `dist/ts/tokens.ts` üretiyor. Vitest testleri: boş girdi, açık/koyu eşleme, değişiklikte çıktının değişmesi.
+- `apps/site` ve `apps/girisim-paneli` paketi workspace bağımlılığı olarak alıyor ve `src/styles.css` içinde `tokens.css` ile `theme.css` import ediyor; uygulamalarda sabit renk kodu yok.
+- Notlar:
+  - Build `tsx` ile çalışıyor (sabit sürüm); `dist/` git'te yok, `pnpm build` ile üretiliyor.
+  - Üreteç `docs/design-system/tokens.json` biçimini (color.tokens, spacing, radius, shadow, breakpoint, zIndex, type.families) şimdiden tanıyor. Semantik tema adları, metin stilleri, hareket değişkenleri ve reduced-motion Görev 1.1'de eklenecek.
+  - Tailwind henüz kurulu değil; `@import 'tailwindcss'` satırı kurulunca `styles.css`'e eklenecek.
