@@ -709,7 +709,7 @@ Bu adımları Çağan yapar; Sonnet hesap açmaz, anahtar girmez, production'a d
 | K8 | Supabase secrets: Ortam değişkenleri tablosunda "Supabase secrets" yazanlar, her projeye kendi değeriyle | İlgili görev öncesi |
 | K9 | SYNC\_SECRET üret: en az 32 baytlık rastgele değer; iki projeye aynı değeri gir | Görev 2.4 production öncesi |
 | K10 | Migration'ları production'a uygula: her depoda supabase link, sonra supabase db push | Her veritabanı görevi merge edildikten sonra |
-| K11 | İlk admin: Yönetim panelinde ve Topluluk'ta ayrı ayrı kayıt ol, iki projenin Supabase Studio'sunda kendi profiles.role değerini admin yap | Yönetim için Aşama 3, Topluluk için Aşama 4 |
+| K11 | İlk admin: Yönetim projesinde Supabase Studio'dan kendini davet et, Topluluk'ta sitede kayıt ol; iki projede de profiles.role değerini Studio'dan admin yap. Yönetim projesinde Auth ayarlarındaki "Allow new users to sign up" seçeneğini kapat | Yönetim için Aşama 3, Topluluk için Aşama 4 |
 | K12 | Cloudflare hesabı ve dört Pages projesi: yönetim paneli, ana site, girişim paneli, melek ağı sitesi; her biri kendi deposuna bağlı | Yönetim Aşama 3, site Aşama 4, girişim paneli Aşama 6 |
 | K13 | Ana site Pages projesi için deploy hook oluştur, adresini Yönetim projesinin secrets'ına yaz | Görev 4.6 öncesi |
 | K14 | Alan adları: ana site, girişim paneli için alt alan, yönetim paneli için ayrı alt alan, melek ağı sitesi için ayrı alan; Cloudflare'de DNS. Yönetim paneli adresi sitede hiçbir yerde geçmez | Aşama 4 öncesi |
