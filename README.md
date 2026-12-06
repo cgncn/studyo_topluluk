@@ -20,6 +20,20 @@ cp .env.example .env   # değerleri yerelde doldur; .env commit edilmez
 | `pnpm test`      | Vitest testleri                    |
 | `pnpm build`     | Tüm paketleri derler               |
 
+## Yerel Supabase
+
+Yerel veritabanı için Docker uyumlu bir konteyner yöneticisi gerekir (Docker Desktop, Colima, OrbStack gibi); yöneticinin çalışıyor olması gerekir. Supabase CLI `devDependencies` içinde gelir, ayrıca kurmana gerek yok.
+
+```bash
+pnpm db:start   # yerel Supabase'i açar; ilk çalıştırmada imajları indirir
+pnpm db:reset   # migration'ları ve seed.sql'i baştan uygular
+pnpm db:types   # packages/db-types/src/database.types.ts dosyasını üretir
+pnpm db:test    # supabase/tests altındaki pgTAP testlerini çalıştırır
+pnpm db:stop    # yerel Supabase'i kapatır
+```
+
+`pnpm db:start` bitince Supabase Studio `http://127.0.0.1:54323` adresinde açılır. Yerel API `http://127.0.0.1:54321`, veritabanı `54322` portundadır. Yönetim deposu farklı portlar kullanır; iki yerel Supabase aynı anda çalışabilir.
+
 ## Yapı
 
 - `apps/site`: Astro ana site
