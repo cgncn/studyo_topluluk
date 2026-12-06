@@ -1,0 +1,172 @@
+{
+  "manifestVersion": 3,
+  "name": "Stüdyo Tasarım Sistemi",
+  "namespace": "Studyo",
+  "files": [
+    "01-marka-stratejisi.md",
+    "02-logo.md",
+    "03-renk.md",
+    "04-tipografi.md",
+    "05-grid-ve-geometri.md",
+    "06-arayuz-ve-web.md",
+    "07-grafik-varliklar-ve-gorsel-dil.md",
+    "08-hareket-ve-ses.md",
+    "09-marka-mimarisi.md",
+    "10-girisim-gelistirme.md",
+    "11-sozel-kimlik.md",
+    "12-uygulamalar.md",
+    "13-dosyalar-ve-yonetisim.md",
+    "14-dogrulama-ve-yol-haritasi.md",
+    "assets/Logos/README.md",
+    "components/BarChart/README.md",
+    "components/Button/README.md",
+    "components/DataTable/README.md",
+    "components/EmptyState/README.md",
+    "components/Header/README.md",
+    "components/Logo/README.md",
+    "components/Modal/README.md",
+    "components/Select/README.md",
+    "components/Skeleton/README.md",
+    "components/StageBadge/README.md",
+    "components/Tabs/README.md",
+    "components/TextField/README.md",
+    "components/Toast/README.md",
+    "components/VentureCard/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Logo",
+      "group": "Marka",
+      "summary": "Stüdyo logosunu el izi amblemi ve stüdyo. wordmark'ı ile basar; layout horizontal, vertical, mark veya word."
+    },
+    {
+      "name": "Button",
+      "group": "Aksiyon",
+      "summary": "Sayfanın asıl eylemi için primary, ikincil eylem için secondary, metin bağlantısı gibi eylem için tertiary."
+    },
+    {
+      "name": "Header",
+      "group": "Navigasyon",
+      "summary": "Sitenin üst menüsü: logo solda, menü sağda, en sonda tek primary çağrı."
+    },
+    {
+      "name": "TextField",
+      "group": "Form",
+      "summary": "Etiketli tek satır veya çok satır metin alanı; ipucu ve hata mesajı taşır."
+    },
+    {
+      "name": "Select",
+      "group": "Form",
+      "summary": "Etiketli açılır liste; kısa ve sabit seçenek kümeleri için."
+    },
+    {
+      "name": "VentureCard",
+      "group": "İçerik",
+      "summary": "Portföydeki bir girişimi gösteren kart: görsel, kod, sektör, aşama, ad, açıklama, ilişki ifadesi."
+    },
+    {
+      "name": "StageBadge",
+      "group": "İçerik",
+      "summary": "Bir girişimin portföy aşamasını renk, nokta ve kelimeyle gösterir."
+    },
+    {
+      "name": "DataTable",
+      "group": "Veri",
+      "summary": "Yatırımcı ve ekip için analitik tablo; sayılar sağa dayalı ve tabular rakamlı."
+    },
+    {
+      "name": "BarChart",
+      "group": "Veri",
+      "summary": "Yatay çubuk grafik; tek vurgulanan seri brand, diğerleri chart-base."
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigasyon",
+      "summary": "Aynı sayfadaki eş düzey içerikler arasında geçiş; aktif sekme brand alt çizgi."
+    },
+    {
+      "name": "Toast",
+      "group": "Geri bildirim",
+      "summary": "Kısa, kendiliğinden kaybolan bildirim; ikon + metin + semantik renk."
+    },
+    {
+      "name": "Modal",
+      "group": "Geri bildirim",
+      "summary": "Akışı durduran karar penceresi; başlık, açıklama ve en fazla iki eylem."
+    },
+    {
+      "name": "EmptyState",
+      "group": "Geri bildirim",
+      "summary": "Liste boşken kısa açıklama ve sıradaki eylemi gösterir; üstte küçük vermilyon el izi."
+    },
+    {
+      "name": "Skeleton",
+      "group": "Geri bildirim",
+      "summary": "İçerik yüklenirken kartın iskeletini gösterir."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "el-izi-vermilyon.png",
+        "el-izi-beyaz.png",
+        "el-izi-derin-su.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/el-izi-vermilyon.png",
+          "id": "ab643955f0406edb7edd7f3c71386c03"
+        },
+        {
+          "path": "assets/Logos/el-izi-beyaz.png",
+          "id": "505e4ddcf0d2a87ba55096f41cd91d7a"
+        },
+        {
+          "path": "assets/Logos/el-izi-derin-su.png",
+          "id": "1df860618cca45b974edfd3b1b5bec7a"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logos/el-izi-beyaz.png": {
+        "store": "blob",
+        "id": "505e4ddcf0d2a87ba55096f41cd91d7a",
+        "bytes": 119520,
+        "type": "image/png"
+      },
+      "assets/Logos/el-izi-derin-su.png": {
+        "store": "blob",
+        "id": "1df860618cca45b974edfd3b1b5bec7a",
+        "bytes": 119523,
+        "type": "image/png"
+      },
+      "assets/Logos/el-izi-vermilyon.png": {
+        "store": "blob",
+        "id": "ab643955f0406edb7edd7f3c71386c03",
+        "bytes": 119525,
+        "type": "image/png"
+      }
+    },
+    "blobBytesUsed": 358568
+  }
+}

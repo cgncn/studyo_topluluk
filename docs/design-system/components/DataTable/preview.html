@@ -1,0 +1,12 @@
+<!-- @dsCard group="Veri" height=260 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>DataTable</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var S = window.Studyo, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'st-stack'},h(S.DataTable,{caption:'Örnek veri; gerçek portföy değildir.',columns:[{key:'p',label:'Proje'},{key:'s',label:'Aşama',render:function(v){return h(S.StageBadge,{stage:v});}},{key:'k',label:'Skor',numeric:true}],rows:[{p:'Project 001',s:'research',k:42},{p:'Project 002',s:'validation',k:68},{p:'Project 003',s:'building',k:84}]})));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Geri bildirim" height=330 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Toast</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var S = window.Studyo, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'st-stack'},h(S.Toast,{tone:'success',title:'Başvurun alındı'},'Bir hafta içinde dönüş yapacağız.'),h(S.Toast,{tone:'warning'},'Dosya 10 MB sınırına yakın.'),h(S.Toast,{tone:'error',title:'Gönderilemedi'},'Bağlantını kontrol edip yeniden dene.'),h(S.Toast,{tone:'info',onClose:function(){}},'Yeni çağrı dönemi 15/01/2027 tarihinde açılıyor.')));
+</script>
+</body>
+</html>

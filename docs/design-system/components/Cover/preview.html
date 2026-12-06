@@ -1,0 +1,49 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Stüdyo</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-text); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .brand { fill:var(--brand); }
+  .tint { fill:var(--porsuk-200); }
+  .deep { fill:var(--surface-inverse); }
+  .mark { fill:var(--mark); }
+  .rule { stroke:var(--line-strong); stroke-width:1; }
+  .words { position:absolute; left:var(--space-32); bottom:var(--space-32); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:120px; line-height:.92; font-weight:700; letter-spacing:-.03em; color:var(--ink); }
+  .tag { margin:var(--space-12) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      brand (Porsuk) 192x272 bled off the top, the largest · surface-inverse (derin su) 176x160 bled off the right · porsuk-200 tint 96x64 satellite · mark (vermilyon) one disc r=24 on the derin su block, the iz
+  arrangement one tall Porsuk slab with satellites; bottoms on y=256 (space-32 above the edge); space-16 gutters
+  pattern     a few hairlines, from "İsviçre grid, gölge yerine ince kenarlık": four line-strong rules at a space-24 pitch crossing the tint and the slab
+  scales      sides in space-8 multiples; gutters space-16; pitch space-24; radius-none on blocks (editoryal), the disc is the only round form
+-->
+<rect class="brand" x="16" y="-16" width="192" height="272"/>
+<rect class="tint" x="224" y="48" width="96" height="64"/>
+<rect class="deep" x="224" y="128" width="272" height="128"/>
+<circle class="mark" cx="400" cy="192" r="24"/>
+<line class="rule" x1="0" y1="24" x2="480" y2="24"/>
+<line class="rule" x1="208" y1="48" x2="480" y2="48"/>
+<line class="rule" x1="208" y1="72" x2="480" y2="72"/>
+<line class="rule" x1="208" y1="96" x2="480" y2="96"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Stüdyo</h1>
+<p class="tag">To create is human. Porsuk ve ilk iz.</p>
+</div>
+</div>
+</body>
+</html>

@@ -13,10 +13,16 @@
     "./css/tokens.css": "./dist/css/tokens.css",
     "./css/theme.css": "./dist/css/theme.css",
     "./ts": "./dist/ts/tokens.ts",
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./css/fonts.css": "./dist/css/fonts.css"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
     "tsx": "4.23.15"
+  },
+  "dependencies": {
+    "@fontsource/figtree": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/montserrat": "5.3.1"
   }
 }

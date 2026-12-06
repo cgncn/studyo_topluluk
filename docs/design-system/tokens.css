@@ -1,0 +1,232 @@
+/* Stüdyo Tasarım Sistemi — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #ffffff; /* Varsayılan sayfa zemini. Krem değil saf beyaz; koyu temada derin su. */
+  --surface-raised: #ffffff; /* Kart, menü, popover zemini; açık temada surface ile aynı, ayrım line ile yapılır. */
+  --surface-subtle: #f1f5f5; /* Sakin bölüm bantları, tablo başlık satırı dışı ikincil alanlar. */
+  --surface-tint: #e3ebeb; /* Porsuk sisi: vurgulu bölüm, afiş zemini, seçili satır. */
+  --surface-inverse: #0f2629; /* Ters zemin: footer, koyu kampanya alanı, kartvizit arka yüzü. */
+  --ink: #0f2629; /* Ana metin. surface, surface-raised, surface-subtle, surface-tint üzerinde 13:1 üstü (iki tema). */
+  --ink-muted: #5d696a; /* İkincil metin, açıklama, meta. Aynı dört zeminde 4.7:1 üstü. */
+  --ink-inverse: #ffffff; /* surface-inverse üstündeki metin. */
+  --brand: #0e6466; /* Porsuk: ana marka rengi, birincil aksiyon dolgusu, vurgulu metin ve bağlantı. Açık zeminlerde 5.3:1 üstü. */
+  --brand-hover: #035556; /* Birincil aksiyon hover. */
+  --brand-active: #004445; /* Birincil aksiyon pressed. */
+  --on-brand: #ffffff; /* brand dolgusu üstündeki metin ve ikon; açık temada beyaz 6.9:1, koyu temada derin su 7.6:1. */
+  --mark: #e4472b; /* Vermilyon el izi. Yalnız amblem, odak halkası ve tek bir grafik vurgu; metin ya da buton dolgusu değildir. brand veya brand-tint dışı renkli zeminde kullanma. */
+  --mark-on-brand: #ffffff; /* brand (Porsuk) zemini üstünde el izi beyaz olur; vermilyon orada 1.73:1 kalır. */
+  --line: #d4e1e3; /* Varsayılan 1px kenarlık, ayraç, tablo çizgisi (dekoratif). */
+  --line-strong: #778384; /* Form alanı ve kontrol kenarlığı; zeminlere karşı 3:1 üstü. */
+  --focus-ring: #e4472b; /* 2px klavye odak halkası, 2px offset. Tüm zeminlerde 3:1 üstü; el izinin işlevsel tekrarı. */
+  --disabled: #bdcacc; /* Pasif kontrol dolgusu; metni ink-muted. */
+  --success: #28634c; /* Başarı metni ve ikonu; success-bg üzerinde. */
+  --success-bg: #e9f2ec; /* Başarı bildirimi zemini. */
+  --warning: #8c5d12; /* Uyarı metni ve ikonu; warning-bg üzerinde. */
+  --warning-bg: #fcf1d9; /* Uyarı bildirimi zemini. */
+  --error: #b42318; /* Hata metni ve ikonu; error-bg üzerinde. Vermilyon mark ile karıştırılmaz: hata her zaman ikon + metin taşır. */
+  --error-bg: #fce8e6; /* Hata bildirimi zemini. */
+  --info: #355d7a; /* Bilgi metni ve ikonu; info-bg üzerinde. */
+  --info-bg: #e8eff5; /* Bilgi bildirimi zemini. */
+  --chart-base: #649c9d; /* Grafikte vurgulanmayan seriler; vurgulanan seri brand. Vurgu ile ayrım: açık temada 2.24:1, koyu temada 3.69:1; vurgu ayrıca değer etiketiyle belirtilir. */
+  --porsuk-50: #e3ebeb; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-100: #c3d6d6; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-200: #93b9b9; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-300: #649c9d; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-400: #387f80; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-500: #0e6466; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. Ana marka değeri. */
+  --porsuk-600: #035556; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-700: #004445; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-800: #043233; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --porsuk-900: #072021; /* Porsuk ham ölçeği; arayüzde doğrudan değil, semantik tokenlar üzerinden kullan. */
+  --neutral-0: #ffffff; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-50: #edfafb; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-100: #e4f1f3; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-200: #d4e1e3; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-300: #bdcacc; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-400: #98a4a6; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-500: #778384; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-600: #5d696a; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-700: #454f51; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-800: #2d3839; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --neutral-900: #0f2629; /* Derin su tonlu nötr ölçek; semantik tokenların kaynağı. */
+  --vermilion-500: #e4472b; /* Orijinal First Mark vermilyonu. mark ile aynı değer; baskıda fiziksel proof ile eşlenir. */
+  --shadow-none: none; /* Varsayılan. */
+  --shadow-sm: 0 1px 3px rgba(15,38,41,0.08); /* Hafif ayrım, hover kart. */
+  --shadow-md: 0 4px 12px rgba(15,38,41,0.10); /* Popover, menü, toast. */
+  --shadow-lg: 0 12px 32px rgba(15,38,41,0.14); /* Modal. */
+}
+[data-theme="dark"] {
+  --surface: #0b1d1f;
+  --surface-raised: #12292c;
+  --surface-subtle: #163235;
+  --surface-tint: #1b3a3d;
+  --surface-inverse: #e3ebeb;
+  --ink: #eaf2f2;
+  --ink-muted: #a3b4b5;
+  --ink-inverse: #0f2629;
+  --brand: #7fb5b5;
+  --brand-hover: #a3cfcf;
+  --brand-active: #c3d6d6;
+  --on-brand: #0b1d1f;
+  --mark: #e4472b;
+  --mark-on-brand: #ffffff;
+  --line: #2b4346;
+  --line-strong: #6e8a8c;
+  --focus-ring: #e4472b;
+  --disabled: #2d3839;
+  --success: #7ccb9f;
+  --success-bg: #133026;
+  --warning: #e5b35c;
+  --warning-bg: #33280f;
+  --error: #ff8a7a;
+  --error-bg: #3a1612;
+  --info: #8eb8d8;
+  --info-bg: #14283a;
+  --chart-base: #2f5355;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.45);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+}
+:root {
+  --space-0: 0px; /* Sıfır. */
+  --space-4: 4px; /* Temel birim; ikon ile metin arası. */
+  --space-8: 8px; /* Ana modül; yakın ilişkili öğeler. */
+  --space-12: 12px; /* Küçük bileşen içi. */
+  --space-16: 16px; /* Bileşen içi boşluk, mobil gutter. */
+  --space-20: 20px; /* Form alanları arası, buton yatay padding. */
+  --space-24: 24px; /* Kart padding, masaüstü gutter, mobil margin. */
+  --space-32: 32px; /* Gruplar arası. */
+  --space-40: 40px; /* Tablet margin. */
+  --space-48: 48px; /* Büyük gruplar. */
+  --space-64: 64px; /* Masaüstü margin, mobil bölüm boşluğu. */
+  --space-80: 80px; /* Tablet bölüm boşluğu. */
+  --space-96: 96px; /* Masaüstü bölüm boşluğu. */
+  --space-128: 128px; /* Geniş bölüm ayrımı. */
+  --radius-none: 0px; /* Editoryal alan, afiş, görsel. */
+  --radius-xs: 2px; /* Küçük etiket, badge. */
+  --radius-sm: 4px; /* Buton, input. */
+  --radius-md: 8px; /* Kart, popover. */
+  --radius-lg: 12px; /* Modal, panel. */
+  --radius-full: 9999px; /* Avatar, durum noktası. Kapsül buton yok. */
+  --bp-tablet: 768px; /* Tablet başlangıcı; 8 sütun, 40px margin, 24px gutter. */
+  --bp-desktop: 1024px; /* Masaüstü başlangıcı; 12 sütun, 64px margin, 24px gutter. */
+  --content-max: 1440px; /* Masaüstü maksimum içerik genişliği. */
+  --z-header: 100; /* Yapışkan üst menü. */
+  --z-popover: 200; /* Popover, menü. */
+  --z-modal: 300; /* Modal ve arka örtü. */
+  --z-toast: 400; /* Toast. */
+  --font-display: "Montserrat", Arial, sans-serif;
+  --font-text: "Figtree", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --text-wordmark: 700 32px/40px var(--font-display); /* Yalnız logo yazısı: küçük harf, geniş tracking, sondaki nokta. Metin olarak dizilmez, vektör master kullanılır. */
+  --text-display-xl: 700 64px/70px var(--font-display); /* Kapak, kampanya başlığı. */
+  --text-display-l: 700 48px/56px var(--font-display); /* Hero başlığı. */
+  --text-h1: 700 40px/48px var(--font-display); /* Sayfa başlığı. */
+  --text-h2: 700 32px/40px var(--font-display); /* Bölüm başlığı. */
+  --text-h3: 700 24px/32px var(--font-display); /* Alt bölüm, kart başlığı büyük. */
+  --text-h4: 500 20px/28px var(--font-display); /* Kart başlığı, grup başlığı. */
+  --text-body-l: 400 18px/28px var(--font-text); /* Giriş paragrafı, manifesto. */
+  --text-body-m: 400 16px/24px var(--font-text); /* Varsayılan gövde metni; satır 55–75 karakter. */
+  --text-body-s: 400 14px/20px var(--font-text); /* Yardımcı metin, tablo verisi. */
+  --text-label: 500 14px/20px var(--font-text); /* Form etiketi, buton metni. */
+  --text-caption: 500 12px/16px var(--font-text); /* Görsel altı, meta. */
+  --text-overline: 500 11px/16px var(--font-text); /* Bölüm etiketi BÜYÜK HARF; yalnız kısa etiketlerde. */
+  --text-code: 400 14px/20px var(--font-mono); /* Proje kodu, teknik notasyon, FIG. 001. */
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 70px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.h4 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body-l {
+  font-family: var(--font-text);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-m {
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-s {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+.overline {
+  font-family: var(--font-text);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
