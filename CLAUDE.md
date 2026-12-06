@@ -1,0 +1,17 @@
+# Proje kuralları
+- Dil: arayüz metinleri Türkçe. Kod, değişken ve commit mesajları İngilizce.
+- Tarih gösterimi her yerde gün/ay/yıl (DD/MM/YYYY). Sayılar: binlik ayıracı virgül, ondalık nokta.
+- Renk, yazı tipi ve boşluk değerleri yalnızca packages/design-tokens'tan gelir; sabit renk kodu yazma.
+- Tasarım kuralları docs/design-system/ altındadır. Vermilyon (mark) yalnız el izi, odak halkası ve sayfada tek grafik vurgu; metin, buton, grafik serisi ya da durum rengi olmaz.
+- Kapsül buton, gradient, glow, cam efekti ve emoji yok. İkonlar lucide-react.
+- Türkçe arayüz metninde "sen" hitabı; "yaratmak", "yaratan", "var etmek" kullanılmaz. Örnek içerik "örnek" diye işaretlenir.
+- Para birimi sayıdan sonra yazılır: 18,810,000 TL.
+- Veritabanı değişikliği yalnızca supabase/migrations altında yeni bir migration ile yapılır; eski migration düzenlenmez.
+- Her yeni tabloda RLS açık olur ve supabase/tests altında RLS testi yazılır.
+- Ana site yalnızca public_* görünümlerinden okur; kişi tablolarına doğrudan erişmez.
+- Bu depo iki sistemden biridir: Topluluk ya da Yönetim. Diğer sistemin veritabanına doğrudan bağlanma; veri yalnızca sync-contract'ta tanımlı senkron fonksiyonlarından geçer.
+- Yatırımcı bilgisi, yatırım çağrısı veya açık tur bilgisi hiçbir sayfada gösterilmez.
+- Gizli anahtar, .env dosyası veya gerçek kişisel veri asla commit edilmez.
+- Hesap açma, ödeme, production deploy ve DNS işlemleri yapılmaz; gerekiyorsa kullanıcıya söyle.
+- Bir görev bitince: pnpm lint, pnpm typecheck, pnpm test çalıştır ve sonuçları raporla.
+- Görev kapsamı dışına çıkma; eksik bir karar varsa dur ve sor.
