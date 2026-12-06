@@ -1,0 +1,12 @@
+<!-- @dsCard group="Geri bildirim" height=300 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>EmptyState</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var S = window.Studyo, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'st-stack'},h(S.EmptyState,{title:'Henüz bir girişim yok',action:h(S.Button,{variant:'secondary'},'İlk fikri ekle')},'Araştırma aşamasındaki fikirler burada listelenir.')));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Veri" height=260 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>BarChart</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var S = window.Studyo, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'st-stack'},h(S.BarChart,{title:'Aylık görüşme sayısı',source:'Temsili veri; performans verisi değildir.',data:[{label:'M1',value:8},{label:'M2',value:12},{label:'M3',value:9},{label:'M4',value:15},{label:'M5',value:21,highlight:true},{label:'M6',value:18}]})));
+</script>
+</body>
+</html>

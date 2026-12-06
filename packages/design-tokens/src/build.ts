@@ -16,3 +16,4 @@ const write = (file: string, content: string): void => {
 write('css/tokens.css', out.tokensCss);
 write('css/theme.css', out.themeCss);
 write('ts/tokens.ts', out.tokensTs);
+write('css/fonts.css', out.fontsCss);

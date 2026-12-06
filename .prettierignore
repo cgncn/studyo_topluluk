@@ -7,3 +7,4 @@ supabase/.temp
 CLAUDE.md
 packages/db-types/src/database.types.ts
 supabase/config.jsonc
+packages/design-tokens/tokens.json

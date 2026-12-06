@@ -1,0 +1,12 @@
+<!-- @dsCard group="Aksiyon" height=120 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Button</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var S = window.Studyo, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'st-row'},h(S.Button,{icon:'→'},'Girişimlerimizi keşfet'),h(S.Button,{variant:'secondary'},'Yaklaşımımız'),h(S.Button,{variant:'tertiary'},'Tüm yazılar →'),h(S.Button,{disabled:true},'Pasif'),h(S.Button,{loading:true},'Gönderiliyor')));
+</script>
+</body>
+</html>
