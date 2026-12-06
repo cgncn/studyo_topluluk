@@ -23,16 +23,198 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            [_ in never]: never
+            "applications": {
+                  Row: {
+                    "applicant_name": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"kvkk_consent_at": string | null,"payload": NonNullable<Json>,"status": Database["public"]['Enums']["application_status"],"tracking_code": string,"type": Database["public"]['Enums']["application_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applicant_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"kvkk_consent_at"?: string | null,"payload"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["application_status"],"tracking_code"?: string,"type": Database["public"]['Enums']["application_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "applicant_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"kvkk_consent_at"?: string | null,"payload"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["application_status"],"tracking_code"?: string,"type"?: Database["public"]['Enums']["application_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_path": string | null,"bio": string | null,"city": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"github_url": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"kvkk_consent_at": string | null,"linkedin_url": string | null,"profile_public": boolean,"role": Database["public"]['Enums']["user_role"],"startup_id": string | null,"suspended_at": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id": string,"instagram_url"?: string | null,"kvkk_consent_at"?: string | null,"linkedin_url"?: string | null,"profile_public"?: boolean,"role"?: Database["public"]['Enums']["user_role"],"startup_id"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"x_url"?: string | null
+                  }
+                  Update: {
+                    "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id"?: string,"instagram_url"?: string | null,"kvkk_consent_at"?: string | null,"linkedin_url"?: string | null,"profile_public"?: boolean,"role"?: Database["public"]['Enums']["user_role"],"startup_id"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"x_url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_startup_id_fkey"
+      columns: ["startup_id"]
+isOneToOne: false
+      referencedRelation: "startups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pub_events": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"ends_at": string | null,"id": string,"participant_count": number,"starts_at": string | null,"title": string,"type": string,"updated_at": string,"venue": string | null,"yonetim_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"id"?: string,"participant_count"?: number,"starts_at"?: string | null,"title": string,"type"?: string,"updated_at"?: string,"venue"?: string | null,"yonetim_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"id"?: string,"participant_count"?: number,"starts_at"?: string | null,"title"?: string,"type"?: string,"updated_at"?: string,"venue"?: string | null,"yonetim_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pub_investment_totals": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"cumulative_amount": number,"id": string,"investment_count": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"cumulative_amount"?: number,"id"?: string,"investment_count"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"cumulative_amount"?: number,"id"?: string,"investment_count"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pub_investments": {
+                  Row: {
+                    "closed_year": number,"company_name": string,"created_at": string,"created_by": string | null,"id": string,"updated_at": string,"yonetim_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_year": number,"company_name": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"updated_at"?: string,"yonetim_id": string
+                  }
+                  Update: {
+                    "closed_year"?: number,"company_name"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"updated_at"?: string,"yonetim_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pub_news": {
+                  Row: {
+                    "body_markdown": string | null,"cover_path": string | null,"created_at": string,"created_by": string | null,"id": string,"published_at": string | null,"slug": string,"title": string,"updated_at": string,"yonetim_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_markdown"?: string | null,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"published_at"?: string | null,"slug": string,"title": string,"updated_at"?: string,"yonetim_id": string
+                  }
+                  Update: {
+                    "body_markdown"?: string | null,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"published_at"?: string | null,"slug"?: string,"title"?: string,"updated_at"?: string,"yonetim_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pub_projects": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string,"repo_url": string | null,"sector": string | null,"stage": string | null,"team_size": number | null,"updated_at": string,"yonetim_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"repo_url"?: string | null,"sector"?: string | null,"stage"?: string | null,"team_size"?: number | null,"updated_at"?: string,"yonetim_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"repo_url"?: string | null,"sector"?: string | null,"stage"?: string | null,"team_size"?: number | null,"updated_at"?: string,"yonetim_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pub_startups": {
+                  Row: {
+                    "address": string | null,"contact_email": string | null,"created_at": string,"created_by": string | null,"id": string,"lat": number | null,"lng": number | null,"name": string,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null,"yonetim_org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"name": string,"sector"?: string | null,"studio_member"?: boolean,"updated_at"?: string,"website"?: string | null,"yonetim_org_id": string
+                  }
+                  Update: {
+                    "address"?: string | null,"contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"name"?: string,"sector"?: string | null,"studio_member"?: boolean,"updated_at"?: string,"website"?: string | null,"yonetim_org_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"startups": {
+                  Row: {
+                    "contact_email": string | null,"created_at": string,"created_by": string | null,"id": string,"membership": Database["public"]['Enums']["membership_kind"],"name": string,"panel_enabled": boolean,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null,"yonetim_org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"membership"?: Database["public"]['Enums']["membership_kind"],"name": string,"panel_enabled"?: boolean,"sector"?: string | null,"studio_member"?: boolean,"updated_at"?: string,"website"?: string | null,"yonetim_org_id": string
+                  }
+                  Update: {
+                    "contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"membership"?: Database["public"]['Enums']["membership_kind"],"name"?: string,"panel_enabled"?: boolean,"sector"?: string | null,"studio_member"?: boolean,"updated_at"?: string,"website"?: string | null,"yonetim_org_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Views: {
-            [_ in never]: never
+            "public_counters": {
+                  Row: {
+                    "metric": string | null,"updated_at": string | null,"value": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"public_events": {
+                  Row: {
+                    "ends_at": string | null,"id": string,"participant_count": number,"starts_at": string | null,"title": string,"type": string,"updated_at": string,"venue": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "ends_at"?: string | null,"id"?: string | null,"participant_count"?: number | null,"starts_at"?: string | null,"title"?: string | null,"type"?: string | null,"updated_at"?: string | null,"venue"?: string | null
+                         }
+                        Update: {
+                           "ends_at"?: string | null,"id"?: string | null,"participant_count"?: number | null,"starts_at"?: string | null,"title"?: string | null,"type"?: string | null,"updated_at"?: string | null,"venue"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"public_projects": {
+                  Row: {
+                    "id": string,"name": string,"repo_url": string | null,"sector": string | null,"stage": string | null,"team_size": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "id"?: string | null,"name"?: string | null,"repo_url"?: string | null,"sector"?: string | null,"stage"?: string | null,"team_size"?: number | null,"updated_at"?: string | null
+                         }
+                        Update: {
+                           "id"?: string | null,"name"?: string | null,"repo_url"?: string | null,"sector"?: string | null,"stage"?: string | null,"team_size"?: number | null,"updated_at"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"public_startups": {
+                  Row: {
+                    "address": string | null,"contact_email": string | null,"lat": number | null,"lng": number | null,"name": string,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "address"?: string | null,"contact_email"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
+                         }
+                        Update: {
+                           "address"?: string | null,"contact_email"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never
           }
           Enums: {
-            [_ in never]: never
+            "application_status": "new"|"in_review"|"accepted"|"rejected","application_type": "startup"|"map_listing"|"independent_startup","membership_kind": "studio"|"independent"|"none","user_role": "admin"|"startup"|"member"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -152,7 +334,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "application_status": ["new", "in_review", "accepted", "rejected"],"application_type": ["startup", "map_listing", "independent_startup"],"membership_kind": ["studio", "independent", "none"],"user_role": ["admin", "startup", "member"]
           }
         }
 } as const

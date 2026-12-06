@@ -50,3 +50,17 @@
   - Header mobilde (768 px altı) logo + etiketli "Menü" düğmesi gösteriyor. Sidebar bağlantıları düz `<a>`; React Router ile kullanırken `onClick` verilecek.
   - KanbanBoard kontrollü: ebeveyn `onMove` ile durumu tutar. Klavyede Boşluk alır, ok tuşları taşır, Boşluk/Escape bırakır (Escape taşımayı geri almaz).
   - Küçük tasarım ölçüleri (44 px dokunma hedefi, 120 px textarea, 72 px header) tokenlarda olmadığı için köşeli parantezli değerle yazıldı.
+
+## Görev 2.2: Topluluk çekirdek tabloları ve public görünümler — tamamlandı
+
+- Sonuç: `supabase/migrations/20261206130000_core_tables_and_public_views.sql` şunları oluşturuyor: profiles, startups, applications ve pub_projects, pub_events, pub_news, pub_startups, pub_investment_totals, pub_investments tabloları; public_startups, public_events, public_projects, public_counters görünümleri. Hepsinde RLS açık. pub_ tablolarında hiçbir kullanıcı rolüne (admin dahil) yazma ya da okuma yetkisi yok; yalnızca service role (sync-in) yazar.
+- Kullanıcı kaydı: yeni kullanıcıya trigger ile `role = member` profili açılıyor. Üye yalnızca kendi profilini düzenler; `role`, `startup_id`, `suspended_at` değişikliği için trigger yalnızca admin'e (ve auth.uid() olmayan service role'e) izin veriyor.
+- Görünümler: anon yalnızca `public_*` görünümlerini okuyabiliyor; tablolara doğrudan erişim "permission denied". `public_startups` yalnızca name, sector, address, lat, lng, website, contact_email, studio_member, updated_at veriyor. `public_counters` uzun biçimde (metric, value, updated_at): members (profiles satır sayısı), events, participants, applications, projects. Açık ve çözülen talep sayıları Görev 6.5'te yeni satır olarak eklenecek.
+- Başvurular: anon (ve giriş yapmış kullanıcı) `kvkk_consent_at` doluysa ve `status = new` ise ekleyebiliyor; okuma ve karar yalnızca admin. Başvuru sonrası takip kodu için `tracking_code` sütunu hazır (Görev 4.3 bunu bir fonksiyonla döndürecek; anon doğrudan okuyamaz).
+- Testler: `supabase/tests/rls_core.test.sql` (pgTAP, 48 kontrol; anon, üye, girişimci, admin, askıdaki kullanıcı, service role). Ayrıca yerel REST üzerinden anon anahtarıyla elle denendi: görünümler okunuyor, profiles, pub_news ve applications reddediliyor. `pnpm db:reset`, `db:test`, `db:types`, lint, typecheck, test hatasız.
+- seed.sql: yalnızca "örnek" kayıtlar; beş yerel test kullanıcısı (admin, iki girişimci, iki üye; parola `yerel-test-sifresi`, yalnızca yerel).
+- Notlar ve kararlar:
+  - Plan tablosundaki "profile_public ise profili herkes okur" kuralı, anon'un tablolara hiç dokunmaması kuralıyla çakışıyordu; herkese açık profil için `public_profiles` görünümü Görev 4.7'de eklenecek.
+  - Topluluk'ta `applications.type` değerleri startup, map_listing, independent_startup. Yonetim tarafındaki enum'da independent_startup henüz yok; Görev 6.7'de eklenecek.
+  - pub_ tablolarının sütunları planda ayrıntılı verilmediği için "herkese açık alanlar" ilkesine göre ben tanımladım (Görev 2.4 şemayla birlikte gözden geçirir). Yatırım tabloları yatırımcı ve şirket bazında tutar alanı içermiyor.
+  - `startups` tablosunu Topluluk'ta yalnızca admin ve kendi girişiminin kullanıcısı okur; yazma yalnızca sync-in'dedir.
