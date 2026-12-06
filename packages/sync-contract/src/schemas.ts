@@ -1,0 +1,179 @@
+import { z } from 'zod';
+
+/**
+ * Bumped on every breaking change of the push or pull shape. Both sides send it in the
+ * x-sync-version header and inside the body; a request with another value is rejected.
+ */
+export const CONTRACT_VERSION = '1';
+
+/**
+ * Every object is strict: a field that is not listed here is rejected, so personal data
+ * cannot travel by accident. Only `applications` (pull) carries a name and e-mail, because
+ * an application form is personal by nature.
+ */
+const strict = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
+
+const id = z.uuid();
+const text = z.string().max(20_000);
+const shortText = z.string().max(500);
+const nullableShort = shortText.nullable();
+
+// ------------------------------------------------------------------ push: Yonetim -> Topluluk
+
+export const pushProject = strict({
+  yonetim_id: id,
+  name: shortText.min(1),
+  sector: nullableShort,
+  stage: nullableShort,
+  team_size: z.number().int().min(0).nullable(),
+  repo_url: z.url().max(2000).nullable(),
+});
+
+export const pushEvent = strict({
+  yonetim_id: id,
+  type: shortText.min(1),
+  title: shortText.min(1),
+  starts_at: z.iso.datetime({ offset: true }).nullable(),
+  ends_at: z.iso.datetime({ offset: true }).nullable(),
+  venue: nullableShort,
+  participant_count: z.number().int().min(0),
+});
+
+export const pushNews = strict({
+  yonetim_id: id,
+  title: shortText.min(1),
+  slug: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .max(200),
+  body_markdown: text.nullable(),
+  cover_path: nullableShort,
+  published_at: z.iso.datetime({ offset: true }).nullable(),
+});
+
+/** Map listing of an Eskisehir startup; contact_email must be a corporate address. */
+export const pushStartupListing = strict({
+  yonetim_org_id: id,
+  name: shortText.min(1),
+  sector: nullableShort,
+  address: nullableShort,
+  lat: z.number().min(-90).max(90).nullable(),
+  lng: z.number().min(-180).max(180).nullable(),
+  website: z.url().max(2000).nullable(),
+  contact_email: z.email().max(320).nullable(),
+  studio_member: z.boolean(),
+});
+
+/** Cumulative figures only: no per-company amount, no investor. */
+export const pushInvestmentTotals = strict({
+  cumulative_amount: z.number().min(0),
+  investment_count: z.number().int().min(0),
+});
+
+export const pushInvestment = strict({
+  yonetim_id: id,
+  company_name: shortText.min(1),
+  closed_year: z.number().int().min(2000).max(2100),
+});
+
+/** Startup record, badge and panel decision (Topluluk `startups`). */
+export const pushStartup = strict({
+  yonetim_org_id: id,
+  name: shortText.min(1),
+  sector: nullableShort,
+  website: z.url().max(2000).nullable(),
+  contact_email: z.email().max(320).nullable(),
+  studio_member: z.boolean(),
+  membership: z.enum(['studio', 'independent', 'none']),
+  panel_enabled: z.boolean(),
+});
+
+/** An opportunity card forwarded to a startup (Topluluk `referrals`). */
+export const pushReferral = strict({
+  yonetim_id: id,
+  yonetim_org_id: id,
+  title: shortText.min(1),
+  summary: text.nullable(),
+  link_url: z.url().max(2000).nullable(),
+});
+
+/** Decision on an application; `application_id` is the id of the record in Topluluk. */
+export const pushApplicationDecision = strict({
+  application_id: id,
+  status: z.enum(['in_review', 'accepted', 'rejected']),
+});
+
+/**
+ * A push carries any subset of the collections. A collection that is present is the full
+ * set of published records: sync-in upserts them and deletes the ones missing from it.
+ * `startups`, `referrals` and `application_decisions` are upserts only (nothing is deleted):
+ * a startup that is taken off is switched with `panel_enabled` / `membership`, not removed.
+ */
+export const pushBody = strict({
+  version: z.literal(CONTRACT_VERSION),
+  projects: z.array(pushProject).max(5000).optional(),
+  events: z.array(pushEvent).max(5000).optional(),
+  news: z.array(pushNews).max(5000).optional(),
+  listings: z.array(pushStartupListing).max(5000).optional(),
+  investment_totals: pushInvestmentTotals.optional(),
+  investments: z.array(pushInvestment).max(5000).optional(),
+  startups: z.array(pushStartup).max(5000).optional(),
+  referrals: z.array(pushReferral).max(5000).optional(),
+  application_decisions: z.array(pushApplicationDecision).max(5000).optional(),
+});
+
+export type PushBody = z.infer<typeof pushBody>;
+
+// ------------------------------------------------------------------ pull: Topluluk -> Yonetim
+
+export const pullApplication = strict({
+  id,
+  type: z.enum(['startup', 'map_listing', 'independent_startup']),
+  applicant_name: shortText.nullable(),
+  email: z.string().max(320).nullable(),
+  payload: z.record(z.string(), z.unknown()),
+  status: z.enum(['new', 'in_review', 'accepted', 'rejected']),
+  created_at: z.iso.datetime({ offset: true }),
+  updated_at: z.iso.datetime({ offset: true }),
+});
+
+/** Summary per startup, no free text. */
+export const pullStartupProgress = strict({
+  yonetim_org_id: id,
+  current_stage: nullableShort,
+  last_kpi_entry_at: z.iso.datetime({ offset: true }).nullable(),
+  overdue_step_count: z.number().int().min(0),
+  next_deadline_at: z.iso.datetime({ offset: true }).nullable(),
+  reported_at: z.iso.datetime({ offset: true }),
+});
+
+export const pullReferralUpdate = strict({
+  yonetim_id: id,
+  response: z.enum(['interested', 'declined']),
+  responded_at: z.iso.datetime({ offset: true }),
+});
+
+export const pullRequestCount = strict({
+  metric: shortText.min(1),
+  value: z.number().int().min(0),
+});
+
+/** Body of a sync-out request; `since` is signed together with the rest of the body. */
+export const pullRequest = strict({
+  version: z.literal(CONTRACT_VERSION),
+  since: z.iso.datetime({ offset: true }).nullable(),
+});
+
+export type PullRequest = z.infer<typeof pullRequest>;
+
+export const pullBody = strict({
+  version: z.literal(CONTRACT_VERSION),
+  generated_at: z.iso.datetime({ offset: true }),
+  member_count: z.number().int().min(0),
+  applications: z.array(pullApplication),
+  startup_progress: z.array(pullStartupProgress),
+  referral_updates: z.array(pullReferralUpdate),
+  request_counts: z.array(pullRequestCount),
+});
+
+export type PullBody = z.infer<typeof pullBody>;

@@ -1,0 +1,118 @@
+// Receives a signed push from Yonetim and writes the pub_ tables, startups, referrals and decisions.
+// Auth is the HMAC signature (verify_jwt is off for this function); it uses the service role.
+import { createClient } from '@supabase/supabase-js';
+import { pushBody } from '../../../packages/sync-contract/src/index.ts';
+import { authenticate, json } from '../_shared/http.ts';
+
+type Row = Record<string, unknown>;
+
+Deno.serve(async (req) => {
+  const auth = await authenticate(req);
+  if ('error' in auth) return auth.error;
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(auth.body);
+  } catch {
+    return json(400, { error: 'invalid-json' });
+  }
+  const parsed = pushBody.safeParse(raw);
+  if (!parsed.success) {
+    return json(400, {
+      error: 'invalid-body',
+      issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), code: i.code })),
+    });
+  }
+  const push = parsed.data;
+
+  const db = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    {
+      auth: { persistSession: false },
+    },
+  );
+  const counts: Record<string, number> = {};
+  const fail = (step: string, error: { message: string }) =>
+    json(500, { error: 'write-failed', step, detail: error.message, counts });
+
+  // Upsert the full set by its Yonetim id, then delete what is no longer in it.
+  async function mirror(table: string, key: string, rows: Row[]): Promise<Response | null> {
+    if (rows.length > 0) {
+      const { error } = await db.from(table).upsert(rows, { onConflict: key });
+      if (error) return fail(table, error);
+    }
+    const keep = rows.map((r) => r[key] as string);
+    let del = db.from(table).delete();
+    del = keep.length > 0 ? del.not(key, 'in', `(${keep.join(',')})`) : del.not(key, 'is', null);
+    const { error } = await del;
+    if (error) return fail(`${table}:delete`, error);
+    counts[table] = rows.length;
+    return null;
+  }
+
+  const sets: [string, string, Row[] | undefined][] = [
+    ['pub_projects', 'yonetim_id', push.projects],
+    ['pub_events', 'yonetim_id', push.events],
+    ['pub_news', 'yonetim_id', push.news],
+    ['pub_startups', 'yonetim_org_id', push.listings],
+    ['pub_investments', 'yonetim_id', push.investments],
+  ];
+  for (const [table, key, rows] of sets) {
+    if (!rows) continue;
+    const failed = await mirror(table, key, rows);
+    if (failed) return failed;
+  }
+
+  if (push.investment_totals) {
+    const { data, error } = await db.from('pub_investment_totals').select('id').limit(1);
+    if (error) return fail('pub_investment_totals', error);
+    const write = data?.[0]
+      ? db.from('pub_investment_totals').update(push.investment_totals).eq('id', data[0].id)
+      : db.from('pub_investment_totals').insert(push.investment_totals);
+    const { error: writeError } = await write;
+    if (writeError) return fail('pub_investment_totals', writeError);
+    counts.pub_investment_totals = 1;
+  }
+
+  if (push.startups?.length) {
+    const { error } = await db
+      .from('startups')
+      .upsert(push.startups, { onConflict: 'yonetim_org_id' });
+    if (error) return fail('startups', error);
+    counts.startups = push.startups.length;
+  }
+
+  if (push.referrals?.length) {
+    const orgIds = [...new Set(push.referrals.map((r) => r.yonetim_org_id))];
+    const { data, error } = await db
+      .from('startups')
+      .select('id, yonetim_org_id')
+      .in('yonetim_org_id', orgIds);
+    if (error) return fail('referrals:startups', error);
+    const byOrg = new Map((data ?? []).map((s) => [s.yonetim_org_id as string, s.id as string]));
+    const unknown = orgIds.filter((id) => !byOrg.has(id));
+    if (unknown.length > 0)
+      return json(422, { error: 'unknown-startup', yonetim_org_ids: unknown, counts });
+    const rows = push.referrals.map(({ yonetim_org_id, ...r }) => ({
+      ...r,
+      startup_id: byOrg.get(yonetim_org_id),
+    }));
+    const { error: upsertError } = await db
+      .from('referrals')
+      .upsert(rows, { onConflict: 'yonetim_id' });
+    if (upsertError) return fail('referrals', upsertError);
+    counts.referrals = rows.length;
+  }
+
+  for (const decision of push.application_decisions ?? []) {
+    const { error } = await db
+      .from('applications')
+      .update({ status: decision.status })
+      .eq('id', decision.application_id);
+    if (error) return fail('application_decisions', error);
+    counts.application_decisions = (counts.application_decisions ?? 0) + 1;
+  }
+
+  return json(200, { ok: true, counts });
+});
