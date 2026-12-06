@@ -6,6 +6,17 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "build": "tsx src/build.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "exports": {
+    "./css/tokens.css": "./dist/css/tokens.css",
+    "./css/theme.css": "./dist/css/theme.css",
+    "./ts": "./dist/ts/tokens.ts",
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15"
   }
 }
