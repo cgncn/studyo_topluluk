@@ -37,7 +37,6 @@ function HandArrow() {
 
 /** Single sign-in window (task 4B.8): providers that are switched on, then the e-mail link. */
 export default function Giris() {
-  const db = browserClient();
   const [providers, setProviders] = useState<ProviderId[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +60,7 @@ export default function Giris() {
   const withProvider = async (provider: ProviderId) => {
     setFailure(null);
     setBusy(provider);
-    const { error: e } = await db.auth.signInWithOAuth({
+    const { error: e } = await browserClient().auth.signInWithOAuth({
       provider,
       options: { redirectTo: redirectTo(window.location.origin) },
     });
@@ -84,7 +83,7 @@ export default function Giris() {
     }
     setError(null);
     setBusy('email');
-    const { error: e } = await db.auth.signInWithOtp({
+    const { error: e } = await browserClient().auth.signInWithOtp({
       email: parsed.data,
       options: { emailRedirectTo: redirectTo(window.location.origin), shouldCreateUser: true },
     });
