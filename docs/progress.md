@@ -1,5 +1,9 @@
 # İlerleme kaydı
 
+## sync-in ve sync-out: yeni secret API anahtarı
+
+- `sync-in` ve `sync-out` veritabanına `SUPABASE_SECRET_KEYS` içindeki `sb_secret` anahtarıyla bağlanır (`supabase/functions/_shared/keys.ts`); `SUPABASE_SERVICE_ROLE_KEY` artık okunmaz. Kimlik doğrulama değişmedi (HMAC imzası). Yerel uçtan uca sync testi (6) geçti.
+
 ## Sabah özeti (07/12/2026)
 
 Topluluk deposunda bu gece yeni görev yapılmadı; 2.4'ün sözleşme etiketi `sync-contract-v1` yerinde. Gece boyunca biten görevlerin tamamı yönetim deposunda (3.1–3.7); ayrıntılı özet ve Çağan'dan beklenenler `studyo_yonetim/docs/progress.md` dosyasının en üstünde. Aşama 4'e, Aşama 3 kapısı (Çağan'ın bir haftalık gerçek kullanımı) sağlanmadığı için geçilmedi (plan, kural 5).
