@@ -1,0 +1,50 @@
+---
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+import { getEvents } from '../lib/data';
+import { date, formatNumber } from '../lib/format';
+
+const competitions = (await getEvents()).filter((e) => e.type === 'competition').reverse();
+const now = new Date().toISOString();
+const stage = (starts: string | null, ends: string | null) =>
+  !starts || starts > now ? 'Başvuru ve hazırlık' : ends && ends > now ? 'Sürüyor' : 'Tamamlandı';
+---
+
+<Base title="Yarışmalar">
+  <Page overline="Etkinlikler" title="Yarışmalar" lead="Stüdyo'nun düzenlediği yarışmalar.">
+    <section class="grid gap-8">
+      <h2 class="m-0 font-display text-h3">Nasıl işler</h2>
+      <ol class="m-0 grid gap-4 pl-24">
+        <li>Başvuru ve hazırlık</li>
+        <li>Yarışma günü: sunumlar ve jüri değerlendirmesi</li>
+        <li>Sonuçlar ve kazananlar</li>
+      </ol>
+      <p class="m-0 text-body-s text-ink-muted">
+        Her yarışmanın kuralları duyurusuyla birlikte yayınlanır. (Örnek metin.)
+      </p>
+    </section>
+    {competitions.length === 0 ? (
+      <p class="m-0 text-ink-muted">Henüz duyurulmuş yarışma yok.</p>
+    ) : (
+      <ul class="m-0 grid list-none gap-16 p-0">
+        {competitions.map((c) => (
+          <li class="grid gap-8 rounded-md border border-line p-24">
+            <h2 class="m-0 font-display text-h3">{c.title}</h2>
+            <p class="m-0 text-body-m tabular-nums text-ink-muted">
+              {date(c.starts_at)}
+              {c.ends_at && date(c.ends_at) !== date(c.starts_at) && ` – ${date(c.ends_at)}`}
+              {c.venue && ` · ${c.venue}`}
+            </p>
+            <p class="m-0 text-body-s">
+              Aşama: <strong>{stage(c.starts_at, c.ends_at)}</strong> · Katılımcı:{' '}
+              {formatNumber(c.participant_count)}
+            </p>
+            <p class="m-0 text-body-s text-ink-muted">
+              Kurallar ve kazananlar yarışma sonuçlanınca burada yayınlanır.
+            </p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Page>
+</Base>

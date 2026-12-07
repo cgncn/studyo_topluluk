@@ -43,3 +43,31 @@ export const getNews = () =>
       ascending: false,
     }),
   );
+
+export interface Counter {
+  metric: string;
+  value: number;
+  updated_at: string;
+}
+
+export const getCounters = () =>
+  read<Counter>('public_counters', (q) => q.select('metric, value, updated_at'));
+
+export interface SiteEvent {
+  id: string;
+  type: string;
+  title: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  venue: string | null;
+  participant_count: number;
+  updated_at: string;
+}
+
+export const getEvents = () =>
+  read<SiteEvent>('public_events', (q) =>
+    q
+      .select('id, type, title, starts_at, ends_at, venue, participant_count, updated_at')
+      .not('starts_at', 'is', null)
+      .order('starts_at'),
+  );

@@ -17,6 +17,6 @@
     @apply outline-2 outline-offset-2 outline-focus-ring;
   }
   a {
-    @apply text-brand underline-offset-4;
+    @apply text-brand underline underline-offset-4;
   }
 }
