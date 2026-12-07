@@ -1,5 +1,9 @@
 # İlerleme kaydı
 
+## Sabah özeti (07/12/2026)
+
+Topluluk deposunda bu gece yeni görev yapılmadı; 2.4'ün sözleşme etiketi `sync-contract-v1` yerinde. Gece boyunca biten görevlerin tamamı yönetim deposunda (3.1–3.7); ayrıntılı özet ve Çağan'dan beklenenler `studyo_yonetim/docs/progress.md` dosyasının en üstünde. Aşama 4'e, Aşama 3 kapısı (Çağan'ın bir haftalık gerçek kullanımı) sağlanmadığı için geçilmedi (plan, kural 5).
+
 ## Görev 0.1: Topluluk monorepo iskeleti — tamamlandı (06/12/2026)
 
 - Sonuç: PR #1 birleşti; CI yeşil. install, lint, typecheck, test yerelde hatasız.
