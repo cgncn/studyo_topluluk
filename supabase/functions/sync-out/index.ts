@@ -67,6 +67,13 @@ Deno.serve(async (req) => {
   );
   if (referrals.error) return fail('referral_updates', referrals.error.message);
 
+  const founding = await db.rpc('founding_pull', { p_since: since });
+  if (founding.error) return fail('founding', founding.error.message);
+  const { idea_submissions, founder_applications } = founding.data as {
+    idea_submissions: unknown[];
+    founder_applications: unknown[];
+  };
+
   const body = pullBody.safeParse({
     version: CONTRACT_VERSION,
     generated_at: new Date().toISOString(),
@@ -79,6 +86,8 @@ Deno.serve(async (req) => {
     referral_updates: referrals.data,
     // Request counts arrive with the support requests (task 6.5).
     request_counts: [],
+    idea_submissions,
+    founder_applications,
   });
   // Never send something the contract does not describe.
   if (!body.success) return json(500, { error: 'contract-violation' });

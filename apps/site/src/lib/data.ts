@@ -141,3 +141,24 @@ export const getPublicProfiles = () =>
       'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url',
     ),
   );
+
+export interface LibraryProject {
+  id: string;
+  kind: 'project' | 'library_idea';
+  title: string;
+  summary: string | null;
+  sector: string | null;
+  stage: string | null;
+  roles: string[];
+  source_url: string | null;
+  sort: number;
+}
+
+/** Kütüphanemiz (task 4B.7): projects looking for a team, published from Yönetim. */
+export const getLibraryProjects = () =>
+  read<LibraryProject>('public_library_projects', (q) =>
+    q
+      .select('id, kind, title, summary, sector, stage, roles, source_url, sort')
+      .order('sort')
+      .order('title'),
+  );

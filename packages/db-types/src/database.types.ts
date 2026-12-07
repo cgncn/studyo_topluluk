@@ -37,6 +37,62 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"founder_applications": {
+                  Row: {
+                    "about": string | null,"created_at": string,"created_by": string,"cv_path": string | null,"id": string,"interested_projects": (string)[],"kvkk_consent_at": string,"sectors": (string)[],"skills": (string)[],"status": Database["public"]['Enums']["founding_status"],"terms_accepted_at": string,"time_commitment": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about"?: string | null,"created_at"?: string,"created_by"?: string,"cv_path"?: string | null,"id"?: string,"interested_projects"?: (string)[],"kvkk_consent_at": string,"sectors"?: (string)[],"skills"?: (string)[],"status"?: Database["public"]['Enums']["founding_status"],"terms_accepted_at": string,"time_commitment": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "about"?: string | null,"created_at"?: string,"created_by"?: string,"cv_path"?: string | null,"id"?: string,"interested_projects"?: (string)[],"kvkk_consent_at"?: string,"sectors"?: (string)[],"skills"?: (string)[],"status"?: Database["public"]['Enums']["founding_status"],"terms_accepted_at"?: string,"time_commitment"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"founding_settings": {
+                  Row: {
+                    "forms_open": boolean,"id": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "forms_open"?: boolean,"id"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "forms_open"?: boolean,"id"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"idea_submissions": {
+                  Row: {
+                    "audience": string,"created_at": string,"created_by": string,"current_state": string,"id": string,"kvkk_consent_at": string,"owner_role": string,"problem": string,"sector": string | null,"status": Database["public"]['Enums']["founding_status"],"terms_accepted_at": string,"time_commitment": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": string,"created_at"?: string,"created_by"?: string,"current_state": string,"id"?: string,"kvkk_consent_at": string,"owner_role": string,"problem": string,"sector"?: string | null,"status"?: Database["public"]['Enums']["founding_status"],"terms_accepted_at": string,"time_commitment": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "audience"?: string,"created_at"?: string,"created_by"?: string,"current_state"?: string,"id"?: string,"kvkk_consent_at"?: string,"owner_role"?: string,"problem"?: string,"sector"?: string | null,"status"?: Database["public"]['Enums']["founding_status"],"terms_accepted_at"?: string,"time_commitment"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"portfolio_items": {
+                  Row: {
+                    "created_at": string,"created_by": string,"description": string | null,"id": string,"image_path": string | null,"sort": number,"title": string,"updated_at": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"description"?: string | null,"id"?: string,"image_path"?: string | null,"sort"?: number,"title": string,"updated_at"?: string,"url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"description"?: string | null,"id"?: string,"image_path"?: string | null,"sort"?: number,"title"?: string,"updated_at"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"bio": string | null,"city": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"github_url": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"kvkk_consent_at": string | null,"linkedin_url": string | null,"profile_public": boolean,"role": Database["public"]['Enums']["user_role"],"startup_id": string | null,"suspended_at": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
@@ -95,6 +151,20 @@ isOneToOne: false
                   }
                   Update: {
                     "closed_year"?: number,"company_name"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"updated_at"?: string,"yonetim_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pub_library_projects": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kind": string,"roles": (string)[],"sector": string | null,"sort": number,"source_url": string | null,"stage": string | null,"summary": string | null,"title": string,"updated_at": string,"yonetim_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"roles"?: (string)[],"sector"?: string | null,"sort"?: number,"source_url"?: string | null,"stage"?: string | null,"summary"?: string | null,"title": string,"updated_at"?: string,"yonetim_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"roles"?: (string)[],"sector"?: string | null,"sort"?: number,"source_url"?: string | null,"stage"?: string | null,"summary"?: string | null,"title"?: string,"updated_at"?: string,"yonetim_id"?: string
                   }
                   Relationships: [
                     
@@ -228,6 +298,20 @@ isOneToOne: true
                         Relationships: [
                     
                   ]
+                },"public_library_projects": {
+                  Row: {
+                    "id": string,"kind": string,"roles": (string)[],"sector": string | null,"sort": number,"source_url": string | null,"stage": string | null,"summary": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "id"?: string | null,"kind"?: string | null,"roles"?: (string)[] | null,"sector"?: string | null,"sort"?: number | null,"source_url"?: string | null,"stage"?: string | null,"summary"?: string | null,"title"?: string | null,"updated_at"?: string | null
+                         }
+                        Update: {
+                           "id"?: string | null,"kind"?: string | null,"roles"?: (string)[] | null,"sector"?: string | null,"sort"?: number | null,"source_url"?: string | null,"stage"?: string | null,"summary"?: string | null,"title"?: string | null,"updated_at"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
                 },"public_news": {
                   Row: {
                     "body_markdown": string | null,"cover_path": string | null,"published_at": string | null,"slug": string,"title": string,"updated_at": string
@@ -290,12 +374,15 @@ isOneToOne: true
             "application_status_by_code":
 { Args: { "p_code": string }; Returns: string
                            },
+"founding_pull":
+{ Args: { "p_since": string }; Returns: Json
+                           },
 "submit_application":
 { Args: { "p_applicant_name": string,"p_consent": boolean,"p_email": string,"p_honeypot"?: string,"p_payload": Json,"p_type": Database["public"]['Enums']["application_type"] }; Returns: string
                            }
           }
           Enums: {
-            "application_status": "new"|"in_review"|"accepted"|"rejected","application_type": "startup"|"map_listing"|"independent_startup","membership_kind": "studio"|"independent"|"none","referral_response": "interested"|"declined","user_role": "admin"|"startup"|"member"
+            "application_status": "new"|"in_review"|"accepted"|"rejected","application_type": "startup"|"map_listing"|"independent_startup","founding_status": "new"|"in_review"|"projectized"|"team_forming"|"closed","membership_kind": "studio"|"independent"|"none","referral_response": "interested"|"declined","user_role": "admin"|"startup"|"member"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -415,7 +502,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "application_status": ["new", "in_review", "accepted", "rejected"],"application_type": ["startup", "map_listing", "independent_startup"],"membership_kind": ["studio", "independent", "none"],"referral_response": ["interested", "declined"],"user_role": ["admin", "startup", "member"]
+            "application_status": ["new", "in_review", "accepted", "rejected"],"application_type": ["startup", "map_listing", "independent_startup"],"founding_status": ["new", "in_review", "projectized", "team_forming", "closed"],"membership_kind": ["studio", "independent", "none"],"referral_response": ["interested", "declined"],"user_role": ["admin", "startup", "member"]
           }
         }
 } as const

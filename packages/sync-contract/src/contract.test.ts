@@ -179,3 +179,70 @@ describe('pull schema', () => {
     ).toBe(false);
   });
 });
+
+describe('Kuruluş collections (4B.7)', () => {
+  const ID2 = '22222222-2222-4222-8222-222222222222';
+  const card = {
+    yonetim_id: ID2,
+    kind: 'library_idea',
+    title: 'Örnek proje',
+    summary: null,
+    sector: null,
+    stage: 'team_search',
+    roles: ['Örnek rol'],
+    source_url: null,
+    sort: 1,
+  };
+
+  it('pushes library cards and statuses, nothing else', () => {
+    const ok = pushBody.safeParse({
+      version: CONTRACT_VERSION,
+      library_projects: [card],
+      founding_decisions: [{ kind: 'idea', id: ID2, status: 'in_review' }],
+    });
+    expect(ok.success).toBe(true);
+    expect(
+      pushBody.safeParse({ version: CONTRACT_VERSION, library_projects: [{ ...card, budget: 5 }] })
+        .success,
+    ).toBe(false);
+    expect(
+      pushBody.safeParse({
+        version: CONTRACT_VERSION,
+        founding_decisions: [{ kind: 'idea', id: ID2, status: 'accepted' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('pulls ideas and founder applications as optional collections', () => {
+    const base = {
+      version: CONTRACT_VERSION,
+      generated_at: '2026-12-08T10:00:00Z',
+      member_count: 1,
+      applications: [],
+      startup_progress: [],
+      referral_updates: [],
+      request_counts: [],
+    };
+    expect(pullBody.safeParse(base).success).toBe(true);
+    const founder = {
+      id: ID2,
+      applicant_name: 'Örnek Kişi',
+      applicant_email: 'kisi@example.test',
+      about: null,
+      skills: ['Yazılım'],
+      sectors: [],
+      time_commitment: 'Tam zamanlı',
+      interested_projects: [ID2],
+      has_cv: true,
+      status: 'new',
+      portfolio: [{ title: 'Örnek iş', description: null, url: 'https://example.test' }],
+      created_at: '2026-12-08T10:00:00Z',
+      updated_at: '2026-12-08T10:00:00Z',
+    };
+    expect(pullBody.safeParse({ ...base, founder_applications: [founder] }).success).toBe(true);
+    expect(
+      pullBody.safeParse({ ...base, founder_applications: [{ ...founder, cv_path: 'x.pdf' }] })
+        .success,
+    ).toBe(false);
+  });
+});

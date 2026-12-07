@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
     ['pub_news', 'yonetim_id', push.news],
     ['pub_startups', 'yonetim_org_id', push.listings],
     ['pub_investments', 'yonetim_id', push.investments],
+    ['pub_library_projects', 'yonetim_id', push.library_projects],
   ];
   for (const [table, key, rows] of sets) {
     if (!rows) continue;
@@ -111,6 +112,14 @@ Deno.serve(async (req) => {
       .eq('id', decision.application_id);
     if (error) return fail('application_decisions', error);
     counts.application_decisions = (counts.application_decisions ?? 0) + 1;
+  }
+
+  // Status of members' ideas and founder applications (4B.7); unknown ids are ignored.
+  for (const d of push.founding_decisions ?? []) {
+    const table = d.kind === 'idea' ? 'idea_submissions' : 'founder_applications';
+    const { error } = await db.from(table).update({ status: d.status }).eq('id', d.id);
+    if (error) return fail('founding_decisions', error);
+    counts.founding_decisions = (counts.founding_decisions ?? 0) + 1;
   }
 
   return json(200, { ok: true, counts });
