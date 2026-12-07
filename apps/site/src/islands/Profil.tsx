@@ -5,7 +5,10 @@ import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { avatarUrl, initials } from '../lib/avatar';
 import { browserClient } from '../lib/browser';
+import { parseInterests } from '../lib/signin';
 import { Input, TextArea } from './fields';
+import Karsilama from './Karsilama';
+import Portfolyo from './Portfolyo';
 
 interface ProfileRow {
   id: string;
@@ -20,11 +23,16 @@ interface ProfileRow {
   github_url: string | null;
   website_url: string | null;
   profile_public: boolean;
+  interests: string[];
+  onboarded_at: string | null;
+  provider_avatar_url: string | null;
+  github_username: string | null;
+  show_github_repos: boolean;
 }
 
 type Errors = Partial<Record<string, string>>;
 const COLUMNS =
-  'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url, profile_public';
+  'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url, profile_public, interests, onboarded_at, provider_avatar_url, github_username, show_github_repos';
 const MAX_PHOTO = 2 * 1024 * 1024;
 
 export default function Profil() {
@@ -43,6 +51,7 @@ export default function Profil() {
     return () => data.subscription.unsubscribe();
   }, [db]);
 
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     if (!session) return;
     void db
@@ -54,13 +63,13 @@ export default function Profil() {
         if (error) setFailure('Profilin yüklenemedi. Sayfayı yenile.');
         else setProfile(data as ProfileRow);
       });
-  }, [db, session]);
+  }, [db, session, reload]);
 
   if (session === undefined) return <p className="m-0 text-ink-muted">Yükleniyor…</p>;
   if (!session)
     return (
       <p className="m-0">
-        Profilini düzenlemek için <a href="/giris">giriş yap</a>.
+        Profilini görmek için <a href="/giris">giriş yap</a>.
       </p>
     );
   if (!profile)
@@ -72,17 +81,37 @@ export default function Profil() {
       <p className="m-0 text-ink-muted">Yükleniyor…</p>
     );
 
-  const photo = avatarUrl(profile.avatar_path, import.meta.env.PUBLIC_SUPABASE_URL);
+  // The account is complete only after the welcome step (name, interests, KVKK consent).
+  if (!profile.onboarded_at)
+    return (
+      <Karsilama
+        fullName={profile.full_name}
+        headline={profile.headline}
+        onDone={() => setReload((n) => n + 1)}
+      />
+    );
+
+  const photo =
+    avatarUrl(profile.avatar_path, import.meta.env.PUBLIC_SUPABASE_URL) ??
+    profile.provider_avatar_url;
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaved(false);
     setFailure(null);
     const data = new FormData(event.currentTarget);
+    // profileSchema strips the fields it does not know (interests, show_github_repos).
+    const fields = Object.fromEntries(data.entries());
+    const rawInterests = fields.interests;
     const parsed = profileSchema.safeParse({
-      ...Object.fromEntries(data.entries()),
+      ...fields,
       profile_public: data.get('profile_public') === 'on',
     });
+    const interests = parseInterests(String(rawInterests ?? ''));
+    if (parsed.success && interests.some((i) => i.length > 60)) {
+      setErrors({ interests: 'Her ilgi alanı en fazla 60 karakter.' });
+      return;
+    }
     if (!parsed.success) {
       const next: Errors = {};
       for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
@@ -95,7 +124,11 @@ export default function Profil() {
     setSaving(true);
     const { data: row, error } = await db
       .from('profiles')
-      .update(parsed.data)
+      .update({
+        ...parsed.data,
+        interests,
+        show_github_repos: data.get('show_github_repos') === 'on',
+      })
       .eq('id', profile.id)
       .select(COLUMNS)
       .single();
@@ -231,6 +264,13 @@ export default function Profil() {
           error={errors.bio}
         />
         <Input id="city" label="Şehir" defaultValue={profile.city ?? ''} error={errors.city} />
+        <Input
+          id="interests"
+          label="İlgi alanların"
+          hint="Virgülle ayır."
+          defaultValue={profile.interests.join(', ')}
+          error={errors.interests}
+        />
         {SOCIAL_FIELDS.map((f) => (
           <Input
             key={f.name}
@@ -257,6 +297,19 @@ export default function Profil() {
             </span>
           </span>
         </label>
+        {profile.github_username && (
+          <label className="flex min-h-[44px] items-start gap-12 text-body-m text-ink">
+            <input
+              type="checkbox"
+              name="show_github_repos"
+              defaultChecked={profile.show_github_repos}
+              className="mt-4 h-[20px] w-[20px] flex-none accent-brand"
+            />
+            <span>
+              GitHub'daki herkese açık depolarım ({profile.github_username}) kartımda listelensin.
+            </span>
+          </label>
+        )}
         {failure && (
           <p role="alert" className="m-0 rounded-sm bg-error-bg p-12 text-body-s text-error">
             {failure}
@@ -282,6 +335,52 @@ export default function Profil() {
           </Button>
         </div>
       </form>
+      <Cv />
+      <Portfolyo uid={profile.id} headingLevel="h2" />
     </div>
+  );
+}
+
+/** The CV sent with the founder application; only the member and the Stüdyo team see it. */
+function Cv() {
+  const db = browserClient();
+  const [path, setPath] = useState<string | null | undefined>(undefined);
+  const [failure, setFailure] = useState<string | null>(null);
+  useEffect(() => {
+    void db
+      .from('founder_applications')
+      .select('cv_path')
+      .maybeSingle()
+      .then(({ data }) => setPath((data?.cv_path as string | null | undefined) ?? null));
+  }, [db]);
+  if (path === undefined) return null;
+  const open = async () => {
+    setFailure(null);
+    const { data } = await db.storage.from('cv').createSignedUrl(path!, 60);
+    if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener');
+    else setFailure('CV açılamadı. Yeniden dene.');
+  };
+  return (
+    <section aria-labelledby="cv-baslik" className="grid gap-12">
+      <h2 id="cv-baslik" className="m-0 font-display text-h4 text-ink">
+        CV
+      </h2>
+      {path ? (
+        <div>
+          <Button type="button" variant="secondary" onClick={() => void open()}>
+            CV'ni aç
+          </Button>
+        </div>
+      ) : (
+        <p className="m-0 text-body-m text-ink-muted">
+          CV'ni <a href="/kurulus#kurucu">kurucu başvurusuyla</a> ekleyebilirsin.
+        </p>
+      )}
+      {failure && (
+        <p role="alert" className="m-0 text-body-s text-error">
+          {failure}
+        </p>
+      )}
+    </section>
   );
 }

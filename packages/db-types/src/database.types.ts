@@ -95,14 +95,14 @@ export type Database = {
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string | null,"city": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"github_url": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"kvkk_consent_at": string | null,"linkedin_url": string | null,"profile_public": boolean,"role": Database["public"]['Enums']["user_role"],"startup_id": string | null,"suspended_at": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
+                    "avatar_path": string | null,"bio": string | null,"city": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"github_url": string | null,"github_username": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"interests": (string)[],"kvkk_consent_at": string | null,"linkedin_url": string | null,"onboarded_at": string | null,"profile_public": boolean,"provider_avatar_url": string | null,"role": Database["public"]['Enums']["user_role"],"show_github_repos": boolean,"startup_id": string | null,"suspended_at": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id": string,"instagram_url"?: string | null,"kvkk_consent_at"?: string | null,"linkedin_url"?: string | null,"profile_public"?: boolean,"role"?: Database["public"]['Enums']["user_role"],"startup_id"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"x_url"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"github_username"?: string | null,"headline"?: string | null,"id": string,"instagram_url"?: string | null,"interests"?: (string)[],"kvkk_consent_at"?: string | null,"linkedin_url"?: string | null,"onboarded_at"?: string | null,"profile_public"?: boolean,"provider_avatar_url"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"show_github_repos"?: boolean,"startup_id"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"x_url"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id"?: string,"instagram_url"?: string | null,"kvkk_consent_at"?: string | null,"linkedin_url"?: string | null,"profile_public"?: boolean,"role"?: Database["public"]['Enums']["user_role"],"startup_id"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"x_url"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"github_username"?: string | null,"headline"?: string | null,"id"?: string,"instagram_url"?: string | null,"interests"?: (string)[],"kvkk_consent_at"?: string | null,"linkedin_url"?: string | null,"onboarded_at"?: string | null,"profile_public"?: boolean,"provider_avatar_url"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"show_github_repos"?: boolean,"startup_id"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"x_url"?: string | null
                   }
                   Relationships: [
                     {
@@ -328,14 +328,14 @@ isOneToOne: true
                   ]
                 },"public_profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string | null,"city": string | null,"full_name": string | null,"github_url": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"linkedin_url": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
+                    "avatar_path": string | null,"bio": string | null,"city": string | null,"full_name": string | null,"github_url": string | null,"github_username": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"interests": (string)[],"linkedin_url": string | null,"provider_avatar_url": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id"?: string | null,"instagram_url"?: string | null,"linkedin_url"?: string | null,"updated_at"?: string | null,"website_url"?: string | null,"x_url"?: string | null
+                           "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"github_username"?: never,"headline"?: string | null,"id"?: string | null,"instagram_url"?: string | null,"interests"?: (string)[] | null,"linkedin_url"?: string | null,"provider_avatar_url"?: string | null,"updated_at"?: string | null,"website_url"?: string | null,"x_url"?: string | null
                          }
                         Update: {
-                           "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id"?: string | null,"instagram_url"?: string | null,"linkedin_url"?: string | null,"updated_at"?: string | null,"website_url"?: string | null,"x_url"?: string | null
+                           "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"github_username"?: never,"headline"?: string | null,"id"?: string | null,"instagram_url"?: string | null,"interests"?: (string)[] | null,"linkedin_url"?: string | null,"provider_avatar_url"?: string | null,"updated_at"?: string | null,"website_url"?: string | null,"x_url"?: string | null
                          }
                         Relationships: [
                     
@@ -373,6 +373,9 @@ isOneToOne: true
           Functions: {
             "application_status_by_code":
 { Args: { "p_code": string }; Returns: string
+                           },
+"complete_onboarding":
+{ Args: { "p_full_name": string,"p_headline": string,"p_interests": (string)[],"p_kvkk": boolean }; Returns: undefined
                            },
 "founding_pull":
 { Args: { "p_since": string }; Returns: Json

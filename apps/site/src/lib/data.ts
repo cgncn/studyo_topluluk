@@ -132,13 +132,17 @@ export interface PublicProfile {
   instagram_url: string | null;
   github_url: string | null;
   website_url: string | null;
+  interests: string[];
+  provider_avatar_url: string | null;
+  /** set only when the member chose to list their GitHub repositories */
+  github_username: string | null;
 }
 
 /** Open profiles only (the view filters profile_public and suspended); never an e-mail. */
 export const getPublicProfiles = () =>
   read<PublicProfile>('public_profiles', (q) =>
     q.select(
-      'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url',
+      'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url, interests, provider_avatar_url, github_username',
     ),
   );
 

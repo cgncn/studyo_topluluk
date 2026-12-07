@@ -66,3 +66,51 @@ export async function readRepo(
     return null;
   }
 }
+
+export interface UserRepo {
+  name: string;
+  url: string;
+  description: string | null;
+  language: string | null;
+}
+
+/**
+ * A member's public, non-fork repositories, most recently pushed first (task 4B.8). Empty when
+ * GitHub cannot be reached; the member page is then built without the list.
+ */
+export async function readUserRepos(
+  login: string,
+  options: { fetch?: Fetch; token?: string; limit?: number } = {},
+): Promise<UserRepo[]> {
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(login)) return [];
+  const get = options.fetch ?? fetch;
+  try {
+    const res = await get(
+      `https://api.github.com/users/${login}/repos?type=owner&sort=pushed&per_page=30`,
+      { headers: headers(options.token) },
+    );
+    if (!res.ok) return [];
+    const repos = (await res.json()) as {
+      name: string;
+      html_url: string;
+      description: string | null;
+      language: string | null;
+      fork: boolean;
+      private: boolean;
+      archived: boolean;
+    }[];
+    return repos
+      .filter(
+        (r) => !r.fork && !r.private && !r.archived && /^https:\/\/github\.com\//.test(r.html_url),
+      )
+      .slice(0, options.limit ?? 6)
+      .map((r) => ({
+        name: r.name,
+        url: r.html_url,
+        description: r.description,
+        language: r.language,
+      }));
+  } catch {
+    return [];
+  }
+}

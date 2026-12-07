@@ -2,17 +2,25 @@
 import { SOCIAL_FIELDS, SOCIAL_PATTERNS } from '@topluluk/shared';
 import { avatarUrl, initials } from '../lib/avatar';
 import type { PublicProfile } from '../lib/data';
+import type { UserRepo } from '../lib/github';
 
 interface Props {
   profile: PublicProfile;
   /** Short version for comments and applications on support requests (task 6.5). */
   compact?: boolean;
   headingLevel?: 'h1' | 'h2' | 'h3';
+  /** public GitHub repositories, when the member chose to list them (task 4B.8) */
+  repos?: UserRepo[];
 }
 
-const { profile, compact = false, headingLevel = 'h2' } = Astro.props;
+const { profile, compact = false, headingLevel = 'h2', repos = [] } = Astro.props;
 const Heading = headingLevel;
-const photo = avatarUrl(profile.avatar_path, import.meta.env.PUBLIC_SUPABASE_URL);
+// An uploaded photo first, then the one the sign-in provider gave (https only).
+const photo =
+  avatarUrl(profile.avatar_path, import.meta.env.PUBLIC_SUPABASE_URL) ??
+  (profile.provider_avatar_url && /^https:\/\/[^\s/]+\.[^\s]+$/i.test(profile.provider_avatar_url)
+    ? profile.provider_avatar_url
+    : null);
 const size = compact ? 40 : 120;
 // Links are checked again at render time, whatever came from the database.
 const links = SOCIAL_FIELDS.filter((f) => {
@@ -67,6 +75,13 @@ const links = SOCIAL_FIELDS.filter((f) => {
       {profile.headline && <p class="m-0 text-body-l text-ink">{profile.headline}</p>}
       {profile.city && <p class="m-0 text-body-s text-ink-muted">{profile.city}</p>}
       {profile.bio && <p class="m-0 whitespace-pre-line text-body-m">{profile.bio}</p>}
+      {(profile.interests ?? []).length > 0 && (
+        <ul class="m-0 flex list-none flex-wrap gap-8 p-0" aria-label="İlgi alanları">
+          {profile.interests.map((i) => (
+            <li class="rounded-xs bg-surface-subtle px-8 py-4 text-label text-ink">{i}</li>
+          ))}
+        </ul>
+      )}
       {links.length > 0 && (
         <ul class="m-0 flex list-none flex-wrap gap-16 p-0 text-body-s">
           {links.map((f) => (
@@ -77,6 +92,22 @@ const links = SOCIAL_FIELDS.filter((f) => {
             </li>
           ))}
         </ul>
+      )}
+      {repos.length > 0 && (
+        <section aria-label="GitHub depoları" class="mt-8 grid gap-8">
+          <h2 class="m-0 text-label text-ink-muted">GitHub depoları</h2>
+          <ul class="m-0 grid list-none gap-8 p-0 tablet:grid-cols-2">
+            {repos.map((r) => (
+              <li class="grid gap-4 rounded-sm border border-line p-12">
+                <a href={r.url} rel="noopener noreferrer" class="text-body-m">
+                  {r.name}
+                </a>
+                {r.description && <span class="text-body-s text-ink-muted">{r.description}</span>}
+                {r.language && <span class="text-caption text-ink-muted">{r.language}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   </article>

@@ -1,15 +1,15 @@
 ---
-import Page from '../components/Page.astro';
-import UyeGiris from '../islands/UyeGiris';
+/** Single sign-in (task 4B.8): one window for members, founders and startups alike. */
+import Giris from '../islands/Giris';
 import Base from '../layouts/Base.astro';
+import { SIGN_IN } from '../lib/signin';
 ---
 
-<Base title="Üye ol ya da giriş yap" description="E-posta bağlantısıyla şifresiz üyelik ve giriş.">
-  <Page
-    overline="Üyelik"
-    title="Üye ol ya da giriş yap"
-    lead="Şifre yok: e-posta adresine gelen bağlantıyla girersin. Üye olunca profilini düzenleyebilir, istersen herkese açık bir profil kartı yayınlayabilirsin."
-  >
-    <UyeGiris client:load />
-  </Page>
+<Base title="Giriş" description="Google, LinkedIn, GitHub ya da e-posta bağlantısıyla giriş.">
+  <section class="mx-auto grid w-full max-w-[560px] px-24 py-64 desktop:py-96">
+    <div class="grid gap-24 rounded-md border border-line bg-surface p-24 tablet:p-40">
+      <h1 class="m-0 font-display text-h2 text-ink">{SIGN_IN.title}</h1>
+      <Giris client:load />
+    </div>
+  </section>
 </Base>
