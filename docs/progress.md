@@ -4,6 +4,12 @@
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
 
+### Görev 4B.5: Alt sayfaların cilası ve boş durumlar
+
+- Ortak `EmptyState` (kesik çizgili çerçeve, §13'ten tek cümle, tek eylem): Girişimler "Girişimini ekle" (harita kayıt formu), Etkinlikler ve Yarışmalar "Takvime abone ol" (`/events.ics`), Yazılar "Bizi takip et" (`/sosyal-medya`). Kütüphanemiz boş durumu 4B.7'de, Giriş penceresi 4B.8'de bu dile getirildi; Destek talepleri `/kurulus`'a yönleniyor.
+- `Page` sayfa başında kısa büyük başlığın altına `sayfa-girisimler`, `sayfa-etkinlikler`, `sayfa-yazilar` yuvalarını koyar (görsel yokken yer tutucu). Etkinlik, yarışma ve yazı kartları `Reveal` ile gelir.
+- Çıplak "yok" satırı kalmadı: boş geçmiş etkinlik arşivi ve boş aylık başvuru tablosu gizlenir; seçili sektörde girişim yoksa "Tüm sektörler" düğmesi filtreyi sıfırlar. Migration yok (studyo_topluluk#30).
+
 ### Görev 4B.8: Tek giriş ve sosyal giriş
 
 - `/giris` tek pencere ("Stüdyo'ya hoş geldin"): Google, LinkedIn (`linkedin_oidc`), GitHub ile devam et ve e-posta bağlantısı. Ayrı "üye ol" yok; hesap yoksa ilk girişte oluşur. Her sağlayıcı düğmesi yalnız Supabase Auth'ta o sağlayıcı açıkken görünür (site `/auth/v1/settings`'i okur); şu an üçü de kapalı, yalnız e-posta görünüyor. GitHub'ın yanında el çizimi ok ve "yazılımcılara öneriyoruz" notu.
