@@ -1,0 +1,15 @@
+---
+import Page from '../components/Page.astro';
+import BasvuruDurumu from '../islands/BasvuruDurumu';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Başvuru durumu">
+  <Page
+    overline="Birlikte kuralım"
+    title="Başvuru durumu"
+    lead="Başvuru sonrası verilen takip kodunu yaz. Bu sayfa yalnızca durumun adını gösterir."
+  >
+    <BasvuruDurumu client:load />
+  </Page>
+</Base>

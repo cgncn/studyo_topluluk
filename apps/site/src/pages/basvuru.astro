@@ -1,10 +1,61 @@
 ---
 import Page from '../components/Page.astro';
+import BasvuruForm from '../islands/BasvuruForm';
 import Base from '../layouts/Base.astro';
+import { MONTHS } from '../lib/calendar';
+import { getApplicationCounts } from '../lib/data';
+import { formatNumber } from '../lib/format';
+
+const counts = (await getApplicationCounts()).slice(0, 12);
 ---
 
-<Base title="Birlikte kuralım">
-  <Page title="Birlikte kuralım" lead="Girişim başvuru formu burada olacak.">
-    <p class="m-0 text-ink-muted">Bu bölüm hazırlanıyor.</p>
+<Base title="Birlikte kuralım" description="Girişim başvuru formu: yıl boyu açık.">
+  <Page
+    overline="Birlikte kuralım"
+    title="Girişim başvurusu"
+    lead="Başvurular yıl boyu açık. Formu doldur, durum takip kodunla başvurunu izle."
+  >
+    <BasvuruForm client:load />
+    <p class="m-0 text-body-s text-ink-muted">
+      Daha önce başvurdun mu? <a href="/basvuru-durumu">Başvuru durumunu sorgula</a>.
+    </p>
+    <section class="grid gap-12">
+      <h2 class="m-0 font-display text-h3">Aylık başvuru sayıları</h2>
+      {counts.length === 0 ? (
+        <p class="m-0 text-body-s text-ink-muted">Henüz başvuru sayısı yok.</p>
+      ) : (
+        <table class="w-full max-w-[420px] border-collapse text-body-s">
+          <caption class="sr-only">Aylara göre girişim başvurusu sayısı</caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                class="h-48 bg-surface-inverse px-16 text-left text-label text-ink-inverse"
+              >
+                Ay
+              </th>
+              <th
+                scope="col"
+                class="h-48 bg-surface-inverse px-16 text-right text-label text-ink-inverse"
+              >
+                Başvuru
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {counts.map((c) => (
+              <tr class="border-b border-line">
+                <td class="h-48 px-16">
+                  {MONTHS[Number(c.month.slice(5)) - 1]} {c.month.slice(0, 4)}
+                </td>
+                <td class="h-48 px-16 text-right tabular-nums">
+                  {formatNumber(Number(c.applications))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   </Page>
 </Base>
