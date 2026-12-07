@@ -679,6 +679,22 @@ Yönetim panelinde sol menüye "Girişim kütüphanesi" ekle. Bu, 4B.7'deki Küt
 
 Kabul kriterleri: Excel'deki 144 satırın hepsi bağlantılarıyla geliyor ve script ikinci kez 0 ekliyor; kontrol listesi eksikken Projelendirildi'ye geçiş reddediliyor; ilerleme çubuğu kontrol listesiyle tutarlı; yayınlanmamış fikir sitede görünmüyor.
 
+**Görev 4B.12: Bir iz bırak: sade ana sayfa, sketch sahneleri, iz duvarı**
+
+```text
+KARAR (Çağan, 12/07/2026): motto "Bir iz bırak.", imza "İlk iz insandan.". Ana sayfa yalnızca ne (girişim kuruyoruz), neden (insanın yaratıcı potansiyelini açığa çıkarmak), nasıl (fikirleri ve girişimcileri buluşturmak) sorularını cevaplar; ayrıntı sitenin içindeki yazılara gider. İnsan merkezli ton: yapay zekâya karşı değil, el işçiliği ve organik büyümeden yana. Bu görev 4B.3'teki bölüm sırasının yerine geçer. Metinler docs/site-metinleri.md 4. sürüm, görseller docs/site-gorseller.md 2. sürüm; metin uydurma.
+
+Ana sayfa sırası: 1) Karşılama "Bir iz bırak." 2) Ne, neden, nasıl üç satır. 3) Kısa manifesto (üç cümle, TextReveal). 4) #nasil: "Nasıl girişim kuruyoruz" sahneleri. 5) Katılım çağrısı; son satır "İlk iz insandan." kaydırmayla beyazdan el izi rengine (tasarım tokenlarındaki mark/vermilyon) geçer, ardından el izi logosu çizilerek belirir; altında "Gel, beraber kuralım". 6) İz duvarı. 7) Girişimler vitrini (kısa). 8) Açık projeler (Kuruluş Kütüphanemiz verisi; sekme adı "Açık projeler" olur). 9) Yaklaşan etkinlikler.
+
+Kaldır: dört katkı, "Birlikte nasıl kuruyoruz" altı adım bölümü, "Kurucuları nerede buluyoruz", Eskişehir bölümü, uzun manifesto. Sayılar sahnesini Girişimler sayfasının üstüne taşı. Dört katkı + altı adım + "Yatırım geldiğinde" kutusu ile "Neden Eskişehir?" metinlerini Yazılar sistemine iki yazı taslağı olarak ekle (yayın Çağan'ın onayıyla, mevcut içerik akışından); sahnelerin altındaki "Bu süreci ayrıntılı oku" bağlantısı ilk yazıya gider.
+
+Sahneler: tam ekran sticky sahne; kaydırma ilerlemesi sahne karesini sürer (scroll-scrub, ileri geri). Koyu marka zemini, beyaz kurşun kalem çizgi. Asıl çizim dotLottie dosyasıdır (sketch/nasil-kuruyoruz.lottie + sahneler.json kare aralıkları); oynatıcı yalnız bölüm görünüme yaklaşınca dinamik import ile yüklenir. Dosya gelene kadar her sahne için basit SVG çizgi yer tutucusu: stroke-dashoffset ile çizilerek belirme, sahne geçişinde çizgilerin silinip yenisinin çizilmesi, feTurbulence + feDisplacementMap ile hafif kalem dokusu. Dosya gelince yalnız kaynak değişir. Her sahnede başlık + tek satır büyük yazı. prefers-reduced-motion: animasyon yok, altı çizim ve metin alt alta durağan. Metinler DOM'da sırayla okunur.
+
+İz duvarı (iki depo): Yönetim'de "İz duvarı" ekranı ve iz_wall tablosu (girişimci adı, girişim bağlantısı, yıl, fotoğraf, yazılı izin onay kutusu, sort_order). İzin kutusu işaretli değilse Yayınla kapalı. Yayınla mevcut sync-out ile pub_iz_wall'a iter; sync-contract şemasını ve testlerini güncelle. Sitede 4:5 çerçeve fotoğraflarından duvar ızgarası; üzerine gelince ad, girişim, yıl; boşsa "Duvardaki ilk iz senin olabilir." Fotoğraflar Supabase Storage'da, yalnız yayınlanmış olanlar herkese açık.
+```
+
+Kabul kriteri: ana sayfada yalnızca listelenen dokuz bölüm var; "İlk iz insandan." kaydırmayla renk değiştirip logoya geçiyor; sahneler yer tutucu SVG'lerle kaydırmaya bağlı ileri geri oynuyor, reduced-motion'da durağan; iz duvarı Yönetim'den yayınlanınca sitede görünüyor, izinsiz kayıt yayınlanamıyor; ana sayfada Lighthouse mobil performans 90'ın altına düşmüyor.
+
 **Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
 
 ### Aşama 5: Yönetim paneli, Sürüm 2, yonetim deposu
