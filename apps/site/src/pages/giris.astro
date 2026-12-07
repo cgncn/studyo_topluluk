@@ -1,10 +1,15 @@
 ---
 import Page from '../components/Page.astro';
+import UyeGiris from '../islands/UyeGiris';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Giriş">
-  <Page title="Giriş" lead="Üye girişi burada olacak.">
-    <p class="m-0 text-ink-muted">Bu bölüm hazırlanıyor.</p>
+<Base title="Üye ol ya da giriş yap" description="E-posta bağlantısıyla şifresiz üyelik ve giriş.">
+  <Page
+    overline="Üyelik"
+    title="Üye ol ya da giriş yap"
+    lead="Şifre yok: e-posta adresine gelen bağlantıyla girersin. Üye olunca profilini düzenleyebilir, istersen herkese açık bir profil kartı yayınlayabilirsin."
+  >
+    <UyeGiris client:load />
   </Page>
 </Base>

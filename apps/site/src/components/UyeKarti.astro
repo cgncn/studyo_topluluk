@@ -1,0 +1,83 @@
+---
+import { SOCIAL_FIELDS, SOCIAL_PATTERNS } from '@topluluk/shared';
+import { avatarUrl, initials } from '../lib/avatar';
+import type { PublicProfile } from '../lib/data';
+
+interface Props {
+  profile: PublicProfile;
+  /** Short version for comments and applications on support requests (task 6.5). */
+  compact?: boolean;
+  headingLevel?: 'h1' | 'h2' | 'h3';
+}
+
+const { profile, compact = false, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+const photo = avatarUrl(profile.avatar_path, import.meta.env.PUBLIC_SUPABASE_URL);
+const size = compact ? 40 : 120;
+// Links are checked again at render time, whatever came from the database.
+const links = SOCIAL_FIELDS.filter((f) => {
+  const url = profile[f.name];
+  return url && SOCIAL_PATTERNS[f.name].test(url);
+});
+---
+
+{compact ? (
+  <a href={`/uye/${profile.id}`} class="inline-flex items-center gap-12 no-underline">
+    {photo ? (
+      <img
+        src={photo}
+        alt=""
+        width={size}
+        height={size}
+        class="h-40 w-40 rounded-full object-cover"
+      />
+    ) : (
+      <span
+        aria-hidden="true"
+        class="flex h-40 w-40 items-center justify-center rounded-full bg-surface-tint text-label text-brand"
+      >
+        {initials(profile.full_name)}
+      </span>
+    )}
+    <span class="grid">
+      <span class="text-label text-ink underline">{profile.full_name ?? 'Üye'}</span>
+      {profile.headline && <span class="text-caption text-ink-muted">{profile.headline}</span>}
+    </span>
+  </a>
+) : (
+  <article class="grid gap-16 rounded-md border border-line bg-surface p-24 tablet:grid-cols-[120px_1fr] tablet:gap-24">
+    {photo ? (
+      <img
+        src={photo}
+        alt=""
+        width={size}
+        height={size}
+        class="h-[120px] w-[120px] rounded-full object-cover"
+      />
+    ) : (
+      <span
+        aria-hidden="true"
+        class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-surface-tint font-display text-h2 text-brand"
+      >
+        {initials(profile.full_name)}
+      </span>
+    )}
+    <div class="grid content-start gap-8">
+      <Heading class="m-0 font-display text-h2">{profile.full_name ?? 'Üye'}</Heading>
+      {profile.headline && <p class="m-0 text-body-l text-ink">{profile.headline}</p>}
+      {profile.city && <p class="m-0 text-body-s text-ink-muted">{profile.city}</p>}
+      {profile.bio && <p class="m-0 whitespace-pre-line text-body-m">{profile.bio}</p>}
+      {links.length > 0 && (
+        <ul class="m-0 flex list-none flex-wrap gap-16 p-0 text-body-s">
+          {links.map((f) => (
+            <li>
+              <a href={profile[f.name]!} rel="me noopener noreferrer">
+                {f.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </article>
+)}

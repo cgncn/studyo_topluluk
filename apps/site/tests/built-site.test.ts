@@ -45,6 +45,8 @@ describe.skipIf(!built)('built site', () => {
       '/girisimler/kayit/index.html',
       '/acik-veri/index.html',
       '/acik-kaynak/index.html',
+      '/giris/index.html',
+      '/profil/index.html',
     ])
       expect(rel).toContain(page);
   });
@@ -73,6 +75,15 @@ describe.skipIf(!built)('built site', () => {
     for (const file of files) {
       const text = new JSDOM(readFileSync(file, 'utf8')).window.document.body.textContent ?? '';
       expect(text).not.toMatch(/yatırım yap|yatırımcı ol|açık tur|değerleme/i);
+    }
+  });
+
+  it('shows no e-mail address on member profile pages', () => {
+    for (const file of files.filter((f) => f.includes(`${join('dist', 'uye')}`))) {
+      const html = readFileSync(file, 'utf8');
+      expect(html).not.toMatch(/mailto:/i);
+      const text = new JSDOM(html).window.document.body.textContent ?? '';
+      expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     }
   });
 });
