@@ -154,7 +154,9 @@ describe.skipIf(!built)('built site', () => {
         expect(served(rule![1]) && anchorExists(rule![1])).toBe(true);
       }
     }
-    expect(page('index.html').getElementById('biz')?.textContent).toContain('İlk iz insandan.');
+    expect(page('index.html').getElementById('biz')?.textContent).toContain(
+      'Biz insanın oluşturma potansiyeline inanıyoruz.',
+    );
   });
 
   it('venture pages: no empty section heading, no money data (4B.10)', () => {

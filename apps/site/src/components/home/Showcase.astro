@@ -1,14 +1,14 @@
 ---
 /**
- * Home page, section 6: Girişimler vitrini (task 4B.10). A row of venture covers that slowly
+ * Home page, section 7: Girişimler vitrini, the short version (tasks 4B.10, 4B.12): up to six
+ * venture covers in a row that slowly
  * scrolls by itself; it stops while the pointer is over it or a card has focus, and the cards
  * stay reachable with Tab (the row scrolls to the focused card). With reduced motion, or
- * without JS, it is a still grid. Under it, the small map; a card or a marker opens the
- * venture's page. Only listing data is shown; no valuation or round.
+ * without JS, it is a still grid. The map lives on the Girişimler page. Only listing data is
+ * shown; no valuation or round.
  */
 import ArtSlot from '../ArtSlot.astro';
-import Reveal from '../motion/Reveal.astro';
-import GirisimHaritasi from '../../islands/GirisimHaritasi';
+import EmptyState from '../EmptyState.astro';
 import type { StartupListing } from '../../lib/data';
 import { SHOWCASE } from '../../lib/content';
 import { listingHref, ventureHref } from '../../lib/startups';
@@ -18,7 +18,7 @@ interface Props {
   startups: StartupListing[];
 }
 const { startups } = Astro.props;
-const cards = uniquePages(startups);
+const cards = uniquePages(startups).slice(0, 6);
 ---
 
 <section aria-labelledby="vitrin-baslik" class="bg-surface-subtle">
@@ -30,53 +30,41 @@ const cards = uniquePages(startups);
       <p class="m-0 text-body-l text-ink-muted">{SHOWCASE.lead}</p>
     </header>
     {cards.length ? (
-      <>
-        <ul
-          class="showcase m-0 grid list-none gap-24 p-0 tablet:grid-cols-2 desktop:grid-cols-3"
-          data-showcase
-          aria-label="Girişimler"
-        >
-          {cards.map((s) => (
-            <li class="showcase__card">
-              <a
-                href={ventureHref(s)}
-                class="grid h-full content-start overflow-hidden rounded-md border border-line bg-surface-raised text-ink no-underline hover:border-line-strong"
-              >
-                <ArtSlot
-                  name={ventureSlots(s).cover}
-                  alt=""
-                  sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 85vw"
-                  class="rounded-none"
-                />
-                <span class="grid gap-8 p-24">
-                  <span class="flex flex-wrap gap-8 text-caption text-ink-muted">
-                    {s.sector && <span>{s.sector}</span>}
-                    {s.stage && <span>· {STAGE_LABEL[s.stage]}</span>}
-                    {s.studio_member && <span class="text-brand">· Stüdyo ortaklığı</span>}
-                  </span>
-                  <span class="font-display text-h4">{s.name}</span>
-                  {s.tagline && <span class="text-body-s text-ink-muted">{s.tagline}</span>}
+      <ul
+        class="showcase m-0 grid list-none gap-24 p-0 tablet:grid-cols-2 desktop:grid-cols-3"
+        data-showcase
+        aria-label="Girişimler"
+      >
+        {cards.map((s) => (
+          <li class="showcase__card">
+            <a
+              href={ventureHref(s)}
+              class="grid h-full content-start overflow-hidden rounded-md border border-line bg-surface-raised text-ink no-underline hover:border-line-strong"
+            >
+              <ArtSlot
+                name={ventureSlots(s).cover}
+                alt=""
+                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 85vw"
+                class="rounded-none"
+              />
+              <span class="grid gap-8 p-24">
+                <span class="flex flex-wrap gap-8 text-caption text-ink-muted">
+                  {s.sector && <span>{s.sector}</span>}
+                  {s.stage && <span>· {STAGE_LABEL[s.stage]}</span>}
+                  {s.studio_member && <span class="text-brand">· Stüdyo ortaklığı</span>}
                 </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <Reveal class="overflow-hidden rounded-md border border-line bg-surface">
-          <GirisimHaritasi client:visible startups={startups} />
-        </Reveal>
-      </>
+                <span class="font-display text-h4">{s.name}</span>
+                {s.tagline && <span class="text-body-s text-ink-muted">{s.tagline}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     ) : (
-      <Reveal class="grid gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40">
-        <p class="m-0 max-w-[720px] font-display text-h3 text-ink">{SHOWCASE.empty}</p>
-        <p class="m-0">
-          <a
-            href={listingHref('add')}
-            class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface"
-          >
-            {SHOWCASE.emptyAction}
-          </a>
-        </p>
-      </Reveal>
+      <EmptyState
+        text={SHOWCASE.empty}
+        action={{ label: SHOWCASE.emptyAction, href: listingHref('add') }}
+      />
     )}
     <p class="m-0">
       <a href="/girisimler" class="text-label text-ink underline-offset-4 hover:underline">

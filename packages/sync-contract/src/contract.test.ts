@@ -246,3 +246,33 @@ describe('Kuruluş collections (4B.7)', () => {
     ).toBe(false);
   });
 });
+
+describe('İz duvarı (4B.12)', () => {
+  const entry = {
+    yonetim_id: '33333333-3333-4333-8333-333333333333',
+    founder_name: 'Örnek Girişimci',
+    startup_name: 'Örnek Girişim',
+    startup_url: 'https://example.test',
+    year: 2026,
+    photo_key: '0f8b6a2e-1c3d-4e5f-8a9b-0c1d2e3f4a5b.jpg',
+    photo_url: 'https://example.test/storage/v1/object/sign/iz-duvari/a.jpg?token=x',
+    sort: 1,
+  };
+
+  it('pushes entries with a signed photo link', () => {
+    expect(pushBody.safeParse({ version: CONTRACT_VERSION, iz_wall: [entry] }).success).toBe(true);
+  });
+
+  it('refuses extra fields, odd photo keys and non-web links', () => {
+    const bad = [
+      { ...entry, consent: true },
+      { ...entry, photo_key: '../x.jpg' },
+      { ...entry, photo_key: 'a.gif' },
+      { ...entry, photo_url: 'file:///etc/passwd' },
+      { ...entry, startup_url: 'javascript:alert(1)' },
+      { ...entry, founder_name: '' },
+    ];
+    for (const row of bad)
+      expect(pushBody.safeParse({ version: CONTRACT_VERSION, iz_wall: [row] }).success).toBe(false);
+  });
+});

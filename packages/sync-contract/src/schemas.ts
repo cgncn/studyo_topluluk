@@ -10,7 +10,8 @@ export const CONTRACT_VERSION = '1';
  * Every object is strict: a field that is not listed here is rejected, so personal data
  * cannot travel by accident. Only `applications` (pull) carries a name and e-mail, because
  * an application form is personal by nature; and a listing's `team` carries name and role of
- * members whose consent to appear on the site is recorded in Yonetim (task 4B.10).
+ * members whose consent to appear on the site is recorded in Yonetim (task 4B.10); and an
+ * iz wall entry carries the founder's name, sent only with their written consent (task 4B.12).
  */
 const strict = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 
@@ -169,6 +170,26 @@ export const pushFoundingDecision = strict({
 });
 
 /**
+ * İz duvarı (task 4B.12): a framed handprint of a founder. Yonetim sends only entries with the
+ * founder's written consent and a photo. The photo travels as a short-lived signed link to
+ * Yonetim's private bucket; sync-in copies it once into Topluluk's public "iz" bucket under
+ * <yonetim_id>/<photo_key> and fetches it again only when the key changes.
+ */
+export const pushIzWall = strict({
+  yonetim_id: id,
+  founder_name: shortText.min(1),
+  startup_name: nullableShort,
+  startup_url: z
+    .url({ protocol: /^https?$/ })
+    .max(2000)
+    .nullable(),
+  year: z.number().int().min(1900).max(2100).nullable(),
+  photo_key: z.string().regex(/^[a-z0-9-]{8,80}\.(?:jpg|jpeg|png|webp)$/),
+  photo_url: z.url({ protocol: /^https?$/ }).max(4000),
+  sort: z.number().int(),
+});
+
+/**
  * A push carries any subset of the collections. A collection that is present is the full
  * set of published records: sync-in upserts them and deletes the ones missing from it.
  * `startups`, `referrals` and `application_decisions` are upserts only (nothing is deleted):
@@ -187,6 +208,7 @@ export const pushBody = strict({
   application_decisions: z.array(pushApplicationDecision).max(5000).optional(),
   library_projects: z.array(pushLibraryProject).max(5000).optional(),
   founding_decisions: z.array(pushFoundingDecision).max(5000).optional(),
+  iz_wall: z.array(pushIzWall).max(5000).optional(),
 });
 
 export type PushBody = z.infer<typeof pushBody>;

@@ -1,19 +1,21 @@
 ---
 import EmptyState from '../components/EmptyState.astro';
+import Numbers from '../components/Numbers.astro';
 import Page from '../components/Page.astro';
 import GirisimHaritasi from '../islands/GirisimHaritasi';
 import Base from '../layouts/Base.astro';
 import { SHOWCASE } from '../lib/content';
-import { getStartups } from '../lib/data';
+import { getCounters, getStartups } from '../lib/data';
 import { listingHref } from '../lib/startups';
 
-const startups = await getStartups();
+const [startups, counters] = await Promise.all([getStartups(), getCounters()]);
 ---
 
 <Base
   title="Girişimler"
   description="Eskişehir'deki girişimlerin haritası: sektör, web sitesi ve iletişim adresi."
 >
+  <Numbers rows={counters} />
   <Page
     overline="Eskişehir girişim haritası"
     title="Girişimler"

@@ -1,8 +1,10 @@
 ---
 /**
- * Home page, section 5: Kütüphanemiz önizlemesi. Up to three projects from the public library
- * (published from Yönetim); with none, the designed empty state links to the founder form.
+ * Home page, section 8: Açık projeler. Up to three projects looking for a team (the Kuruluş
+ * library, published from Yönetim); with none, the designed empty state links to the founder
+ * form.
  */
+import EmptyState from '../EmptyState.astro';
 import Reveal from '../motion/Reveal.astro';
 import { LIBRARY } from '../../lib/content';
 import { getLibraryProjects } from '../../lib/data';
@@ -18,20 +20,13 @@ const projects = (await getLibraryProjects()).slice(0, 3);
     <h2 id="kutuphane-baslik" class="m-0 font-display text-display-l text-ink">
       {LIBRARY.title}
     </h2>
-    <p class="m-0 text-body-l text-ink-muted">{LIBRARY.lead}</p>
   </header>
   {projects.length === 0 ? (
-    <Reveal class="grid content-start gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40 desktop:col-span-6 desktop:col-start-7">
-      <p class="m-0 font-display text-h3 text-ink">{LIBRARY.empty}</p>
-      <p class="m-0">
-        <a
-          href="/kurulus#kurucu"
-          class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
-        >
-          {LIBRARY.emptyAction}
-        </a>
-      </p>
-    </Reveal>
+    <EmptyState
+      text={LIBRARY.empty}
+      action={{ label: LIBRARY.emptyAction, href: '/kurulus#kurucu' }}
+      class="content-start desktop:col-span-6 desktop:col-start-7"
+    />
   ) : (
     <Reveal class="grid content-start gap-16 desktop:col-span-7 desktop:col-start-6">
       <ul class="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2">

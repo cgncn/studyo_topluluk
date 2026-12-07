@@ -1,0 +1,258 @@
+---
+/**
+ * Home page, section 4 (#nasil): "Nasıl girişim kuruyoruz", six sketch scenes (task 4B.12).
+ * A full-screen sticky stage on the dark brand ground; scrolling drives the drawing back and
+ * forth. Until the dotLottie file (sketch/nasil-kuruyoruz.lottie) arrives, each scene is a
+ * simple white SVG line drawing with a light pencil texture; lines draw in with
+ * stroke-dashoffset and wipe out as the next scene comes. The player (lib/sketch.ts) is
+ * imported only when the section comes near. Texts stay in the DOM in order; with reduced
+ * motion, or without JS, the six drawings and texts sit one under the other, fully drawn.
+ */
+import { SCENES } from '../../lib/content';
+
+interface Props {
+  /** address of the "Birlikte nasıl kuruyoruz?" article, once it is published */
+  more: string | null;
+}
+const { more } = Astro.props;
+
+/** Placeholder line drawings, one group of paths per scene (viewBox 0 0 480 320). */
+const DRAWINGS: string[][] = [
+  // 1. an open hand, a seed in the palm
+  [
+    'M120 270 C140 230 150 200 175 188 L300 182 C322 181 338 192 334 210 C328 238 300 258 262 262 C220 266 170 266 120 270',
+    'M175 188 C168 160 170 132 184 120 C194 112 204 122 204 140 L206 184',
+    'M206 184 C204 146 208 108 222 100 C234 94 242 108 240 128 L238 183',
+    'M238 183 C238 146 244 110 258 106 C270 104 274 120 270 140 L266 182',
+    'M266 182 C268 154 276 130 290 130 C302 132 302 150 296 170 L292 182',
+    'M300 182 C318 166 340 150 356 152 C368 156 360 172 344 186',
+    'M238 164 C230 150 236 136 250 134 C262 138 262 154 252 164 C248 168 242 168 238 164',
+  ],
+  // 2. a figure reading a book
+  [
+    'M240 88 m-26 0 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0',
+    'M240 114 L240 214',
+    'M240 214 L200 286 M240 214 L280 286',
+    'M240 140 L196 176 M240 140 L284 176',
+    'M180 168 L240 184 L300 168 L300 214 L240 230 L180 214 Z',
+    'M240 184 L240 230',
+    'M196 182 L230 191 M196 194 L230 203 M250 191 L284 182 M250 203 L284 194',
+  ],
+  // 3. one figure points at the ground far away; another walks towards it
+  [
+    'M40 284 L440 284',
+    'M120 96 m-20 0 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0',
+    'M120 116 L120 206 L96 284 M120 206 L144 284',
+    'M120 140 L208 120 M120 140 L92 186',
+    'M220 284 C260 274 300 274 340 284',
+    'M372 150 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0',
+    'M372 164 L372 228 L356 284 M372 228 L392 270',
+    'M372 184 L354 214 M372 184 L392 206',
+    'M236 262 L250 262 M266 258 L280 258 M296 260 L310 260 M326 264 L340 264',
+  ],
+  // 4. the seed falls into the soil
+  [
+    'M40 250 C120 244 200 252 240 248 C300 244 380 252 440 248',
+    'M210 250 C220 270 260 270 270 250',
+    'M240 120 C232 108 236 94 248 92 C258 96 258 110 248 120 C245 123 242 123 240 120',
+    'M244 136 L244 160 M244 176 L244 196 M244 212 L244 228',
+    'M80 270 L120 270 M150 286 L200 286 M290 282 L340 282 M370 268 L410 268',
+  ],
+  // 5. watering and care; a sprout comes up
+  [
+    'M40 262 C140 256 340 268 440 260',
+    'M240 260 L240 196',
+    'M240 222 C220 210 206 192 210 176 C228 178 240 196 240 222',
+    'M240 206 C256 190 276 184 288 190 C282 206 262 212 240 206',
+    'M300 92 L380 92 L372 156 L308 156 Z',
+    'M380 104 C404 100 412 120 404 136 C398 148 384 148 376 140',
+    'M300 104 L250 124 L244 116',
+    'M248 136 L246 150 M236 142 L232 158 M258 146 L258 162',
+  ],
+  // 6. sun and moon pass, the sapling becomes a tree, a bird leaves the nest
+  [
+    'M90 80 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0',
+    'M90 42 L90 30 M90 118 L90 130 M52 80 L40 80 M128 80 L140 80',
+    'M400 64 C382 70 376 96 392 110 C402 118 418 116 426 106 C410 108 396 96 400 64',
+    'M40 286 L440 286',
+    'M236 286 C238 240 234 210 240 180 M240 286 C244 246 248 214 246 182',
+    'M240 196 C190 200 160 170 176 136 C150 110 180 70 214 82 C230 50 280 56 286 90 C326 90 336 140 304 160 C310 190 270 206 240 196',
+    'M262 150 C268 160 290 160 296 150',
+    'M318 52 C326 44 334 44 340 52 C346 44 354 44 362 52',
+  ],
+];
+---
+
+<section
+  id="nasil"
+  aria-labelledby="nasil-baslik"
+  data-sketch
+  class="sketch scroll-mt-[80px] bg-surface-inverse text-ink-inverse"
+  style={`--sketch-scenes: ${SCENES.items.length}`}
+>
+  <svg aria-hidden="true" width="0" height="0" class="absolute">
+    <filter id="kalem-dokusu" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.85"
+        numOctaves="2"
+        seed="7"
+        result="noise"
+      ></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4"></feDisplacementMap>
+    </filter>
+  </svg>
+  <div class="sketch__stage">
+    <h2
+      id="nasil-baslik"
+      class="sketch__heading m-0 px-24 pt-48 font-mono text-label uppercase tablet:px-40 desktop:px-64"
+    >
+      {SCENES.title}
+    </h2>
+    <ol class="sketch__list m-0 list-none p-0">
+      {SCENES.items.map((scene, i) => (
+        <li
+          class="sketch__scene"
+          data-scene={i}
+          data-active={i === 0 ? '' : undefined}
+          aria-label={`${i + 1}. ${scene.title}`}
+        >
+          <svg
+            class="sketch__art"
+            viewBox="0 0 480 320"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <g filter="url(#kalem-dokusu)">
+              {DRAWINGS[i]!.map((d) => (
+                <path d={d} pathLength="1" />
+              ))}
+            </g>
+          </svg>
+          <div class="sketch__text grid gap-12">
+            <h3 class="m-0 font-display text-display-l">{scene.title}</h3>
+            <p class="m-0 text-body-l">{scene.line}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  {more && (
+    <p class="sketch__more m-0 px-24 pb-48 tablet:px-40 desktop:px-64">
+      <a href={more} class="text-label text-ink-inverse underline underline-offset-4">
+        {SCENES.more}
+      </a>
+    </p>
+  )}
+</section>
+
+<style>
+  .sketch {
+    position: relative;
+  }
+  .sketch__list {
+    display: grid;
+    gap: 64px;
+    padding: 48px 24px 64px;
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+  .sketch__scene {
+    --draw: 1;
+    display: grid;
+    gap: 24px;
+    align-items: center;
+  }
+  .sketch__art {
+    width: min(100%, 560px);
+    height: auto;
+  }
+  .sketch__art path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--draw));
+  }
+  @media (min-width: 1024px) {
+    .sketch__scene {
+      grid-template-columns: 7fr 5fr;
+      gap: 48px;
+    }
+    .sketch__list {
+      padding-inline: 64px;
+    }
+  }
+
+  /* Scroll-driven stage: only when motion is on (the motion module sets the class). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-on) .sketch {
+      height: calc((var(--sketch-scenes) + 1) * 100svh);
+    }
+    :global(.motion-on) .sketch__stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* clear the sticky site header (80px) */
+    :global(.motion-on) .sketch__heading {
+      padding-top: 104px;
+    }
+    :global(.motion-on) .sketch__list {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      padding-block: 24px;
+    }
+    :global(.motion-on) .sketch__scene {
+      position: absolute;
+      inset: 24px 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--st-motion-standard) var(--st-ease),
+        visibility 0s linear var(--st-motion-standard);
+    }
+    :global(.motion-on) .sketch__scene[data-active] {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity var(--st-motion-standard) var(--st-ease);
+    }
+    :global(.motion-on) .sketch__art {
+      width: auto;
+      max-width: 100%;
+      max-height: 56svh;
+      justify-self: center;
+    }
+    :global(.motion-on) .sketch__more {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+    @media (min-width: 1024px) {
+      :global(.motion-on) .sketch__scene {
+        inset: 24px 64px;
+      }
+    }
+  }
+</style>
+
+<script>
+  // Load the player only when the section comes near (one screen ahead).
+  const section = document.querySelector<HTMLElement>('[data-sketch]');
+  if (section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        void import('../../lib/sketch').then((m) => m.startSketch(section));
+      },
+      { rootMargin: '100% 0px' },
+    );
+    near.observe(section);
+  }
+</script>

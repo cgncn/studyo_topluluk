@@ -1,6 +1,7 @@
 ---
 import Page from '../../components/Page.astro';
 import Base from '../../layouts/Base.astro';
+import { slotSpec } from '../../lib/artSlots';
 import { getNews, type NewsItem } from '../../lib/data';
 import { date, markdown } from '../../lib/format';
 
@@ -9,10 +10,12 @@ export async function getStaticPaths() {
   return news.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 }
 const { item } = Astro.props as { item: NewsItem };
+// the cover is an image slot name (docs/site-gorseller.md); unknown names show no cover
+const art = item.cover_path && slotSpec(item.cover_path) ? item.cover_path : undefined;
 ---
 
 <Base title={item.title}>
-  <Page overline={item.published_at ? date(item.published_at) : 'Yazı'} title={item.title}>
+  <Page overline={item.published_at ? date(item.published_at) : 'Yazı'} title={item.title} {art}>
     <article class="grid gap-16 [&_p]:m-0" set:html={markdown(item.body_markdown)} />
     <p class="m-0">
       <a href="/haberler">Tüm yazılar</a>

@@ -1,0 +1,24 @@
+---
+/** Home page, section 2: what, why and how, three large lines (docs/site-metinleri.md §2). */
+import Reveal from '../motion/Reveal.astro';
+import { WHY } from '../../lib/content';
+---
+
+<section
+  aria-labelledby="neden-baslik"
+  class="mx-auto grid max-w-[1440px] gap-48 px-24 py-64 tablet:px-40 desktop:px-64 desktop:py-96"
+>
+  <h2 id="neden-baslik" class="sr-only">
+    Ne, neden, nasıl
+  </h2>
+  <dl class="m-0 grid gap-48 desktop:gap-64">
+    {WHY.map((row, i) => (
+      <Reveal class="grid gap-12 desktop:grid-cols-12 desktop:items-baseline" delay={i}>
+        <dt class="font-mono text-label uppercase text-ink-muted desktop:col-span-3">
+          {row.question}
+        </dt>
+        <dd class="m-0 font-display text-display-l text-ink desktop:col-span-9">{row.answer}</dd>
+      </Reveal>
+    ))}
+  </dl>
+</section>

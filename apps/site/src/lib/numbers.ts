@@ -1,5 +1,5 @@
 /**
- * Numbers scene (task 4B.4). Texts and thresholds are from docs/site-metinleri.md section 8, in
+ * Numbers scene (task 4B.4). Texts and thresholds are from docs/site-metinleri.md section 14 (top of the Girişimler page, 4B.12), in
  * its order (the venture work first, then the community). Below its threshold a number is not
  * shown; its call sentence takes its place.
  */
@@ -11,7 +11,6 @@ export interface MetricSpec {
   context: string;
   threshold: number;
   call: string;
-  slot: string;
 }
 
 export const METRICS: MetricSpec[] = [
@@ -21,7 +20,6 @@ export const METRICS: MetricSpec[] = [
     context: 'fikir ekibini buldu.',
     threshold: 3,
     call: 'İlk projeler bu dönem başlıyor.',
-    slot: 'sayi-proje',
   },
   {
     metric: 'members',
@@ -29,7 +27,6 @@ export const METRICS: MetricSpec[] = [
     context: 'kişi bu masaya oturdu.',
     threshold: 100,
     call: 'İlk 100 kurucu üyeden biri ol.',
-    slot: 'sayi-uye',
   },
   {
     metric: 'events',
@@ -37,7 +34,6 @@ export const METRICS: MetricSpec[] = [
     context: 'buluşma, yarışma ve atölye.',
     threshold: 5,
     call: 'İlk etkinliğimiz yolda. Takvime ekle.',
-    slot: 'sayi-etkinlik',
   },
   {
     metric: 'participants',
@@ -45,7 +41,6 @@ export const METRICS: MetricSpec[] = [
     context: 'kişi bir şey denemek için geldi.',
     threshold: 100,
     call: 'İlk yarışmaya katılanlardan biri ol.',
-    slot: 'sayi-katilimci',
   },
 ];
 

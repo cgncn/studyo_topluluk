@@ -1,8 +1,5 @@
 ---
-/** Home page, section 4 (#biz): the manifesto, lit word by word as the page scrolls. */
-import ArtSlot from '../ArtSlot.astro';
-import Parallax from '../motion/Parallax.astro';
-import Reveal from '../motion/Reveal.astro';
+/** Home page, section 3 (#biz): the short manifesto, three sentences lit as the page scrolls. */
 import TextReveal from '../motion/TextReveal.astro';
 import { MANIFESTO } from '../../lib/content';
 ---
@@ -10,30 +7,14 @@ import { MANIFESTO } from '../../lib/content';
 <section
   id="biz"
   aria-labelledby="biz-baslik"
-  class="mx-auto grid max-w-[1440px] scroll-mt-[96px] gap-40 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
+  class="mx-auto grid max-w-[1440px] scroll-mt-[96px] gap-32 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
 >
-  <div class="grid content-start gap-24 desktop:col-span-4">
-    <h2 id="biz-baslik" class="m-0 font-display text-h1">
-      Biz kimiz
-    </h2>
-    <Parallax speed={0.15}>
-      <ArtSlot
-        name="manifesto-1"
-        alt="Bir masa başında birlikte çalışan insanlar"
-        sizes="(min-width: 1024px) 30vw, 100vw"
-      />
-    </Parallax>
-  </div>
-  <div class="grid gap-24 font-display text-h3 text-ink desktop:col-span-7 desktop:col-start-6">
+  <h2 id="biz-baslik" class="sr-only">
+    Manifesto
+  </h2>
+  <div class="grid gap-32 font-display text-h2 text-ink desktop:col-span-9 desktop:col-start-3">
     {MANIFESTO.map((line) => (
       <TextReveal class="m-0" text={line} />
     ))}
-    <Reveal>
-      <ArtSlot
-        name="manifesto-2"
-        alt="Atölyede yapılmakta olan bir prototip"
-        sizes="(min-width: 1024px) 50vw, 100vw"
-      />
-    </Reveal>
   </div>
 </section>

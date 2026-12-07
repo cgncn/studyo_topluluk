@@ -1,7 +1,7 @@
 ---
-/** Home page, section 9: the next events (up to three), or the designed empty state. */
+/** Home page, section 9 (Yaklaşan etkinlikler): the next events (up to three), or the designed empty state. */
 import EventItem from '../EventItem.astro';
-import Reveal from '../motion/Reveal.astro';
+import EmptyState from '../EmptyState.astro';
 import type { SiteEvent } from '../../lib/data';
 import { EVENTS } from '../../lib/content';
 
@@ -33,17 +33,7 @@ const { events } = Astro.props;
         ))}
       </ul>
     ) : (
-      <Reveal class="grid gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40">
-        <p class="m-0 font-display text-h3 text-ink">{EVENTS.empty}</p>
-        <p class="m-0">
-          <a
-            href="/events.ics"
-            class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
-          >
-            {EVENTS.emptyAction}
-          </a>
-        </p>
-      </Reveal>
+      <EmptyState text={EVENTS.empty} action={{ label: EVENTS.emptyAction, href: '/events.ics' }} />
     )}
   </div>
 </section>
