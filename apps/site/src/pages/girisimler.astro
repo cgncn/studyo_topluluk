@@ -1,5 +1,6 @@
 ---
 import Page from '../components/Page.astro';
+import SectionTabs from '../components/SectionTabs.astro';
 import GirisimHaritasi from '../islands/GirisimHaritasi';
 import Base from '../layouts/Base.astro';
 import { getStartups } from '../lib/data';
@@ -17,6 +18,7 @@ const startups = await getStartups();
     title="Girişimler"
     lead="Eskişehir'de kurulan ve burada çalışan girişimler. Kendi girişimini ekleyebilir, bilgini güncelleyebilir ya da kaydını kaldırabilirsin."
   >
+    <SectionTabs section="girisimler" />
     <p class="m-0">
       <a href={listingHref('add')}>Girişimini haritaya ekle</a>
     </p>

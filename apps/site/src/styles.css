@@ -29,3 +29,20 @@
 .leaflet-container a {
   color: var(--color-brand);
 }
+
+/* Top bar (task 4B.1): thinner and semi-transparent once the page scrolls. Motion tokens only;
+   they are 0 ms under prefers-reduced-motion. */
+.site-header {
+  background-color: var(--color-surface);
+  transition: background-color var(--st-motion-standard) var(--st-ease);
+}
+.site-header__bar {
+  min-height: 80px;
+  transition: min-height var(--st-motion-standard) var(--st-ease);
+}
+.site-header[data-scrolled='true'] {
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+.site-header[data-scrolled='true'] .site-header__bar {
+  min-height: 64px;
+}

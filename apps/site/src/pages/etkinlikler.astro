@@ -1,6 +1,7 @@
 ---
 import EventItem from '../components/EventItem.astro';
 import Page from '../components/Page.astro';
+import SectionTabs from '../components/SectionTabs.astro';
 import Base from '../layouts/Base.astro';
 import { MONTHS, WEEKDAYS, WEEKDAYS_LONG, upcomingMonths } from '../lib/calendar';
 import { getEvents } from '../lib/data';
@@ -26,14 +27,12 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     title="Etkinlikler ve yarışmalar"
     lead="Topluluk buluşmaları, atölyeler ve yarışmalar."
   >
+    <SectionTabs section="etkinlikler" />
     <p class="m-0">
       <a href="/events.ics">Takvime abone ol (.ics)</a>{' '}
       <span class="text-body-s text-ink-muted">
         · Google Takvim'de "URL ile ekle", Apple Takvim'de "Takvim aboneliği" ile bu adresi ekle.
       </span>
-    </p>
-    <p class="m-0">
-      <a href="/yarismalar">Yarışmalar</a>
     </p>
 
     <div role="tablist" aria-label="Görünüm" class="flex gap-8 border-b border-line">

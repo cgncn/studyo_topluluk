@@ -1,8 +1,9 @@
 ---
-import Page from '../components/Page.astro';
-import Base from '../layouts/Base.astro';
-import { getEvents } from '../lib/data';
-import { date, formatNumber } from '../lib/format';
+import Page from '../../components/Page.astro';
+import SectionTabs from '../../components/SectionTabs.astro';
+import Base from '../../layouts/Base.astro';
+import { getEvents } from '../../lib/data';
+import { date, formatNumber } from '../../lib/format';
 
 const competitions = (await getEvents()).filter((e) => e.type === 'competition').reverse();
 const now = new Date().toISOString();
@@ -12,6 +13,7 @@ const stage = (starts: string | null, ends: string | null) =>
 
 <Base title="Yarışmalar">
   <Page overline="Etkinlikler" title="Yarışmalar" lead="Stüdyo'nun düzenlediği yarışmalar.">
+    <SectionTabs section="etkinlikler" />
     <section class="grid gap-8">
       <h2 class="m-0 font-display text-h3">Nasıl işler</h2>
       <ol class="m-0 grid gap-4 pl-24">

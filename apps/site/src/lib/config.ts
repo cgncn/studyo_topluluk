@@ -10,26 +10,53 @@ export interface NavItem {
   href: string;
 }
 
-/** Main menu (06-arayuz-ve-web.md, task 4.1). "Birlikte kuralım" goes to the application form. */
+/** Top bar (task 4B.1): at most three links in the middle, "Giriş" on the right. */
 export const NAV: NavItem[] = [
   { label: 'Girişimler', href: '/girisimler' },
   { label: 'Etkinlikler', href: '/etkinlikler' },
-  { label: 'Destek talepleri', href: '/destek-talepleri' },
   { label: 'Yazılar', href: '/haberler' },
-  { label: 'Hakkında', href: '/hakkimizda' },
 ];
-export const CTA: NavItem = { label: 'Birlikte kuralım', href: '/basvuru' };
 export const LOGIN: NavItem = { label: 'Giriş', href: '/giris' };
 
-export const FOOTER_LINKS: NavItem[] = [
-  { label: 'Hakkımızda', href: '/hakkimizda' },
+/** Main call to action, on the home page hero and closing section (task 4B.3). */
+export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/basvuru' };
+
+/** Section tabs: Destek talepleri under Girişimler, Yarışmalar under Etkinlikler. */
+export const SECTION_TABS: Record<string, NavItem[]> = {
+  girisimler: [
+    { label: 'Girişimler', href: '/girisimler' },
+    { label: 'Destek talepleri', href: '/girisimler/destek-talepleri' },
+  ],
+  etkinlikler: [
+    { label: 'Etkinlikler', href: '/etkinlikler' },
+    { label: 'Yarışmalar', href: '/etkinlikler/yarismalar' },
+  ],
+};
+
+/** Footer: two link columns (corporate and legal); the angel network link is added when set. */
+export const FOOTER_CORPORATE: NavItem[] = [
+  { label: 'Biz kimiz', href: '/#biz' },
   { label: 'Yazılar', href: '/haberler' },
-  { label: 'Sosyal medya', href: '/sosyal-medya' },
   { label: 'İnovasyon merkezi', href: '/inovasyon-merkezi' },
   { label: 'Açık veri', href: '/acik-veri' },
   { label: 'Açık kaynak', href: '/acik-kaynak' },
+];
+export const FOOTER_LEGAL: NavItem[] = [
   { label: 'KVKK aydınlatma metni', href: '/kvkk' },
   { label: 'Kullanım şartları', href: '/kullanim-sartlari' },
+];
+export const SOCIAL: NavItem = { label: 'Sosyal medya hesaplarımız', href: '/sosyal-medya' };
+
+/** docs/site-metinleri.md (3. sürüm), section 14. */
+export const FOOTER_SIGNATURE = 'İlk iz insandan.';
+export const FOOTER_ABOUT =
+  'Stüdyo, Eskişehir merkezli bir girişim stüdyosu. Fikirleri projelendiriyor, kurucu ekipleri kuruyor ve girişimlere ortak oluyoruz.';
+
+/** Old addresses and where they went (public/_redirects mirrors this, 301). */
+export const REDIRECTS: [from: string, to: string][] = [
+  ['/hakkimizda', '/#biz'],
+  ['/destek-talepleri', '/girisimler/destek-talepleri'],
+  ['/yarismalar', '/etkinlikler/yarismalar'],
 ];
 
 /** True when `href` is the current page or one of its children. */

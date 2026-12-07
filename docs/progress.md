@@ -1,5 +1,17 @@
 # İlerleme kaydı
 
+## Aşama 4B (07/12/2026)
+
+Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
+
+### Görev 4B.1: Bilgi mimarisi ve üst bar
+
+- Üst bar: solda logo, ortada Girişimler, Etkinlikler, Yazılar, sağda Giriş. "Birlikte kuralım" düğmesi üst bardan kalktı; "Gel, beraber kuralım" ana sayfanın karşılama alanında (4B.3 karşılamayı yeniden kuracak). Kaydırınca bar 80 px'ten 64 px'e iner ve arka planı yarı saydam olur (hareket tokenları, reduced-motion'da 0 ms). Mobilde tam ekran menü (Esc kapatır, Tab menü içinde kalır, odak düğmeye döner).
+- Destek talepleri Girişimler altında sekme (`/girisimler/destek-talepleri`), Yarışmalar Etkinlikler altında sekme (`/etkinlikler/yarismalar`). Hakkında sayfası kaldırıldı; içerik ana sayfada `#biz` bölümünde (manifesto metni).
+- 301 yönlendirmeler `apps/site/public/_redirects` (Cloudflare Pages): `/hakkimizda` → `/#biz`, `/destek-talepleri` → `/girisimler/destek-talepleri`, `/yarismalar` → `/etkinlikler/yarismalar` (sonunda / olan biçimleri de).
+- Alt bilgi: Kurumsal ve Yasal iki bağlantı sütunu, sosyal medya bağlantısı, "İlk iz insandan." imzası ve 14. bölümdeki kısa açıklama. Sosyal medya hesap adresleri henüz yok; bağlantı `/sosyal-medya` sayfasına gidiyor.
+- Testler (`tests/built-site.test.ts`): üst barda en fazla üç bağlantı ve Giriş, başvuru düğmesi yok; derlenmiş sitedeki tüm iç bağlantılar (yönlendirmeler ve `#` hedefleri dahil) bir dosyaya çıkıyor; kaldırılan her adres 301 ile var olan bir hedefe gidiyor.
+
 ## Özet (07/12/2026): Aşama 4 ve 5 bitti
 
 Bu çalışmada yönerge sırasıyla yapıldı: dört Excel production'a aktarıldı, 3.8 ve 3.9, Aşama 4 (4.1–4.7) ve Aşama 5 (5.1–5.5). Kapılar beklenmedi. Her görev ayrı dal ve PR; CI yeşil olunca birleştirildi. Aşama 5 bitti, burada duruldu. Ayrıntılar aşağıdaki görev bölümlerinde (Topluluk görevleri `studyo_topluluk/docs/progress.md`, Yönetim görevleri `studyo_yonetim/docs/progress.md`).
