@@ -14,19 +14,15 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   { label: 'Girişimler', href: '/girisimler' },
   { label: 'Etkinlikler', href: '/etkinlikler' },
-  { label: 'Yazılar', href: '/haberler' },
+  { label: 'Kuruluş', href: '/kurulus' },
 ];
 export const LOGIN: NavItem = { label: 'Giriş', href: '/giris' };
 
 /** Main call to action, on the home page hero and closing section (task 4B.3). */
-export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/basvuru' };
+export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/kurulus' };
 
-/** Section tabs: Destek talepleri under Girişimler, Yarışmalar under Etkinlikler. */
+/** Section tabs: Yarışmalar under Etkinlikler. (Destek talepleri gave way to Kuruluş, 4B.7.) */
 export const SECTION_TABS: Record<string, NavItem[]> = {
-  girisimler: [
-    { label: 'Girişimler', href: '/girisimler' },
-    { label: 'Destek talepleri', href: '/girisimler/destek-talepleri' },
-  ],
   etkinlikler: [
     { label: 'Etkinlikler', href: '/etkinlikler' },
     { label: 'Yarışmalar', href: '/etkinlikler/yarismalar' },
@@ -55,7 +51,8 @@ export const FOOTER_ABOUT =
 /** Old addresses and where they went (public/_redirects mirrors this, 301). */
 export const REDIRECTS: [from: string, to: string][] = [
   ['/hakkimizda', '/#biz'],
-  ['/destek-talepleri', '/girisimler/destek-talepleri'],
+  ['/destek-talepleri', '/kurulus'],
+  ['/girisimler/destek-talepleri', '/kurulus'],
   ['/yarismalar', '/etkinlikler/yarismalar'],
 ];
 

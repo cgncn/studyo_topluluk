@@ -1,11 +1,13 @@
 ---
 /**
- * Home page, section 5: Kütüphanemiz önizlemesi. The public list of projects looking for a team
- * arrives with Kuruluş (4B.7); until then the designed empty state shows.
+ * Home page, section 5: Kütüphanemiz önizlemesi. Up to three projects from the public library
+ * (published from Yönetim); with none, the designed empty state links to the founder form.
  */
 import Reveal from '../motion/Reveal.astro';
-import { CTA } from '../../lib/config';
 import { LIBRARY } from '../../lib/content';
+import { getLibraryProjects } from '../../lib/data';
+
+const projects = (await getLibraryProjects()).slice(0, 3);
 ---
 
 <section
@@ -18,15 +20,38 @@ import { LIBRARY } from '../../lib/content';
     </h2>
     <p class="m-0 text-body-l text-ink-muted">{LIBRARY.lead}</p>
   </header>
-  <Reveal class="grid content-start gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40 desktop:col-span-6 desktop:col-start-7">
-    <p class="m-0 font-display text-h3 text-ink">{LIBRARY.empty}</p>
-    <p class="m-0">
-      <a
-        href={CTA.href}
-        class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
-      >
-        {LIBRARY.emptyAction}
-      </a>
-    </p>
-  </Reveal>
+  {projects.length === 0 ? (
+    <Reveal class="grid content-start gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40 desktop:col-span-6 desktop:col-start-7">
+      <p class="m-0 font-display text-h3 text-ink">{LIBRARY.empty}</p>
+      <p class="m-0">
+        <a
+          href="/kurulus#kurucu"
+          class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
+        >
+          {LIBRARY.emptyAction}
+        </a>
+      </p>
+    </Reveal>
+  ) : (
+    <Reveal class="grid content-start gap-16 desktop:col-span-7 desktop:col-start-6">
+      <ul class="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2">
+        {projects.map((p) => (
+          <li class="grid content-start gap-12 rounded-md border border-line bg-surface p-24">
+            {p.sector && <p class="m-0 text-label text-ink-muted">{p.sector}</p>}
+            <h3 class="m-0 font-display text-h4 text-ink">{p.title}</h3>
+            {p.roles.length > 0 && <p class="m-0 text-body-s text-ink">{p.roles.join(' · ')}</p>}
+            <p class="m-0">
+              <a href={`/kurulus?proje=${p.id}#kurucu`}>
+                {LIBRARY.join}
+                <span class="sr-only">: {p.title}</span>
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="m-0">
+        <a href="/kurulus#kutuphane">{LIBRARY.all}</a>
+      </p>
+    </Reveal>
+  )}
 </section>

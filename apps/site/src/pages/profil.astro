@@ -1,5 +1,6 @@
 ---
 import Page from '../components/Page.astro';
+import Basvurularim from '../islands/Basvurularim';
 import Profil from '../islands/Profil';
 import Base from '../layouts/Base.astro';
 ---
@@ -11,6 +12,7 @@ import Base from '../layouts/Base.astro';
     lead="Bilgilerini ve herkese açık kartını buradan yönet."
   >
     <Profil client:only="react" />
+    <Basvurularim client:only="react" />
     <noscript>
       <p class="m-0">Profil sayfası için JavaScript gerekir.</p>
     </noscript>

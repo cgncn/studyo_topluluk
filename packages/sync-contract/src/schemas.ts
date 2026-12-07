@@ -140,6 +140,34 @@ export const pushApplicationDecision = strict({
   status: z.enum(['in_review', 'accepted', 'rejected']),
 });
 
+/** Kütüphanemiz card (task 4B.7): a project or a library idea that is looking for a team. */
+export const pushLibraryProject = strict({
+  yonetim_id: id,
+  kind: z.enum(['project', 'library_idea']),
+  title: shortText.min(1),
+  summary: z.string().max(4000).nullable(),
+  sector: nullableShort,
+  stage: nullableShort,
+  roles: z.array(shortText.min(1)).max(30),
+  source_url: z.url().max(2000).nullable(),
+  sort: z.number().int(),
+});
+
+export const FOUNDING_STATUSES = [
+  'new',
+  'in_review',
+  'projectized',
+  'team_forming',
+  'closed',
+] as const;
+
+/** Status of a member's idea or founder application, set in Yönetim (4B.7). */
+export const pushFoundingDecision = strict({
+  kind: z.enum(['idea', 'founder']),
+  id,
+  status: z.enum(FOUNDING_STATUSES),
+});
+
 /**
  * A push carries any subset of the collections. A collection that is present is the full
  * set of published records: sync-in upserts them and deletes the ones missing from it.
@@ -157,6 +185,8 @@ export const pushBody = strict({
   startups: z.array(pushStartup).max(5000).optional(),
   referrals: z.array(pushReferral).max(5000).optional(),
   application_decisions: z.array(pushApplicationDecision).max(5000).optional(),
+  library_projects: z.array(pushLibraryProject).max(5000).optional(),
+  founding_decisions: z.array(pushFoundingDecision).max(5000).optional(),
 });
 
 export type PushBody = z.infer<typeof pushBody>;
@@ -195,6 +225,60 @@ export const pullRequestCount = strict({
   value: z.number().int().min(0),
 });
 
+const stamp = z.iso.datetime({ offset: true });
+
+/** A member's idea (4B.7). Personal by nature: name and e-mail travel, as with applications. */
+export const pullIdeaSubmission = strict({
+  id,
+  title: shortText.min(1),
+  problem: text,
+  audience: z.string().max(1000),
+  sector: nullableShort,
+  current_state: z.string().max(2000),
+  owner_role: shortText,
+  time_commitment: shortText,
+  status: z.enum(FOUNDING_STATUSES),
+  submitter_name: shortText.nullable(),
+  submitter_email: z.string().max(320).nullable(),
+  created_at: stamp,
+  updated_at: stamp,
+});
+
+/** A founder application with its portfolio; the CV itself stays in Topluluk (cv-link). */
+export const pullFounderApplication = strict({
+  id,
+  applicant_name: shortText.nullable(),
+  applicant_email: z.string().max(320).nullable(),
+  about: z.string().max(4000).nullable(),
+  skills: z.array(shortText).max(30),
+  sectors: z.array(shortText).max(20),
+  time_commitment: shortText,
+  interested_projects: z.array(id).max(20),
+  has_cv: z.boolean(),
+  status: z.enum(FOUNDING_STATUSES),
+  portfolio: z
+    .array(
+      strict({
+        title: shortText.min(1),
+        description: z.string().max(2000).nullable(),
+        url: z.string().max(2000).nullable(),
+      }),
+    )
+    .max(50),
+  created_at: stamp,
+  updated_at: stamp,
+});
+
+/** Signed request for a short-lived link to one founder application's CV (4B.7). */
+export const cvLinkRequest = strict({
+  version: z.literal(CONTRACT_VERSION),
+  application_id: id,
+});
+export const cvLinkResponse = strict({
+  url: z.url(),
+  expires_in: z.number().int().positive(),
+});
+
 /** Body of a sync-out request; `since` is signed together with the rest of the body. */
 export const pullRequest = strict({
   version: z.literal(CONTRACT_VERSION),
@@ -211,6 +295,9 @@ export const pullBody = strict({
   startup_progress: z.array(pullStartupProgress),
   referral_updates: z.array(pullReferralUpdate),
   request_counts: z.array(pullRequestCount),
+  // 4B.7; optional so that an older Topluluk still fits.
+  idea_submissions: z.array(pullIdeaSubmission).max(5000).optional(),
+  founder_applications: z.array(pullFounderApplication).max(5000).optional(),
 });
 
 export type PullBody = z.infer<typeof pullBody>;

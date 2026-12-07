@@ -1,7 +1,9 @@
-# Old addresses (task 4B.1). Keep in sync with REDIRECTS in src/lib/config.ts.
+# Old addresses (tasks 4B.1, 4B.7). Keep in sync with REDIRECTS in src/lib/config.ts.
 /hakkimizda /#biz 301
 /hakkimizda/ /#biz 301
-/destek-talepleri /girisimler/destek-talepleri 301
-/destek-talepleri/ /girisimler/destek-talepleri 301
+/destek-talepleri /kurulus 301
+/destek-talepleri/ /kurulus 301
+/girisimler/destek-talepleri /kurulus 301
+/girisimler/destek-talepleri/ /kurulus 301
 /yarismalar /etkinlikler/yarismalar 301
 /yarismalar/ /etkinlikler/yarismalar 301

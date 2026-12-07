@@ -143,3 +143,29 @@ export const CLOSING = {
   title: 'Bir sonraki girişimi birlikte kuralım.',
   lead: 'Bir fikrin ya da bir becerin varsa yeter.',
 };
+
+/** Section 12: Kuruluş sayfası (task 4B.7). */
+export const FOUNDING = {
+  title: 'Seni yalnız bırakmıyoruz. Ortağın oluyoruz.',
+  lead: 'Fikri birlikte projelendiriyor, ekibi birlikte kuruyor, ortaklığı baştan sözleşmeyle yazıyor ve girişimin ortağı oluyoruz. Süreç her adımda açık:',
+  leadLink: { label: 'Birlikte nasıl kuruyoruz?', href: '/#nasil' },
+  library: {
+    tab: 'Kütüphanemiz',
+    lead: 'Projelendirdiğimiz ve kurucu ekibini aradığımız girişimler.',
+    join: 'Bu ekibe katıl',
+    empty:
+      'Kütüphanedeki ilk projeler hazırlanıyor. Kurucu profilini şimdiden gönder, ilk sen haberdar ol.',
+  },
+  idea: {
+    tab: 'Fikrini getir',
+    lead: 'Bir fikrin var ama tek başına yürütmek istemiyor musun? Bize anlat. Fikrin herkese açık listelenmez; yalnızca Stüdyo ekibi görür. Uygun görürsek fikri seninle birlikte projelendirir ve seni de içine alan bir kurucu ekip kurarız.',
+    note: 'Gönderdiğin fikir gizli tutulur. Ayrıntılar kullanım şartlarında.',
+    submit: 'Fikrimi gönder',
+  },
+  founder: {
+    tab: 'Kurucu olmak için başvur',
+    lead: "Kendi fikrin olmasa da olur. Becerini, CV'ni ve işlerini bize gönder; kütüphanemizdeki projelere uygun ekibi kurarken seni arayalım.",
+    note: 'Profilin ve başvurun herkese açık görünmez; yalnızca Stüdyo ekibi görür.',
+    submit: 'Başvurumu gönder',
+  },
+};

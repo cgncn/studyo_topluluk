@@ -38,7 +38,7 @@ describe.skipIf(!built)('built site', () => {
       '/kullanim-sartlari/index.html',
       '/etkinlikler/index.html',
       '/etkinlikler/yarismalar/index.html',
-      '/girisimler/destek-talepleri/index.html',
+      '/kurulus/index.html',
       '/basvuru/index.html',
       '/basvuru-durumu/index.html',
       '/girisimler/index.html',
@@ -132,7 +132,7 @@ describe.skipIf(!built)('built site', () => {
         const href = a.getAttribute('href')!;
         if (href.startsWith('//')) continue;
         const redirected = redirects.find(([from]) => from === href.replace(/[#?].*$/, ''));
-        const target = redirected ? redirected[1] : href;
+        const target = (redirected ? redirected[1] : href).replace(/\?[^#]*/, '');
         if (!served(target) || !anchorExists(target))
           broken.push(`${file.slice(DIST.length)} → ${href}`);
       }
@@ -141,7 +141,12 @@ describe.skipIf(!built)('built site', () => {
   });
 
   it('sends every removed address to its new place with a 301', () => {
-    for (const old of ['/hakkimizda', '/destek-talepleri', '/yarismalar']) {
+    for (const old of [
+      '/hakkimizda',
+      '/destek-talepleri',
+      '/girisimler/destek-talepleri',
+      '/yarismalar',
+    ]) {
       expect(served(old)).toBe(false);
       for (const from of [old, `${old}/`]) {
         const rule = redirects.find(([f]) => f === from);
