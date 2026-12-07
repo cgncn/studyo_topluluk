@@ -4,6 +4,14 @@
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
 
+### Görev 4B.8: Tek giriş ve sosyal giriş
+
+- `/giris` tek pencere ("Stüdyo'ya hoş geldin"): Google, LinkedIn (`linkedin_oidc`), GitHub ile devam et ve e-posta bağlantısı. Ayrı "üye ol" yok; hesap yoksa ilk girişte oluşur. Her sağlayıcı düğmesi yalnız Supabase Auth'ta o sağlayıcı açıkken görünür (site `/auth/v1/settings`'i okur); şu an üçü de kapalı, yalnız e-posta görünüyor. GitHub'ın yanında el çizimi ok ve "yazılımcılara öneriyoruz" notu.
+- İlk girişte profil sayfası karşılama adımını gösterir: ad, başlık, ilgi alanları, KVKK açık rıza; altta "CV'ni, portföyünü ve diğer ayrıntıları sonra profiline ekleyebilirsin." Rıza olmadan hesap tamamlanmaz (`complete_onboarding`, rıza zamanını yalnız veritabanı yazar). 4.7 formuyla üye olanlar tamamlanmış sayılır.
+- Sağlayıcıdan gelen ad ve fotoğraf (LinkedIn/Google/GitHub) ön doldurulur; fotoğraf yüklenmemişse sağlayıcı fotoğrafı kullanılır. GitHub ile girenin kullanıcı adı veritabanınca yazılır; üye isterse açık kartında herkese açık depoları (çatal ve arşiv hariç, en çok 6) listelenir. Profil varsayılan olarak gizli; kurucu başvurusu ve CV her durumda yalnız Stüdyo'ya görünür.
+- Profil sayfası: ilgi alanları, GitHub depo seçeneği, CV (kurucu başvurusundaki, kısa imzalı bağlantıyla), görselli iş kartları (özel kova, imzalı bağlantı). Girişim kullanıcıları da aynı düğmeden girer; girişim paneli yetkisi davetle gelmeye devam eder. Yönetim paneli değişmedi.
+- Testler: pgTAP `single_sign_in.test.sql` (14), `apps/site/tests/signin.test.ts`, derlenmiş sitede tek pencere.
+
 ### Görev 4B.7: Kuruluş sayfası, Kütüphanemiz ve iki form (iki depo)
 
 - `/kurulus` (site-metinleri §12): başlık, alt cümle ve `/#nasil` bağlantısı, `sayfa-kurulus` yuvası, üç sekme (Kütüphanemiz / Fikrini getir / Kurucu olmak için başvur). Sekmeler adres çapasıyla açılır (`#kutuphane`, `#fikir`, `#kurucu`), ok tuşlarıyla gezilir. Üst barda üçüncü bağlantı artık "Kuruluş" (Yazılar alt bilgide kaldı); "Gel, beraber kuralım" düğmesi `/kurulus`'a gider; Girişimler altındaki "Destek talepleri" sekmesi kalktı ve `/destek-talepleri` ve `/girisimler/destek-talepleri` 301 ile `/kurulus`'a.
@@ -88,7 +96,11 @@ Bu çalışmada yönerge sırasıyla yapıldı: dört Excel production'a aktarı
 9. **Karar: açık veri lisansı (Görev 4.5).** CC BY 4.0 yazıldı. Başka bir lisans istersen `packages/shared/src/openData.ts` içindeki `DATA_LICENSE`.
 10. **Karar: Senkron ekranı kapsamı.** "Şimdi çek" düğmesi ve son çekme/yayın listesi ayrı bir ekran olarak yapılmadı (Bugün'de son senkron durumu, Yayın ekranında son 10 yayın var). Ayrı ekran istenirse kapsamını belirle.
 11. **Kuruluş formlarını aç (Görev 4B.7).** Kullanım şartlarının fikirler, başvurular ve fikri haklar bölümü hukukçu onayından geçince `/kullanim-sartlari` sayfasındaki `#kurulus` bölümüne metni koy ve formları aç: Topluluk SQL Editor'de `update public.founding_settings set forms_open = true;`. O zamana kadar sekmeler görünür ama gönderim kapalı.
-12. **Aşama 3 kapısı.** Bir hafta günlük CRM kullanımı ve engelleyici hata olmadığının onayı. Yönerge gereği beklenmedi; kullanırken bulduğun hataları yaz.
+12. **Sosyal giriş sağlayıcılarını aç (Görev 4B.8).** Kod hazır; sağlayıcı açılınca düğmesi sitede kendiliğinden görünür, yeniden derleme gerekmez. Üçünde de geri dönüş adresi aynı: `https://wztqdgbyoiizkudzpqns.supabase.co/auth/v1/callback`. Önce 5. maddedeki Site URL ve `https://<alan adı>/profil` yönlendirmesi ayarlı olmalı.
+    - **Google:** Google Cloud Console > APIs & Services > OAuth consent screen (uygulama adı Stüdyo, destek e-postası); Credentials > Create credentials > OAuth client ID > Web application; Authorized redirect URI: yukarıdaki adres. Sonra Supabase (Topluluk) > Authentication > Sign In / Providers > Google > Enable; Client ID ve Client Secret'ı gir.
+    - **LinkedIn:** linkedin.com/developers > Create app (bir LinkedIn şirket sayfasına bağlanır); Products sekmesinde "Sign In with LinkedIn using OpenID Connect" ekle; Auth sekmesinde Authorized redirect URL: yukarıdaki adres. Supabase > Providers > **LinkedIn (OIDC)** > Enable; Client ID ve Primary Client Secret.
+    - **GitHub:** GitHub > Settings > Developer settings > OAuth Apps > New OAuth App; Homepage URL sitenin adresi, Authorization callback URL yukarıdaki adres; Generate a new client secret. Supabase > Providers > GitHub > Enable; Client ID ve Client Secret.
+13. **Aşama 3 kapısı.** Bir hafta günlük CRM kullanımı ve engelleyici hata olmadığının onayı. Yönerge gereği beklenmedi; kullanırken bulduğun hataları yaz.
 
 Tamamlananlar (listeden çıktı): sitenin Cloudflare Pages projesi (K12, `studyo-topluluk.pages.dev`), gece açık veri derlemesi için Actions değişkenleri (K15; elle çalıştırma 07/12 başarılı), Yayınla deploy hook'u (K13), Resend anahtarı, Yayınla'nın production'da kayıtla denenmesi.
 

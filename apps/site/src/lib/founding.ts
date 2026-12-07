@@ -51,7 +51,7 @@ export const founderSchema = z.object({
     .max(30, 'En fazla 30 beceri.'),
   sectors: z.array(z.string().max(100)).max(20, 'En fazla 20 sektör.'),
   time_commitment: text(1, 200, 'Ayırabileceğin zamanı seç.'),
-  interested_projects: z.array(z.string().uuid()).max(20),
+  interested_projects: z.array(z.uuid()).max(20),
   ...consents,
 });
 export type FounderInput = z.infer<typeof founderSchema>;

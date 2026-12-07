@@ -178,4 +178,10 @@ describe.skipIf(!built)('built site', () => {
       expect(ld['@type']).toBe('Organization');
     }
   });
+
+  it('one sign-in window, no separate sign-up (4B.8)', () => {
+    const doc = new JSDOM(readFileSync(`${DIST}/giris/index.html`, 'utf8')).window.document;
+    expect(doc.querySelector('h1')?.textContent).toBe("Stüdyo'ya hoş geldin");
+    expect(doc.body.textContent).not.toMatch(/Üye ol/);
+  });
 });

@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import UyeKarti from '../../components/UyeKarti.astro';
 import Base from '../../layouts/Base.astro';
 import { getPublicProfiles, type PublicProfile } from '../../lib/data';
+import { readUserRepos } from '../../lib/github';
 
 // One static page per open profile; a profile opened later appears after the next build.
 export const getStaticPaths = (async () =>
@@ -13,11 +14,14 @@ export const getStaticPaths = (async () =>
 
 const { profile } = Astro.props as { profile: PublicProfile };
 const name = profile.full_name ?? 'Üye';
+const repos = profile.github_username
+  ? await readUserRepos(profile.github_username, { token: process.env.GITHUB_TOKEN })
+  : [];
 ---
 
 <Base title={name} description={profile.headline ?? 'Stüdyo üyesi'}>
   <div class="mx-auto grid w-full max-w-[880px] gap-24 px-16 py-48 tablet:px-24">
     <p class="m-0 text-overline uppercase tracking-[0.12em] text-brand">Üye profili</p>
-    <UyeKarti profile={profile} headingLevel="h1" />
+    <UyeKarti profile={profile} headingLevel="h1" repos={repos} />
   </div>
 </Base>
