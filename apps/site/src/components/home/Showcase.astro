@@ -1,0 +1,74 @@
+---
+/**
+ * Home page, section 6: Girişimler vitrini. Studio partner ventures first, then Eskişehir
+ * ventures, and a map preview. Only what the listing holds is shown; no valuation or round.
+ * The rotating showcase and the venture pages come with task 4B.10.
+ */
+import ArtSlot from '../ArtSlot.astro';
+import Reveal from '../motion/Reveal.astro';
+import GirisimHaritasi from '../../islands/GirisimHaritasi';
+import type { StartupListing } from '../../lib/data';
+import { SHOWCASE } from '../../lib/content';
+import { listingHref, slugify } from '../../lib/startups';
+
+interface Props {
+  startups: StartupListing[];
+}
+const { startups } = Astro.props;
+const featured = startups.slice(0, 6);
+---
+
+<section aria-labelledby="vitrin-baslik" class="bg-surface-subtle">
+  <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:px-40 desktop:px-64 desktop:py-96">
+    <header class="grid max-w-[760px] gap-16">
+      <h2 id="vitrin-baslik" class="m-0 font-display text-display-l text-ink">
+        {SHOWCASE.title}
+      </h2>
+      <p class="m-0 text-body-l text-ink-muted">{SHOWCASE.lead}</p>
+    </header>
+    {featured.length ? (
+      <>
+        <ul class="m-0 grid list-none gap-24 p-0 tablet:grid-cols-2 desktop:grid-cols-3">
+          {featured.map((s, i) => (
+            <Reveal
+              as="li"
+              delay={i % 3}
+              class="grid content-start overflow-hidden rounded-md border border-line bg-surface-raised"
+            >
+              <ArtSlot
+                name={`girisim-${slugify(s.name)}-kapak`}
+                alt={`${s.name} kapak görseli`}
+                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
+                class="rounded-none"
+              />
+              <div class="grid gap-8 p-24">
+                {s.sector && <p class="m-0 text-caption text-ink-muted">{s.sector}</p>}
+                <h3 class="m-0 font-display text-h4 text-ink">{s.name}</h3>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+        <Reveal class="overflow-hidden rounded-md border border-line bg-surface">
+          <GirisimHaritasi client:visible startups={startups} />
+        </Reveal>
+      </>
+    ) : (
+      <Reveal class="grid gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40">
+        <p class="m-0 max-w-[720px] font-display text-h3 text-ink">{SHOWCASE.empty}</p>
+        <p class="m-0">
+          <a
+            href={listingHref('add')}
+            class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface"
+          >
+            {SHOWCASE.emptyAction}
+          </a>
+        </p>
+      </Reveal>
+    )}
+    <p class="m-0">
+      <a href="/girisimler" class="text-label text-ink underline-offset-4 hover:underline">
+        {SHOWCASE.all}
+      </a>
+    </p>
+  </div>
+</section>

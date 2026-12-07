@@ -1,0 +1,43 @@
+---
+/** Home page, section 7: Kurucuları nerede buluyoruz? */
+import ArtSlot from '../ArtSlot.astro';
+import Parallax from '../motion/Parallax.astro';
+import Reveal from '../motion/Reveal.astro';
+import { COMMUNITY } from '../../lib/content';
+---
+
+<section
+  aria-labelledby="topluluk-baslik"
+  class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
+>
+  <header class="grid content-start gap-16 desktop:col-span-5">
+    <h2 id="topluluk-baslik" class="m-0 font-display text-display-l text-ink">
+      {COMMUNITY.title}
+    </h2>
+    <p class="m-0 text-body-l text-ink-muted">{COMMUNITY.lead}</p>
+  </header>
+  <ul class="m-0 grid list-none gap-32 p-0 desktop:col-span-6 desktop:col-start-7">
+    {COMMUNITY.items.map((item, i) => (
+      <Reveal as="li" delay={i} class="grid gap-8 border-t border-line pt-24">
+        <h3 class="m-0 font-display text-h3 text-ink">{item.title}</h3>
+        <p class="m-0 text-body-m text-ink-muted">{item.text}</p>
+      </Reveal>
+    ))}
+  </ul>
+  <div class="grid gap-24 tablet:grid-cols-2 desktop:col-span-12">
+    <Parallax speed={0.1}>
+      <ArtSlot
+        name="yol-topluluk"
+        alt="Kalabalık bir topluluk buluşması"
+        sizes="(min-width: 768px) 50vw, 100vw"
+      />
+    </Parallax>
+    <Parallax speed={0.25}>
+      <ArtSlot
+        name="yol-yarisma"
+        alt="Takım masalarında süren bir yarışma"
+        sizes="(min-width: 768px) 50vw, 100vw"
+      />
+    </Parallax>
+  </div>
+</section>

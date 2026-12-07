@@ -25,3 +25,15 @@ export const hostOf = (url: string): string => {
 
 export const listingHref = (action: 'add' | 'update' | 'remove', id?: string) =>
   `/girisimler/kayit?islem=${action}${id ? `&kayit=${id}` : ''}`;
+
+const TR: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+
+/** URL- and file-safe name: "Örnek Girişim A.Ş." -> "ornek-girisim-a-s". */
+export const slugify = (name: string): string =>
+  name
+    .toLocaleLowerCase('tr')
+    .replace(/[çğıöşü]/g, (c) => TR[c] ?? c)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');

@@ -1,0 +1,34 @@
+---
+/** Home page, section 11: closing call. */
+import ArtSlot from '../ArtSlot.astro';
+import Reveal from '../motion/Reveal.astro';
+import { CTA } from '../../lib/config';
+import { CLOSING } from '../../lib/content';
+---
+
+<section
+  aria-labelledby="kapanis-baslik"
+  class="mx-auto grid max-w-[1440px] items-center gap-40 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
+>
+  <Reveal class="grid gap-24 desktop:col-span-6">
+    <h2 id="kapanis-baslik" class="m-0 font-display text-display-xl text-ink">
+      {CLOSING.title}
+    </h2>
+    <p class="m-0 text-body-l text-ink-muted">{CLOSING.lead}</p>
+    <p class="m-0">
+      <a
+        href={CTA.href}
+        class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
+      >
+        {CTA.label}
+      </a>
+    </p>
+  </Reveal>
+  <div class="desktop:col-span-6">
+    <ArtSlot
+      name="kapanis"
+      alt="Akşam ışığında Eskişehir"
+      sizes="(min-width: 1024px) 50vw, 100vw"
+    />
+  </div>
+</section>

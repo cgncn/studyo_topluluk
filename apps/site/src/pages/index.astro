@@ -1,59 +1,37 @@
 ---
-import Hero, { type Counter } from '../components/Hero.astro';
+/**
+ * Home page (task 4B.3): a story told as the page scrolls. Order and texts follow
+ * docs/site-metinleri.md: the venture work first, then how it is done, community last.
+ */
+import Hero from '../components/Hero.astro';
+import City from '../components/home/City.astro';
+import Closing from '../components/home/Closing.astro';
+import Community from '../components/home/Community.astro';
+import Events from '../components/home/Events.astro';
+import How from '../components/home/How.astro';
+import Library from '../components/home/Library.astro';
+import Manifesto from '../components/home/Manifesto.astro';
+import Numbers from '../components/home/Numbers.astro';
+import Showcase from '../components/home/Showcase.astro';
+import Work from '../components/home/Work.astro';
 import Base from '../layouts/Base.astro';
-import { getCounters } from '../lib/data';
-import { date, formatNumber } from '../lib/format';
-import { MANIFESTO } from '../lib/content';
-import ArtSlot from '../components/ArtSlot.astro';
-import Parallax from '../components/motion/Parallax.astro';
-import Reveal from '../components/motion/Reveal.astro';
-import TextReveal from '../components/motion/TextReveal.astro';
+import { getCounters, getEvents, getStartups } from '../lib/data';
 
-const rows = await getCounters();
-const SHOWN: [metric: string, label: string][] = [
-  ['members', 'Üye'],
-  ['events', 'Etkinlik'],
-  ['participants', 'Katılımcı'],
-  ['projects', 'Proje'],
-];
-const counters: Counter[] = SHOWN.map(([metric, label]) => {
-  const row = rows.find((r) => r.metric === metric);
-  return row
-    ? { label, value: formatNumber(Number(row.value)), updated: date(row.updated_at) }
-    : { label, value: '—' };
-});
+const [counters, events, startups] = await Promise.all([getCounters(), getEvents(), getStartups()]);
+const now = new Date().toISOString();
+const upcoming = events.filter((e) => e.starts_at! >= now).slice(0, 3);
 ---
 
 <Base title="Stüdyo">
-  <Hero counters={counters} />
-  <section
-    id="biz"
-    aria-labelledby="biz-baslik"
-    class="mx-auto grid max-w-[1440px] scroll-mt-[96px] gap-40 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
-  >
-    <div class="grid content-start gap-24 desktop:col-span-4">
-      <h2 id="biz-baslik" class="m-0 font-display text-h1">
-        Biz kimiz
-      </h2>
-      <Parallax speed={0.15}>
-        <ArtSlot
-          name="manifesto-1"
-          alt="Bir masa başında birlikte çalışan insanlar"
-          sizes="(min-width: 1024px) 30vw, 100vw"
-        />
-      </Parallax>
-    </div>
-    <div class="grid gap-24 font-display text-h3 text-ink desktop:col-span-7 desktop:col-start-6">
-      {MANIFESTO.map((line) => (
-        <TextReveal class="m-0" text={line} />
-      ))}
-      <Reveal>
-        <ArtSlot
-          name="manifesto-2"
-          alt="Atölyede yapılmakta olan bir prototip"
-          sizes="(min-width: 1024px) 50vw, 100vw"
-        />
-      </Reveal>
-    </div>
-  </section>
+  <Hero />
+  <Work />
+  <How />
+  <Manifesto />
+  <Library />
+  <Showcase startups={startups} />
+  <Community />
+  <Numbers rows={counters} />
+  <Events events={upcoming} />
+  <City />
+  <Closing />
 </Base>

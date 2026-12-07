@@ -19,10 +19,15 @@ Taslak: 12/07/2026. Sonnet bu listeye göre ArtSlot yer tutucularını koyar; Ç
 | `hero-video` (isteğe bağlı) | Ana sayfa, karşılama arka planı | 16:9 | 1920 × 1080, 8-15 sn, sessiz, döngü | Yavaş hareketli şehir ya da çalışma anı; yoksa yalnızca fotoğraf kullanılır |
 | `manifesto-1` | Ana sayfa, manifesto | 4:5 | 1600 × 2000 | Bir masa başında birlikte çalışan iki üç kişi; eller, kâğıt, ekran |
 | `manifesto-2` | Ana sayfa, manifesto | 4:5 | 1600 × 2000 | Atölye ya da prototip: bir şeyin yapılırken görüldüğü an |
-| `yol-topluluk` | Ana sayfa, yol adımı 1 | 3:2 | 2400 × 1600 | Kalabalık bir topluluk buluşması, salon ya da kampüs |
-| `yol-yarisma` | Ana sayfa, yol adımı 2 | 3:2 | 2400 × 1600 | Hackathon ya da yarışma anı: ekranlar, takım masaları |
-| `yol-ekip` | Ana sayfa, yol adımı 3 | 3:2 | 2400 × 1600 | Küçük bir ekip, beyaz tahta, tartışma |
-| `yol-sirket` | Ana sayfa, yol adımı 4 | 3:2 | 2400 × 1600 | Sunum, jüri ya da demo günü |
+| `isimiz` | Ana sayfa, Stüdyo'nun işi | 4:5 | 1600 × 2000 | Bir fikrin plana dönüştüğü masa: kâğıtlar, çizimler, ekran |
+| `yol-fikir` | Ana sayfa, Birlikte nasıl kuruyoruz, adım 1 (Fikir) | 3:2 | 2400 × 1600 | Bir fikrin ilk kez kâğıda ya da tahtaya döküldüğü an |
+| `yol-projelendirme` | Ana sayfa, Birlikte nasıl kuruyoruz, adım 2 (Projelendirme) | 3:2 | 2400 × 1600 | Plan ve gereksinim listesi üzerinde çalışan bir ekip |
+| `yol-ekip` | Ana sayfa, Birlikte nasıl kuruyoruz, adım 3 (Kurucu ekip) | 3:2 | 2400 × 1600 | Küçük bir ekip, beyaz tahta, tartışma |
+| `yol-sozlesme` | Ana sayfa, Birlikte nasıl kuruyoruz, adım 4 (Ortaklık sözleşmesi) | 3:2 | 2400 × 1600 | Birlikte bir taslağa bakan iki kişi, eller ve kâğıt |
+| `yol-sirket` | Ana sayfa, Birlikte nasıl kuruyoruz, adım 5 (Şirketin kuruluşu) | 3:2 | 2400 × 1600 | Yeni şirketin ilk masası, ilk ofis ya da kuruluş günü |
+| `yol-buyutme` | Ana sayfa, Birlikte nasıl kuruyoruz, adım 6 (Birlikte büyütme) | 3:2 | 2400 × 1600 | Kilometre taşlarını birlikte işaretleyen ekip, sunum ya da demo günü |
+| `yol-topluluk` | Ana sayfa, Kurucuları nerede buluyoruz (Topluluk) | 3:2 | 2400 × 1600 | Kalabalık bir topluluk buluşması, salon ya da kampüs |
+| `yol-yarisma` | Ana sayfa, Kurucuları nerede buluyoruz (Yarışmalar) | 3:2 | 2400 × 1600 | Hackathon ya da yarışma anı: ekranlar, takım masaları |
 | `sayi-uye` | Ana sayfa, sayılar sahnesi | 1:1 | 1600 × 1600 | İnsan kalabalığı, yakın plan değil |
 | `sayi-etkinlik` | Ana sayfa, sayılar sahnesi | 1:1 | 1600 × 1600 | Etkinlik salonu, sahne |
 | `sayi-katilimci` | Ana sayfa, sayılar sahnesi | 1:1 | 1600 × 1600 | Yaka kartları, kayıt masası, kalabalık |
@@ -39,4 +44,4 @@ Taslak: 12/07/2026. Sonnet bu listeye göre ArtSlot yer tutucularını koyar; Ç
 | `etkinlik-<ad>` | Her etkinlik kartı | 3:2 | 1600 × 1067 | O etkinliğin kendi fotoğrafı; yoksa marka deseni kalır |
 | `paylasim` | Sosyal medya önizlemesi (Open Graph) | 1.91:1 | 1200 × 630 | Logo ve tek cümle; Sonnet tasarım tokenlarıyla otomatik üretebilir |
 
-Öncelik sırası: `hero-eskisehir`, `eskisehir-merkez`, `yol-*` dörtlüsü. Geri kalanı yer tutucuyla yayına çıkabilir.
+Öncelik sırası: `hero-eskisehir`, `eskisehir-merkez`, `yol-*` görselleri (4B.3'te nasıl kuruyoruz adımları altıya çıktı; `yol-topluluk` ve `yol-yarisma` topluluk bölümüne geçti). Geri kalanı yer tutucuyla yayına çıkabilir.

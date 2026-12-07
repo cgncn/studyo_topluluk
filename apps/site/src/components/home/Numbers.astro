@@ -1,0 +1,46 @@
+---
+/**
+ * Home page, section 8: the numbers, Proje first (site-metinleri.md section 8). A plain row for
+ * now; task 4B.4 turns it into the pinned scene with thresholds and call sentences.
+ */
+import type { Counter } from '../../lib/data';
+import { date, formatNumber } from '../../lib/format';
+
+interface Props {
+  rows: Counter[];
+}
+const { rows } = Astro.props;
+const SHOWN: [metric: string, label: string][] = [
+  ['projects', 'Proje'],
+  ['members', 'Üye'],
+  ['events', 'Etkinlik'],
+  ['participants', 'Katılımcı'],
+];
+const counters = SHOWN.map(([metric, label]) => {
+  const row = rows.find((r) => r.metric === metric);
+  return {
+    label,
+    value: row ? formatNumber(Number(row.value)) : '—',
+    updated: row && date(row.updated_at),
+  };
+});
+---
+
+<section aria-labelledby="sayilar-baslik" class="bg-brand">
+  <div class="mx-auto max-w-[1440px] px-24 py-48 tablet:px-40 desktop:px-64">
+    <h2 id="sayilar-baslik" class="sr-only">
+      Sayılarla Stüdyo
+    </h2>
+    <ul class="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2 desktop:grid-cols-4">
+      {counters.map((c) => (
+        <li class="grid gap-4 rounded-md bg-surface p-24">
+          <span class="font-display text-h1 tabular-nums text-ink">{c.value}</span>
+          <span class="text-label text-ink">{c.label}</span>
+          {c.updated && (
+            <span class="text-caption text-ink-muted">Son güncelleme: {c.updated}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
