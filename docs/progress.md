@@ -2,7 +2,24 @@
 
 ## Aşama 4B (07/12/2026)
 
-Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
+Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6, sonra 4B.12. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
+
+### Görev 4B.12: "Bir iz bırak" ana sayfası, çizim sahneleri, İz duvarı (iki depo)
+
+- Metinler `docs/site-metinleri.md` 4. sürümden, görsel yuvaları `docs/site-gorseller.md` 2. sürümden (docs PR'ı studyo_topluluk#33). Ana sayfa sırası: Karşılama "Bir iz bırak.", Ne/neden/nasıl (üç satır), kısa manifesto (üç cümle, TextReveal, `#biz`), `#nasil` altı çizim sahnesi, katılım çağrısı ve imza, İz duvarı, Birlikte kurduklarımız, Ekip aradığımız projeler, Bir sonraki buluşma.
+- Kaldırılanlar: dört katkı, altı adım, Kurucuları nerede buluyoruz, Eskişehir bölümü, uzun manifesto ve yuvaları (`manifesto-*`, `isimiz`, `yol-*`, `sayi-*`, `kapanis`, `eskisehir-merkez`). Sayılar sahnesi `/girisimler`'in en üstüne taşındı. Yeni yuvalar: `yazi-nasil-kuruyoruz` (3:2), `yazi-neden-eskisehir` (21:9); yazı sayfası kapak yuvasını gösterir.
+- Çizim sahneleri (`components/home/Scenes.astro`, `lib/sketch.ts`): koyu zemin, tam ekran yapışkan sahne; kaydırma çizgileri ileri-geri çizer (stroke-dashoffset, feTurbulence kalem dokusu), sahne sonunda silinir, son sahne çizili kalır. dotLottie dosyası gelene kadar beyaz SVG yer tutucular. Oynatıcı yalnız bölüm bir ekran yaklaşınca yüklenir. Reduced-motion'da ve JS yokken altı çizim çizili ve alt alta. "Bu süreci ayrıntılı oku" bağlantısı yalnız `birlikte-nasil-kuruyoruz` yazısı yayındayken görünür.
+- İmza: "İlk iz insandan." kaydırmayla beyazdan `--st-mark` rengine döner, altında el izi alttan yukarı açılır (`data-scrub`, `scrubProgress`). El izi şimdilik PNG olduğu için açılma kırpma ile; gerçek çizgi çizimi SVG işaret gelince.
+- İz duvarı: `pub_iz_wall` tablosu (anon/authenticated erişimi kapalı), `public_iz_wall` görünümü, herkese açık `iz` kovası (5 MB, JPG/PNG/WebP). Sözleşmeye `iz_wall` eklendi (ek alan, sürüm 1 kaldı). `sync-in` Yayınla'dan gelen kısa ömürlü imzalı bağlantıdan fotoğrafı kopyalar, yol değişmezse yeniden kopyalamaz, yayından düşen fotoğrafları siler. Yalnız yazılı izinli ve yayınlanmış kayıtlar gelir. Sitede 4:5 çerçeve ızgarası; kayıt yokken "Duvardaki ilk iz senin olabilir." ve "Gel, beraber kuralım".
+- Kuruluş: "Kütüphanemiz" sekmesi "Açık projeler" oldu, metinler §15'ten (çapa `#kutuphane` bağlantı kararlılığı için aynı kaldı).
+- Production: `20261209100000_iz_wall.sql` uygulandı, `sync-in` yeniden dağıtıldı (Yönetim'den önce).
+- Testler: pgTAP `iz_wall.test.sql` (8), sözleşme testleri, `tests/home.test.ts` yeni sıra ve altı sahne, kaldırılan bölümler yok, `/girisimler`'de sayılar sahnesi; `tests/motion.test.ts` sahne ve scrub hesabı. 194 vitest geçti.
+- Lighthouse kapısı yeni ana sayfayla yeniden çalıştırıldı (yerel, mobil, 3 koşu medyanı): ana sayfa performans 100, erişilebilirlik 96, en iyi uygulamalar 96, SEO 100, LCP 756 ms, CLS 0. Diğer altı sayfa performans 98–100, en düşük LCP `/giris` 2,374 ms. Ana sayfadaki 96'nın nedeni TextReveal'in henüz yanmamış soluk kelimeleri (kontrast denetimi yüklemedeki durumu ölçüyor); okununca ve reduced-motion'da tam opaklık.
+
+### Görev 4B.6: Lighthouse kapısı
+
+- `lighthouserc.json`: yedi adres (ana sayfa, kuruluş, girişimler, etkinlikler, haberler, başvuru, giriş), 3 koşu, medyan; dört kategori ≥ 90, LCP ≤ 2,500 ms, CLS ≤ 0.1. CI'da `lighthouse` işi, raporlar artefakt olarak.
+- Düzeltmeler: logo WebP ve boyutlu (`/giris` LCP 3.7 sn'den kapı altına), dört yazı tipi dosyası önceden yükleniyor, girişte Supabase istemcisi ve zod tembel yükleniyor. Derlenmiş sitede odak halkası, `outline-none` yok ve pozitif tabindex yok testleri (studyo_topluluk#32).
 
 ### Görev 4B.5: Alt sayfaların cilası ve boş durumlar
 
@@ -107,6 +124,9 @@ Bu çalışmada yönerge sırasıyla yapıldı: dört Excel production'a aktarı
     - **LinkedIn:** linkedin.com/developers > Create app (bir LinkedIn şirket sayfasına bağlanır); Products sekmesinde "Sign In with LinkedIn using OpenID Connect" ekle; Auth sekmesinde Authorized redirect URL: yukarıdaki adres. Supabase > Providers > **LinkedIn (OIDC)** > Enable; Client ID ve Primary Client Secret.
     - **GitHub:** GitHub > Settings > Developer settings > OAuth Apps > New OAuth App; Homepage URL sitenin adresi, Authorization callback URL yukarıdaki adres; Generate a new client secret. Supabase > Providers > GitHub > Enable; Client ID ve Client Secret.
 13. **Aşama 3 kapısı.** Bir hafta günlük CRM kullanımı ve engelleyici hata olmadığının onayı. Yönerge gereği beklenmedi; kullanırken bulduğun hataları yaz.
+14. **İki yazıyı onayla ve yayınla (Görev 4B.12).** Yönetim > Yazılar'da "Birlikte nasıl kuruyoruz?" ve "Neden Eskişehir?" taslak. Okuyup "Sitede yayınla"yı işaretle ve Yayınla'ya bas; ana sayfadaki "Bu süreci ayrıntılı oku" bağlantısı ilk yazı yayınlanınca çıkar.
+15. **İz duvarı kayıtları (Görev 4B.12).** Yönetim > İz duvarı'nda her girişimci için fotoğraf (4:5, en az 1600 × 2000) ve yazılı izin; izin işaretlenmeden yayınlanamaz.
+16. **Çizim sahnesi dosyası ve SVG işaret (Görev 4B.12).** `sketch/nasil-kuruyoruz.lottie` (dotLottie) gelince yer tutucu çizimlerin yerine geçecek; el izi işaretinin SVG çizgi sürümü gelince imzadaki el izi gerçekten çizilerek açılacak.
 
 Tamamlananlar (listeden çıktı): sitenin Cloudflare Pages projesi (K12, `studyo-topluluk.pages.dev`), gece açık veri derlemesi için Actions değişkenleri (K15; elle çalıştırma 07/12 başarılı), Yayınla deploy hook'u (K13), Resend anahtarı, Yayınla'nın production'da kayıtla denenmesi.
 
