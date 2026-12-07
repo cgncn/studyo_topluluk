@@ -1,0 +1,92 @@
+---
+/**
+ * Home page, section 3 (#nasil): six steps. On desktop the section is pinned and the steps move
+ * sideways as the page scrolls; on phones, and with reduced motion, they flow top to bottom.
+ * The "Yatırım geldiğinde" box sits apart, below the steps.
+ */
+import ArtSlot from '../ArtSlot.astro';
+import Pin from '../motion/Pin.astro';
+import Reveal from '../motion/Reveal.astro';
+import { HOW } from '../../lib/content';
+
+const SLOTS = [
+  'yol-fikir',
+  'yol-projelendirme',
+  'yol-ekip',
+  'yol-sozlesme',
+  'yol-sirket',
+  'yol-buyutme',
+];
+const ALTS = [
+  'Bir fikrin ilk kez kâğıda döküldüğü an',
+  'Plan ve gereksinim listesi üzerinde çalışan bir ekip',
+  'Beyaz tahta başında tartışan küçük bir ekip',
+  'Birlikte bir sözleşme taslağına bakan iki kişi',
+  'Kuruluş günü, yeni şirketin ilk masası',
+  'Kilometre taşlarını birlikte işaretleyen ekip',
+];
+---
+
+<div id="nasil" class="scroll-mt-[64px]">
+  <Pin screens={4} desktopOnly aria-labelledby="nasil-baslik" class="how">
+    <div class="how__inner mx-auto grid max-w-[1440px] desktop:max-w-none gap-40 px-24 py-64 tablet:px-40 desktop:h-full desktop:content-center desktop:px-64 desktop:pt-[96px] desktop:pb-32">
+      <header class="grid max-w-[760px] gap-16">
+        <h2 id="nasil-baslik" class="m-0 font-display text-display-l text-ink">
+          {HOW.title}
+        </h2>
+        <p class="m-0 text-body-l text-ink-muted">{HOW.lead}</p>
+      </header>
+      <ol class="how__track m-0 grid list-none gap-40 p-0">
+        {HOW.steps.map((step, i) => (
+          <li class="how__step grid content-start gap-16">
+            <ArtSlot name={SLOTS[i]!} alt={ALTS[i]!} sizes="(min-width: 1024px) 34vw, 100vw" />
+            <p class="m-0 flex items-baseline gap-12">
+              <span class="font-mono text-caption text-ink-muted">0{i + 1} / 06</span>
+            </p>
+            <h3 class="m-0 font-display text-h3 text-ink">{step.title}</h3>
+            <p class="m-0 text-body-m text-ink-muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </Pin>
+  <div class="mx-auto max-w-[1440px] px-24 pb-64 tablet:px-40 desktop:px-64 desktop:pb-96">
+    <Reveal
+      as="article"
+      aria-labelledby="yatirim-baslik"
+      class="grid gap-16 rounded-md border border-line bg-surface-subtle p-24 tablet:p-40 desktop:grid-cols-12 desktop:gap-40"
+    >
+      <h3 id="yatirim-baslik" class="m-0 font-display text-h2 text-ink desktop:col-span-4">
+        {HOW.investment.title}
+      </h3>
+      <p class="m-0 max-w-[720px] text-body-l text-ink desktop:col-span-8">{HOW.investment.text}</p>
+    </Reveal>
+  </div>
+</div>
+
+<style>
+  @media (min-width: 768px) {
+    .how__track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .how__track {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* Pinned on desktop: one row of six that slides left with --pin-progress. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(.motion-on) .how__track {
+      --step: min(440px, 34vw, 55svh);
+      grid-template-columns: repeat(6, var(--step));
+      width: max-content;
+      transform: translate3d(
+        calc(var(--pin-progress, 0) * -1 * (6 * var(--step) + 200px + 128px - 100vw)),
+        0,
+        0
+      );
+      will-change: transform;
+    }
+  }
+</style>

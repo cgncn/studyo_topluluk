@@ -93,6 +93,16 @@
     height: 100svh;
     overflow: hidden;
   }
+  @media (max-width: 1023.98px) {
+    .motion-on .pin[data-pin-desktop] {
+      height: auto;
+    }
+    .motion-on .pin[data-pin-desktop] .pin__stage {
+      position: static;
+      height: auto;
+      overflow: visible;
+    }
+  }
   .motion-on [data-text-reveal] [data-word] {
     opacity: 0.2;
     transition: opacity var(--st-motion-standard) var(--st-ease);

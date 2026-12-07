@@ -19,6 +19,8 @@ interface Props {
   focus?: string;
   sizes?: string;
   eager?: boolean;
+  /** fill the parent instead of holding the aspect ratio (parent sets the size) */
+  fill?: boolean;
   class?: string;
 }
 const {
@@ -27,6 +29,7 @@ const {
   focus = '50% 50%',
   sizes = '100vw',
   eager = false,
+  fill = false,
   class: className,
 } = Astro.props;
 const spec = slotSpec(name);
@@ -46,7 +49,11 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
 ---
 
 <div
-  class:list={['art-slot relative overflow-hidden rounded-sm', className]}
+  class:list={[
+    'art-slot relative overflow-hidden rounded-sm',
+    { 'art-slot--fill': fill },
+    className,
+  ]}
   style={`--art-ratio: ${cssRatio(ratio)}; --art-ratio-m: ${cssRatio(mobileRatio)}`}
 >
   {image ? (
@@ -108,5 +115,10 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
     .art-slot {
       aspect-ratio: var(--art-ratio);
     }
+  }
+  .art-slot.art-slot--fill {
+    aspect-ratio: auto;
+    height: 100%;
+    width: 100%;
   }
 </style>

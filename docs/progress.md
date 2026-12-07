@@ -4,6 +4,15 @@
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
 
+### Görev 4B.3: Ana sayfa anlatısı
+
+- Ana sayfa `site-metinleri.md` 3. sürüm sırasıyla yeniden kuruldu (`src/components/home/`): Karşılama, Stüdyo'nun işi, `#nasil` Birlikte nasıl kuruyoruz?, `#biz` manifesto, Kütüphanemiz önizlemesi, Girişimler vitrini, Kurucuları nerede buluyoruz?, sayılar, Bir sonraki buluşma, Neden Eskişehir?, kapanış. "Ne değiliz" bölümü yok. Tüm metinler `src/lib/content.ts`'te dosyadan birebir; karşılama başlığında "[A, önerim]" kullanılıyor.
+- Karşılama: tam ekran (masaüstü), "Gel, beraber kuralım" (`/basvuru`) ve `#nasil`'a kayan "Nasıl kuruyoruz" ilk ekranda; yanında Parallax'lı `hero-eskisehir` yuvası. 375 px'te düğmenin alt kenarı 585 px (ekran 812), yatay taşma yok.
+- `#nasil`: altı adım; masaüstünde bölüm sabitlenir ve adımlar kaydırmayla sola akar (`Pin desktopOnly`, `--pin-progress`), mobilde ve reduced-motion'da dikey akar. "Yatırım geldiğinde" ayrı kutu, adımların altında. 1440×900 ve 1280×720'de başlık üst barın altında kalmıyor, son adım ekrana sığıyor.
+- Kütüphanemiz önizlemesi şimdilik 13. bölümdeki boş durumu gösteriyor (halka açık liste 4B.7'de gelecek); eylem "Kurucu profilini gönder". Vitrin `public_startups`'tan ilk altı girişim (Stüdyo ortakları önce), kapak yuvası `girisim-<ad>-kapak` ve harita önizlemesi (`client:visible`); dönen vitrin ve girişim sayfaları 4B.10'da. Sayılar Proje ilk sırada düz satır; sahneye 4B.4'te dönüşecek.
+- Görsel yuvaları: altı adım için `yol-fikir`, `yol-projelendirme`, `yol-ekip`, `yol-sozlesme`, `yol-sirket`, `yol-buyutme`; Stüdyo'nun işi için `isimiz`; `yol-topluluk` ve `yol-yarisma` topluluk bölümüne geçti. `docs/site-gorseller.md` buna göre güncellendi.
+- Test (`tests/home.test.ts`): bölüm sırası, karşılamada düğme ve `#nasil` bağlantısı, altı adım ve ayrı yatırım kutusu, `#biz`'de manifesto, metinde "yarat", "var etmek", "ödül", "ne değiliz", "değerleme", "yatırım turu" geçmiyor.
+
 ### Görev 4B.2: Hareket altyapısı ve görsel yuvaları
 
 - `src/lib/motion.ts` (kütüphane yok; sayfaya gömülü küçük bir betik) ve `src/components/motion/`: Reveal, Parallax, Pin (`--pin-progress` 0–1), CountUp (DD binlik virgül), TextReveal (kelime kelime). Reveal ve Parallax, destekleyen tarayıcıda CSS scroll-driven animations ile çalışır; desteklemeyende IntersectionObserver ve kaydırma dinleyicisine düşer. Süre ve eğri yalnız hareket tokenlarından (`--st-motion-*`, `--st-ease`).

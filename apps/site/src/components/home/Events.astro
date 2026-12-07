@@ -1,0 +1,49 @@
+---
+/** Home page, section 9: the next events (up to three), or the designed empty state. */
+import EventItem from '../EventItem.astro';
+import Reveal from '../motion/Reveal.astro';
+import type { SiteEvent } from '../../lib/data';
+import { EVENTS } from '../../lib/content';
+
+interface Props {
+  events: SiteEvent[];
+}
+const { events } = Astro.props;
+---
+
+<section
+  aria-labelledby="etkinlik-baslik"
+  class="mx-auto grid max-w-[1440px] gap-32 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
+>
+  <header class="grid content-start gap-16 desktop:col-span-4">
+    <h2 id="etkinlik-baslik" class="m-0 font-display text-display-l text-ink">
+      {EVENTS.title}
+    </h2>
+    <p class="m-0">
+      <a href="/etkinlikler" class="text-label text-ink underline-offset-4 hover:underline">
+        {EVENTS.all}
+      </a>
+    </p>
+  </header>
+  <div class="desktop:col-span-8">
+    {events.length ? (
+      <ul class="m-0 grid list-none gap-16 p-0">
+        {events.map((e) => (
+          <EventItem event={e} />
+        ))}
+      </ul>
+    ) : (
+      <Reveal class="grid gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40">
+        <p class="m-0 font-display text-h3 text-ink">{EVENTS.empty}</p>
+        <p class="m-0">
+          <a
+            href="/events.ics"
+            class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
+          >
+            {EVENTS.emptyAction}
+          </a>
+        </p>
+      </Reveal>
+    )}
+  </div>
+</section>

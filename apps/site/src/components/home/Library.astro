@@ -1,0 +1,32 @@
+---
+/**
+ * Home page, section 5: Kütüphanemiz önizlemesi. The public list of projects looking for a team
+ * arrives with Kuruluş (4B.7); until then the designed empty state shows.
+ */
+import Reveal from '../motion/Reveal.astro';
+import { CTA } from '../../lib/config';
+import { LIBRARY } from '../../lib/content';
+---
+
+<section
+  aria-labelledby="kutuphane-baslik"
+  class="mx-auto grid max-w-[1440px] gap-32 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96"
+>
+  <header class="grid content-start gap-16 desktop:col-span-5">
+    <h2 id="kutuphane-baslik" class="m-0 font-display text-display-l text-ink">
+      {LIBRARY.title}
+    </h2>
+    <p class="m-0 text-body-l text-ink-muted">{LIBRARY.lead}</p>
+  </header>
+  <Reveal class="grid content-start gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40 desktop:col-span-6 desktop:col-start-7">
+    <p class="m-0 font-display text-h3 text-ink">{LIBRARY.empty}</p>
+    <p class="m-0">
+      <a
+        href={CTA.href}
+        class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
+      >
+        {LIBRARY.emptyAction}
+      </a>
+    </p>
+  </Reveal>
+</section>

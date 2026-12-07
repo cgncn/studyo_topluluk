@@ -6,14 +6,22 @@
  */
 interface Props {
   screens?: number;
+  /** pin only from the desktop breakpoint; below it the content flows */
+  desktopOnly?: boolean;
   class?: string;
   id?: string;
   'aria-labelledby'?: string;
 }
-const { screens = 3, class: className, ...rest } = Astro.props;
+const { screens = 3, desktopOnly = false, class: className, ...rest } = Astro.props;
 ---
 
-<section data-pin class:list={['pin', className]} style={`--pin-screens: ${screens}`} {...rest}>
+<section
+  data-pin
+  data-pin-desktop={desktopOnly ? '' : undefined}
+  class:list={['pin', className]}
+  style={`--pin-screens: ${screens}`}
+  {...rest}
+>
   <div class="pin__stage">
     <slot />
   </div>
