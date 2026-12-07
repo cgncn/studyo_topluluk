@@ -1,0 +1,13 @@
+---
+/** A number that counts up from 0 when it becomes visible. The final value is in the HTML. */
+import { formatCount } from '../../lib/motion';
+interface Props {
+  value: number;
+  class?: string;
+}
+const { value, class: className } = Astro.props;
+---
+
+<span data-countup={value} class:list={['tabular-nums', className]}>
+  {formatCount(value)}
+</span>

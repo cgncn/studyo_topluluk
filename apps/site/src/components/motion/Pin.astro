@@ -1,0 +1,20 @@
+---
+/**
+ * The section stays on screen while the page scrolls `screens` viewport heights; the inner
+ * content reads --pin-progress (0 to 1). Under reduced motion the section is not pinned and
+ * the content flows normally.
+ */
+interface Props {
+  screens?: number;
+  class?: string;
+  id?: string;
+  'aria-labelledby'?: string;
+}
+const { screens = 3, class: className, ...rest } = Astro.props;
+---
+
+<section data-pin class:list={['pin', className]} style={`--pin-screens: ${screens}`} {...rest}>
+  <div class="pin__stage">
+    <slot />
+  </div>
+</section>

@@ -4,6 +4,14 @@
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
 
+### Görev 4B.2: Hareket altyapısı ve görsel yuvaları
+
+- `src/lib/motion.ts` (kütüphane yok; sayfaya gömülü küçük bir betik) ve `src/components/motion/`: Reveal, Parallax, Pin (`--pin-progress` 0–1), CountUp (DD binlik virgül), TextReveal (kelime kelime). Reveal ve Parallax, destekleyen tarayıcıda CSS scroll-driven animations ile çalışır; desteklemeyende IntersectionObserver ve kaydırma dinleyicisine düşer. Süre ve eğri yalnız hareket tokenlarından (`--st-motion-*`, `--st-ease`).
+- Gizleyen ya da sabitleyen her kural `prefers-reduced-motion: no-preference` ve `html.motion-on` (betik çalıştı) altında; reduced-motion'da ya da JS yokken içerik olduğu gibi görünür. Playwright ile ölçüldü (375 px): reduced-motion'da `motion-on` yok, bütün kelimeler ve Reveal blokları opaklık 1, Parallax dönüşümü yok, CLS 0.0007.
+- Derleme notu: CSS küçültücü `animation-timeline: view()`'u `animation` kısaltmasının içine katıp geçersiz yapıyordu; zaman çizelgesi ayrı `@supports` bloğunda, test bunu denetliyor.
+- `ArtSlot`: en-boy oranı (mobil kırpım dahil), odak noktası, alt metin; `src/assets/gorseller/<yuva-adı>.jpg|png` varsa `astro:assets` ile AVIF/WebP ve boyutlarıyla basılır, yoksa marka deseni (süreç ızgarası ve açık daire) ve "görsel gelecek · <yuva>" etiketi. Yuva listesi `src/lib/artSlots.ts`, `docs/site-gorseller.md` tablosuyla birebir; test ikisini karşılaştırıyor. Listede olmayan adla ArtSlot derlemeyi durdurur.
+- İlk kullanım: ana sayfa `#biz` manifestosu TextReveal, `manifesto-1` (Parallax) ve `manifesto-2` (Reveal) yuvaları.
+
 ### Görev 4B.1: Bilgi mimarisi ve üst bar
 
 - Üst bar: solda logo, ortada Girişimler, Etkinlikler, Yazılar, sağda Giriş. "Birlikte kuralım" düğmesi üst bardan kalktı; "Gel, beraber kuralım" ana sayfanın karşılama alanında (4B.3 karşılamayı yeniden kuracak). Kaydırınca bar 80 px'ten 64 px'e iner ve arka planı yarı saydam olur (hareket tokenları, reduced-motion'da 0 ms). Mobilde tam ekran menü (Esc kapatır, Tab menü içinde kalır, odak düğmeye döner).

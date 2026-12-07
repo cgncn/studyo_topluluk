@@ -1,0 +1,16 @@
+---
+/** A layer that moves slower or faster than the page. speed 0.1 (gentle) to 0.5. */
+interface Props {
+  speed?: number;
+  class?: string;
+}
+const { speed = 0.2, class: className } = Astro.props;
+---
+
+<div
+  data-parallax={speed}
+  class:list={['parallax', className]}
+  style={`--parallax-speed: ${speed}`}
+>
+  <slot />
+</div>

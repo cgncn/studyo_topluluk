@@ -1,0 +1,20 @@
+---
+/** Soft fade-and-rise when the block enters the screen. Visible as-is without JS or motion. */
+interface Props {
+  as?: 'div' | 'section' | 'li' | 'article' | 'p';
+  class?: string;
+  /** stagger in steps of 80 ms */
+  delay?: number;
+  [key: string]: unknown;
+}
+const { as: Tag = 'div', class: className, delay = 0, ...rest } = Astro.props;
+---
+
+<Tag
+  data-reveal
+  class={className}
+  style={delay ? `--reveal-delay: ${delay * 80}ms` : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>
