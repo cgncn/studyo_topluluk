@@ -42,7 +42,7 @@ reset role;
 select is(
   (select array_agg(column_name::text order by ordinal_position) from information_schema.columns
     where table_schema = 'public' and table_name = 'public_startups'),
-  array['name', 'sector', 'address', 'lat', 'lng', 'website', 'contact_email', 'studio_member', 'updated_at'],
+  array['name', 'sector', 'address', 'lat', 'lng', 'website', 'contact_email', 'studio_member', 'updated_at', 'id'],
   'public_startups exposes only the allowed fields');
 select is((select value from public.public_counters where metric = 'members'), (select count(*) from public.profiles),
   'member counter equals the number of profiles');

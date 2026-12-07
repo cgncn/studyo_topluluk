@@ -81,3 +81,24 @@ export const getApplicationCounts = () =>
   read<ApplicationCount>('public_application_counts', (q) =>
     q.select('month, applications').order('month', { ascending: false }),
   );
+
+export interface StartupListing {
+  id: string;
+  name: string;
+  sector: string | null;
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+  website: string | null;
+  contact_email: string | null;
+  studio_member: boolean;
+}
+
+/** Map listings. Headquarters records never reach Topluluk: Yönetim's yayinla drops them (4.6). */
+export const getStartups = () =>
+  read<StartupListing>('public_startups', (q) =>
+    q
+      .select('id, name, sector, address, lat, lng, website, contact_email, studio_member')
+      .order('studio_member', { ascending: false })
+      .order('name'),
+  );

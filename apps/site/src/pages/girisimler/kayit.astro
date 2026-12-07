@@ -1,0 +1,22 @@
+---
+import Page from '../../components/Page.astro';
+import HaritaKaydiForm from '../../islands/HaritaKaydiForm';
+import Base from '../../layouts/Base.astro';
+import { getStartups } from '../../lib/data';
+
+// Only id and name go to the browser: enough to pick a listing to update or remove.
+const listings = (await getStartups()).map(({ id, name }) => ({ id, name }));
+---
+
+<Base title="Harita kaydı" description="Girişim haritasına ekleme, güncelleme ve kaldırma isteği.">
+  <Page
+    overline="Girişim haritası"
+    title="Harita kaydı"
+    lead="Girişimini haritaya ekle, bilgilerini güncelle ya da kaydını kaldır. İsteğin ekibimiz onayladıktan sonra yayına girer."
+  >
+    <HaritaKaydiForm client:load listings={listings} />
+    <p class="m-0 text-body-s">
+      <a href="/girisimler">Haritaya dön</a>
+    </p>
+  </Page>
+</Base>
