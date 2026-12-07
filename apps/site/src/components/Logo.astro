@@ -1,0 +1,23 @@
+---
+import { MARK_SRC } from '@topluluk/ui/src/logo-assets';
+
+interface Props {
+  tone?: 'vermilion' | 'white';
+  size?: number;
+}
+const { tone = 'vermilion', size = 32 } = Astro.props;
+const asset = MARK_SRC[tone] as unknown as string | { src: string };
+const src = typeof asset === 'string' ? asset : asset.src;
+---
+
+<span
+  class:list={['inline-flex items-center gap-12', tone === 'white' ? 'text-on-brand' : 'text-ink']}
+>
+  <img src={src} alt="" class="block w-auto" style={`height:${size}px`} />
+  <span
+    class="font-display font-bold leading-none tracking-[0.32em]"
+    style={`font-size:${Math.round(size * 0.6)}px`}
+  >
+    stüdyo.
+  </span>
+</span>

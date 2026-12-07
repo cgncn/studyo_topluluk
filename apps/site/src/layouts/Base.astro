@@ -1,0 +1,46 @@
+---
+import '../styles.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { CF_ANALYTICS_TOKEN } from '../lib/config';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Stüdyo: Eskişehir merkezli bağımsız venture studio ve topluluk.' } =
+  Astro.props;
+const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    {CF_ANALYTICS_TOKEN && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}
+      />
+    )}
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#icerik"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-16 focus:top-16 focus:z-[400] focus:bg-surface focus:p-12"
+    >
+      İçeriğe geç
+    </a>
+    <SiteHeader />
+    <main id="icerik" class="flex-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

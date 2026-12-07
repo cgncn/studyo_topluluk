@@ -220,6 +220,20 @@ isOneToOne: true
                         Relationships: [
                     
                   ]
+                },"public_news": {
+                  Row: {
+                    "body_markdown": string | null,"cover_path": string | null,"published_at": string | null,"slug": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "body_markdown"?: string | null,"cover_path"?: string | null,"published_at"?: string | null,"slug"?: string | null,"title"?: string | null,"updated_at"?: string | null
+                         }
+                        Update: {
+                           "body_markdown"?: string | null,"cover_path"?: string | null,"published_at"?: string | null,"slug"?: string | null,"title"?: string | null,"updated_at"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
                 },"public_projects": {
                   Row: {
                     "id": string,"name": string,"repo_url": string | null,"sector": string | null,"stage": string | null,"team_size": number | null,"updated_at": string

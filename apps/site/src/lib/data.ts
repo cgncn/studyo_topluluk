@@ -1,0 +1,45 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+/**
+ * Build-time reads from Topluluk's public_* views with the publishable key (RLS-limited, plan K2).
+ * Without the two variables (local build, CI) every reader returns empty data, so the build never
+ * fails and never shows invented numbers.
+ */
+let client: SupabaseClient | null | undefined;
+
+export function supabase(): SupabaseClient | null {
+  if (client !== undefined) return client;
+  const url = import.meta.env.PUBLIC_SUPABASE_URL;
+  const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) {
+    console.warn('[site] PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_PUBLISHABLE_KEY yok: veri boş.');
+    client = null;
+  } else {
+    client = createClient(url, key, { auth: { persistSession: false } });
+  }
+  return client;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- PostgREST builder types are view-specific
+async function read<T>(view: string, build: (q: any) => any): Promise<T[]> {
+  const db = supabase();
+  if (!db) return [];
+  const { data, error } = await build(db.from(view));
+  if (error) throw new Error(`${view}: ${error.message}`);
+  return (data ?? []) as T[];
+}
+
+export interface NewsItem {
+  title: string;
+  slug: string;
+  body_markdown: string | null;
+  cover_path: string | null;
+  published_at: string | null;
+}
+
+export const getNews = () =>
+  read<NewsItem>('public_news', (q) =>
+    q.select('title, slug, body_markdown, cover_path, published_at').order('published_at', {
+      ascending: false,
+    }),
+  );

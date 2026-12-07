@@ -1,0 +1,30 @@
+---
+import Hero, { type Counter } from '../components/Hero.astro';
+import Base from '../layouts/Base.astro';
+
+const counters: Counter[] = [
+  { label: 'Üye', value: '—' },
+  { label: 'Etkinlik', value: '—' },
+  { label: 'Katılımcı', value: '—' },
+  { label: 'Proje', value: '—' },
+];
+---
+
+<Base title="Stüdyo">
+  <Hero counters={counters} />
+  <section class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96">
+    <div class="grid gap-16 desktop:col-span-5">
+      <p class="m-0 text-overline uppercase text-brand">Nasıl çalışıyoruz</p>
+      <h2 class="m-0 font-display text-h1">Fikirden şirkete, birlikte.</h2>
+    </div>
+    <div class="grid gap-16 text-body-l text-ink-muted desktop:col-span-6 desktop:col-start-7">
+      <p class="m-0">
+        Örnek metin: topluluk etkinlikleri, yarışmalar ve ekiplerle başlayan, şirket kuruluşuna
+        uzanan bir yol. Gerçek metin yayından önce eklenecek.
+      </p>
+      <p class="m-0">
+        <a href="/hakkimizda">Hakkımızda daha fazlası</a>
+      </p>
+    </div>
+  </section>
+</Base>

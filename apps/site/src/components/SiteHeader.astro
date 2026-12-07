@@ -1,0 +1,84 @@
+---
+import { Menu } from 'lucide-react';
+import { ANGEL_SITE_URL, CTA, LOGIN, NAV, isActive } from '../lib/config';
+import Logo from './Logo.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const linkBase =
+  'inline-flex min-h-[44px] items-center border-b-2 font-text text-[15px] font-medium no-underline';
+---
+
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto flex min-h-[72px] max-w-[1440px] flex-wrap items-center gap-x-32 px-24 tablet:px-40 desktop:px-64">
+    <a href="/" class="no-underline" aria-label="Stüdyo ana sayfa">
+      <Logo size={28} />
+    </a>
+    <button
+      type="button"
+      id="menu-button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      class="ml-auto inline-flex min-h-[44px] cursor-pointer items-center gap-8 rounded-sm border border-line-strong bg-transparent px-12 font-text text-label text-ink desktop:hidden"
+    >
+      <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span>Menü</span>
+    </button>
+    <nav
+      id="site-nav"
+      aria-label="Ana menü"
+      class="hidden w-full flex-col gap-8 pb-16 desktop:ml-auto desktop:flex desktop:w-auto desktop:flex-row desktop:items-center desktop:gap-24 desktop:pb-0"
+    >
+      {NAV.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isActive(item.href, path) ? 'page' : undefined}
+          class:list={[
+            linkBase,
+            isActive(item.href, path)
+              ? 'border-brand text-ink'
+              : 'border-transparent text-ink-muted hover:text-ink',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+      {ANGEL_SITE_URL && (
+        <a
+          href={ANGEL_SITE_URL}
+          class:list={[linkBase, 'border-transparent text-ink-muted hover:text-ink']}
+        >
+          Melek Ağı
+        </a>
+      )}
+      <a
+        href={CTA.href}
+        class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
+      >
+        {CTA.label}
+      </a>
+      <a
+        href={LOGIN.href}
+        class="inline-flex min-h-[44px] items-center text-label text-ink-muted hover:text-ink"
+      >
+        {LOGIN.label}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const button = document.getElementById('menu-button');
+  const nav = document.getElementById('site-nav');
+  const set = (open: boolean) => {
+    button?.setAttribute('aria-expanded', String(open));
+    nav?.classList.toggle('hidden', !open);
+    nav?.classList.toggle('flex', open);
+  };
+  button?.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') {
+      set(false);
+      button.focus();
+    }
+  });
+</script>
