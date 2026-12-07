@@ -2,5 +2,18 @@
   "name": "@topluluk/export-open-data",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "export": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "@topluluk/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15",
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  }
 }

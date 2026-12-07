@@ -43,6 +43,8 @@ describe.skipIf(!built)('built site', () => {
       '/basvuru-durumu/index.html',
       '/girisimler/index.html',
       '/girisimler/kayit/index.html',
+      '/acik-veri/index.html',
+      '/acik-kaynak/index.html',
     ])
       expect(rel).toContain(page);
   });

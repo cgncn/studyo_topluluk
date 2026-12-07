@@ -1,0 +1,44 @@
+name: Nightly open data
+
+# Every night: export the public_* views to apps/site/public/data and commit the files when they
+# changed (plan K6). The push to main triggers the Cloudflare Pages build of the site.
+# Reads only with the publishable key; no service-role key is used here.
+on:
+  schedule:
+    - cron: '0 0 * * *' # 03:00 Istanbul
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-open-data
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Export open data
+        run: pnpm --filter @topluluk/export-open-data export
+        env:
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL || secrets.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY || secrets.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Commit when the data changed
+        run: |
+          git add apps/site/public/data
+          if git diff --cached --quiet; then
+            echo "No change in open data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): nightly open data"
+          git push

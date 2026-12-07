@@ -26,6 +26,8 @@ export const FOOTER_LINKS: NavItem[] = [
   { label: 'Yazılar', href: '/haberler' },
   { label: 'Sosyal medya', href: '/sosyal-medya' },
   { label: 'İnovasyon merkezi', href: '/inovasyon-merkezi' },
+  { label: 'Açık veri', href: '/acik-veri' },
+  { label: 'Açık kaynak', href: '/acik-kaynak' },
   { label: 'KVKK aydınlatma metni', href: '/kvkk' },
   { label: 'Kullanım şartları', href: '/kullanim-sartlari' },
 ];
@@ -33,3 +35,11 @@ export const FOOTER_LINKS: NavItem[] = [
 /** True when `href` is the current page or one of its children. */
 export const isActive = (href: string, path: string): boolean =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+
+/** Repositories listed on the Açık kaynak page ("owner/name", comma separated). */
+export const OPEN_SOURCE_REPOS: string[] = (
+  (import.meta.env.PUBLIC_GITHUB_REPOS as string | undefined) || 'cgncn/studyo_topluluk'
+)
+  .split(',')
+  .map((r: string) => r.trim())
+  .filter(Boolean);

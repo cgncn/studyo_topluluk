@@ -1,0 +1,77 @@
+---
+import { DATA_LICENSE } from '@topluluk/shared';
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+import { formatNumber } from '../lib/format';
+import { kilobytes, publishedDatasets } from '../lib/openData';
+
+const datasets = publishedDatasets();
+const repo = 'https://github.com/cgncn/studyo_topluluk';
+---
+
+<Base
+  title="Açık veri"
+  description="Sitedeki sayıların ham verisi: JSON ve CSV, her gece güncellenir."
+>
+  <Page
+    overline="Şeffaflık"
+    title="Açık veri"
+    lead="Sitede gördüğün her sayının ham verisi burada. Dosyalar her gece yeniden üretilir ve değişiklik geçmişi GitHub'da tutulur."
+  >
+    <section class="grid gap-8">
+      <h2 class="m-0 font-display text-h3">Lisans</h2>
+      <p class="m-0">
+        Veriler{' '}
+        <a href={DATA_LICENSE.url} rel="license noopener noreferrer">
+          {DATA_LICENSE.name}
+        </a>{' '}
+        lisansıyla paylaşılır: kaynak göstererek kullanabilir, dönüştürebilir ve yayınlayabilirsin.
+        Kişi adı ve kişisel e-posta adresi bu dosyalarda yer almaz.
+      </p>
+      <p class="m-0 text-body-s text-ink-muted">
+        Dosyaların geçmişi:{' '}
+        <a href={`${repo}/commits/main/apps/site/public/data`}>GitHub'daki değişiklik kaydı</a>.
+      </p>
+    </section>
+    {datasets.map((d) => (
+      <section class="grid gap-12 rounded-md border border-line p-24">
+        <h2 class="m-0 font-display text-h3">{d.title}</h2>
+        <p class="m-0">{d.description}</p>
+        {d.sizes ? (
+          <p class="m-0 flex flex-wrap gap-16 text-body-s">
+            <a href={`/data/${d.file}.json`} download>
+              {d.file}.json ({kilobytes(d.sizes.json)})
+            </a>
+            <a href={`/data/${d.file}.csv`} download>
+              {d.file}.csv ({kilobytes(d.sizes.csv)})
+            </a>
+            <span class="text-ink-muted">{formatNumber(d.rows ?? 0)} kayıt</span>
+          </p>
+        ) : (
+          <p class="m-0 text-body-s text-ink-muted">Bu dosya ilk gece derlemesinde üretilecek.</p>
+        )}
+        <table class="w-full border-collapse text-body-s">
+          <caption class="sr-only">{d.title} alanları</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="h-40 border-b border-line-strong text-left text-label">
+                Alan
+              </th>
+              <th scope="col" class="h-40 border-b border-line-strong text-left text-label">
+                Açıklama
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.columns.map((c) => (
+              <tr>
+                <td class="h-40 border-b border-line pr-16 font-mono">{c.name}</td>
+                <td class="h-40 border-b border-line">{c.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ))}
+  </Page>
+</Base>
