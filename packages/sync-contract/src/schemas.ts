@@ -9,7 +9,8 @@ export const CONTRACT_VERSION = '1';
 /**
  * Every object is strict: a field that is not listed here is rejected, so personal data
  * cannot travel by accident. Only `applications` (pull) carries a name and e-mail, because
- * an application form is personal by nature.
+ * an application form is personal by nature; and a listing's `team` carries name and role of
+ * members whose consent to appear on the site is recorded in Yonetim (task 4B.10).
  */
 const strict = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 
@@ -51,6 +52,28 @@ export const pushNews = strict({
   published_at: z.iso.datetime({ offset: true }).nullable(),
 });
 
+export const VENTURE_STAGES = [
+  'research',
+  'validation',
+  'building',
+  'launched',
+  'scaling',
+] as const;
+
+/** A team member with recorded site consent: name, role, LinkedIn. Nothing else. */
+export const ventureTeamMember = strict({
+  name: shortText.min(1),
+  role: shortText.min(1),
+  linkedin_url: z.url().max(2000).nullable(),
+});
+
+export const ventureActivity = strict({
+  date: z.iso.date(),
+  kind: z.enum(['milestone', 'event', 'achievement']),
+  title: shortText.min(1),
+  link_url: z.url().max(2000).nullable(),
+});
+
 /** Map listing of an Eskisehir startup; contact_email must be a corporate address. */
 export const pushStartupListing = strict({
   yonetim_org_id: id,
@@ -62,6 +85,20 @@ export const pushStartupListing = strict({
   website: z.url().max(2000).nullable(),
   contact_email: z.email().max(320).nullable(),
   studio_member: z.boolean(),
+  // Venture page (task 4B.10). Optional so that an older sender still fits.
+  slug: z
+    .string()
+    .max(80)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .nullable()
+    .optional(),
+  tagline: z.string().max(200).nullable().optional(),
+  description: z.string().max(2000).nullable().optional(),
+  stage: z.enum(VENTURE_STAGES).nullable().optional(),
+  social_urls: z.array(z.url().max(2000)).max(8).optional(),
+  looking_for_roles: z.array(shortText.min(1)).max(12).optional(),
+  team: z.array(ventureTeamMember).max(50).optional(),
+  activities: z.array(ventureActivity).max(200).optional(),
 });
 
 /** Cumulative figures only: no per-company amount, no investor. */

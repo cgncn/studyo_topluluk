@@ -1,0 +1,218 @@
+---
+/**
+ * One venture's page (task 4B.10), built for every published listing. Sections without data are
+ * not printed at all. Team members are only those whose site consent is recorded in Yönetim.
+ * No valuation, round or share data is shown (none reaches the site).
+ */
+import { BadgeCheck, ExternalLink } from 'lucide-react';
+import ArtSlot from '../../../components/ArtSlot.astro';
+import Reveal from '../../../components/motion/Reveal.astro';
+import GirisimHaritasi from '../../../islands/GirisimHaritasi';
+import Base from '../../../layouts/Base.astro';
+import { CTA } from '../../../lib/config';
+import { LIBRARY } from '../../../lib/content';
+import { getStartups, type StartupListing } from '../../../lib/data';
+import { date } from '../../../lib/format';
+import { ACTIVITY_LABEL, hostOf, pageSlug } from '../../../lib/startups';
+import {
+  links,
+  organizationJsonLd,
+  sectionsOf,
+  STAGE_LABEL,
+  uniquePages,
+  ventureSlots,
+} from '../../../lib/venture';
+
+export async function getStaticPaths() {
+  return uniquePages(await getStartups()).map((s) => ({
+    params: { slug: pageSlug(s) },
+    props: { s },
+  }));
+}
+
+const { s } = Astro.props as { s: StartupListing };
+const has = sectionsOf(s);
+const slots = ventureSlots(s);
+const slug = pageSlug(s);
+const pageUrl = new URL(`/girisimler/${slug}`, Astro.site).href;
+const og = `/girisimler/${slug}/og.png`;
+---
+
+<Base
+  title={s.name}
+  description={s.tagline ?? s.description?.slice(0, 160) ?? `${s.name}, Eskişehir`}
+  image={og}
+  jsonLd={organizationJsonLd(s, pageUrl)}
+>
+  <article aria-labelledby="girisim-adi">
+    <header class="mx-auto grid max-w-[1440px] gap-32 px-24 pt-32 tablet:px-40 desktop:px-64 desktop:pt-48">
+      <ArtSlot
+        name={slots.cover}
+        alt={`${s.name} kapak görseli`}
+        ratio="21:9"
+        mobileRatio="3:2"
+        sizes="100vw"
+        eager
+      />
+      <div class="grid items-start gap-24 tablet:grid-cols-[120px_1fr]">
+        <ArtSlot
+          name={slots.logo}
+          alt={`${s.name} logosu`}
+          sizes="120px"
+          class="w-[96px] tablet:w-[120px]"
+        />
+        <div class="grid gap-12">
+          <h1 id="girisim-adi" class="m-0 font-display text-display-l text-ink">
+            {s.name}
+          </h1>
+          {s.tagline && <p class="m-0 max-w-[720px] text-body-l text-ink-muted">{s.tagline}</p>}
+          <ul class="m-0 flex list-none flex-wrap gap-8 p-0" aria-label="Rozetler">
+            {s.sector && (
+              <li class="rounded-xs bg-surface-subtle px-8 py-4 text-label text-ink">{s.sector}</li>
+            )}
+            {s.stage && (
+              <li class="rounded-xs bg-surface-tint px-8 py-4 text-label text-brand">
+                {STAGE_LABEL[s.stage]}
+              </li>
+            )}
+            {s.studio_member && (
+              <li class="inline-flex items-center gap-4 rounded-xs bg-brand px-8 py-4 text-label text-on-brand">
+                <BadgeCheck aria-hidden="true" size={16} strokeWidth={1.75} /> Stüdyo ortaklığı
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto grid max-w-[1440px] gap-64 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96">
+      <div class="grid content-start gap-64 desktop:col-span-8">
+        {has.about && (
+          <Reveal as="section" aria-labelledby="ne-yapiyor" class="grid gap-16">
+            <h2 id="ne-yapiyor" class="m-0 font-display text-h2 text-ink">
+              Ne yapıyor
+            </h2>
+            <p class="m-0 whitespace-pre-line text-body-l text-ink">{s.description}</p>
+          </Reveal>
+        )}
+
+        {has.team && (
+          <section aria-labelledby="ekip" class="grid gap-24">
+            <h2 id="ekip" class="m-0 font-display text-h2 text-ink">
+              Ekip
+            </h2>
+            <ul class="m-0 grid list-none gap-24 p-0 tablet:grid-cols-3">
+              {s.team.map((m, i) => (
+                <Reveal as="li" delay={i % 3} class="grid content-start gap-8">
+                  <ArtSlot
+                    name={slots.member(m.name)}
+                    alt={m.name}
+                    sizes="(min-width: 768px) 25vw, 100vw"
+                  />
+                  <p class="m-0 font-display text-h4 text-ink">{m.name}</p>
+                  <p class="m-0 text-body-s text-ink-muted">{m.role}</p>
+                  {m.linkedin_url && (
+                    <a
+                      href={m.linkedin_url}
+                      rel="noopener noreferrer"
+                      class="inline-flex min-h-[44px] items-center gap-8 text-label text-ink"
+                    >
+                      <ExternalLink aria-hidden="true" size={16} strokeWidth={1.75} />
+                      LinkedIn<span class="sr-only">: {m.name}</span>
+                    </a>
+                  )}
+                </Reveal>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {has.activities && (
+          <section aria-labelledby="faaliyetler" class="grid gap-24">
+            <h2 id="faaliyetler" class="m-0 font-display text-h2 text-ink">
+              Faaliyetler
+            </h2>
+            <ol class="m-0 grid list-none gap-0 border-l border-line p-0">
+              {s.activities.map((a) => (
+                <Reveal as="li" class="relative grid gap-4 pb-24 pl-24">
+                  <span
+                    aria-hidden="true"
+                    class="absolute -left-[5px] top-[6px] size-[9px] rounded-full bg-brand"
+                  />
+                  <p class="m-0 text-caption text-ink-muted">
+                    <time datetime={a.date} class="tabular-nums">
+                      {date(a.date)}
+                    </time>{' '}
+                    · {ACTIVITY_LABEL[a.kind]}
+                  </p>
+                  <p class="m-0 text-body-m text-ink">
+                    {a.link_url ? (
+                      <a href={a.link_url} rel="noopener noreferrer">
+                        {a.title}
+                      </a>
+                    ) : (
+                      a.title
+                    )}
+                  </p>
+                </Reveal>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
+
+      <aside class="grid content-start gap-48 desktop:col-span-4">
+        {has.roles && (
+          <section aria-labelledby="aranan" class="grid gap-16 rounded-md border border-line p-24">
+            <h2 id="aranan" class="m-0 font-display text-h3 text-ink">
+              Ekip arkadaşı arıyor
+            </h2>
+            <ul class="m-0 grid list-none gap-8 p-0">
+              {s.looking_for_roles.map((r) => (
+                <li class="text-body-m text-ink">{r}</li>
+              ))}
+            </ul>
+            <p class="m-0">
+              <a
+                href={CTA.href}
+                class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
+              >
+                {LIBRARY.join}
+              </a>
+            </p>
+          </section>
+        )}
+        {has.location && (
+          <section aria-labelledby="konum" class="grid gap-16">
+            <h2 id="konum" class="m-0 font-display text-h3 text-ink">
+              Konum
+            </h2>
+            {s.address && <p class="m-0 text-body-m text-ink-muted">{s.address}</p>}
+            <GirisimHaritasi client:visible compact startups={[s]} />
+          </section>
+        )}
+        {has.links && (
+          <section aria-labelledby="baglantilar" class="grid gap-16">
+            <h2 id="baglantilar" class="m-0 font-display text-h3 text-ink">
+              Bağlantılar
+            </h2>
+            <ul class="m-0 grid list-none gap-8 p-0">
+              {links(s).map((url) => (
+                <li>
+                  <a
+                    href={url}
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-[44px] items-center gap-8 text-body-m"
+                  >
+                    <ExternalLink aria-hidden="true" size={16} strokeWidth={1.75} />
+                    {hostOf(url)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+    </div>
+  </article>
+</Base>

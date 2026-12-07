@@ -151,4 +151,26 @@ describe.skipIf(!built)('built site', () => {
     }
     expect(page('index.html').getElementById('biz')?.textContent).toContain('İlk iz insandan.');
   });
+
+  it('venture pages: no empty section heading, no money data (4B.10)', () => {
+    const pages = files.filter((f) =>
+      /\/girisimler\/(?!kayit|destek-talepleri)[^/]+\/index\.html$/.test(f),
+    );
+    for (const f of pages) {
+      const doc = new JSDOM(readFileSync(f, 'utf8')).window.document;
+      for (const h of doc.querySelectorAll('main section > h2')) {
+        const rest = [...h.parentElement!.children].filter((c) => c !== h);
+        expect(
+          rest.some((c) => c.textContent!.trim()),
+          `${f}: ${h.textContent}`,
+        ).toBe(true);
+      }
+      expect(doc.body.textContent!.toLocaleLowerCase('tr')).not.toMatch(
+        /değerleme|yatırım turu|hisse oranı/,
+      );
+      expect(doc.querySelector('meta[property="og:image"]')).not.toBeNull();
+      const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+      expect(ld['@type']).toBe('Organization');
+    }
+  });
 });

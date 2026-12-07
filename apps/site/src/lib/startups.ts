@@ -37,3 +37,17 @@ export const slugify = (name: string): string =>
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+/** The venture's page address segment: its own slug, or one made from its name. */
+export const pageSlug = (s: { slug?: string | null; name: string }): string =>
+  s.slug || slugify(s.name);
+
+export const ventureHref = (s: { slug?: string | null; name: string }): string =>
+  `/girisimler/${pageSlug(s)}`;
+
+/** Activity kinds as the timeline names them. */
+export const ACTIVITY_LABEL = {
+  milestone: 'Kilometre taşı',
+  event: 'Etkinlik ve yarışma',
+  achievement: 'Başarı',
+} as const;

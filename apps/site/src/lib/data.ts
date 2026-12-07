@@ -92,13 +92,30 @@ export interface StartupListing {
   website: string | null;
   contact_email: string | null;
   studio_member: boolean;
+  // Venture page fields (task 4B.10); empty until Yönetim fills them and publishes.
+  slug: string | null;
+  tagline: string | null;
+  description: string | null;
+  stage: 'research' | 'validation' | 'building' | 'launched' | 'scaling' | null;
+  social_urls: string[];
+  looking_for_roles: string[];
+  /** only members whose site consent is recorded in Yönetim */
+  team: { name: string; role: string; linkedin_url: string | null }[];
+  activities: {
+    date: string;
+    kind: 'milestone' | 'event' | 'achievement';
+    title: string;
+    link_url: string | null;
+  }[];
 }
 
 /** Map listings. Headquarters records never reach Topluluk: Yönetim's yayinla drops them (4.6). */
 export const getStartups = () =>
   read<StartupListing>('public_startups', (q) =>
     q
-      .select('id, name, sector, address, lat, lng, website, contact_email, studio_member')
+      .select(
+        'id, name, sector, address, lat, lng, website, contact_email, studio_member, slug, tagline, description, stage, social_urls, looking_for_roles, team, activities',
+      )
       .order('studio_member', { ascending: false })
       .order('name'),
   );

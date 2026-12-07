@@ -2,11 +2,13 @@ import 'leaflet/dist/leaflet.css';
 import { BadgeCheck, Globe, Mail, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StartupListing } from '../lib/data';
-import { bySector, hostOf, listingHref, safeUrl, sectorsOf } from '../lib/startups';
+import { bySector, hostOf, listingHref, safeUrl, sectorsOf, ventureHref } from '../lib/startups';
 import { INPUT } from './fields';
 
 interface Props {
   startups: StartupListing[];
+  /** a small map without filters or list, e.g. one venture's location on its page */
+  compact?: boolean;
 }
 
 const ESKISEHIR: [number, number] = [39.7767, 30.5206];
@@ -15,7 +17,7 @@ const ESKISEHIR: [number, number] = [39.7767, 30.5206];
 const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-export default function GirisimHaritasi({ startups }: Props) {
+export default function GirisimHaritasi({ startups, compact = false }: Props) {
   const [sector, setSector] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const sectors = useMemo(() => sectorsOf(startups), [startups]);
@@ -30,7 +32,10 @@ export default function GirisimHaritasi({ startups }: Props) {
     void import('leaflet').then((L) => {
       if (cancelled || !mapEl.current) return;
       leaflet.current = L;
-      map = L.map(mapEl.current, { scrollWheelZoom: false }).setView(ESKISEHIR, 12);
+      const only = compact && startups.length === 1 ? startups[0] : undefined;
+      const center: [number, number] =
+        only?.lat != null && only.lng != null ? [only.lat, only.lng] : ESKISEHIR;
+      map = L.map(mapEl.current, { scrollWheelZoom: false }).setView(center, only ? 15 : 12);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap katkıcıları',
@@ -63,11 +68,23 @@ export default function GirisimHaritasi({ startups }: Props) {
         fillOpacity: 1,
       })
         .bindTooltip(s.name)
+        // A marker opens the venture's own page (task 4B.10).
+        .on('click', () => window.location.assign(ventureHref(s)))
         .addTo(group);
     }
   }, [shown, tick]);
 
   const located = shown.filter((s) => s.lat != null && s.lng != null).length;
+
+  if (compact)
+    return (
+      <div
+        ref={mapEl}
+        role="region"
+        aria-label="Konum haritası"
+        className="h-[320px] w-full rounded-md border border-line"
+      />
+    );
 
   return (
     <div className="grid gap-24">
@@ -143,7 +160,9 @@ export default function GirisimHaritasi({ startups }: Props) {
             const web = safeUrl(s.website);
             return (
               <li key={s.id} className="grid gap-8 rounded-md border border-line bg-surface p-20">
-                <h2 className="m-0 font-display text-h4">{s.name}</h2>
+                <h2 className="m-0 font-display text-h4">
+                  <a href={ventureHref(s)}>{s.name}</a>
+                </h2>
                 {s.studio_member && (
                   <p className="m-0 flex items-center gap-4 text-label text-brand">
                     <BadgeCheck aria-hidden="true" size={16} strokeWidth={1.75} /> Stüdyo üyesi
