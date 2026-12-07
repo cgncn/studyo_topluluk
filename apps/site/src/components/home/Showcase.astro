@@ -1,21 +1,24 @@
 ---
 /**
- * Home page, section 6: Girişimler vitrini. Studio partner ventures first, then Eskişehir
- * ventures, and a map preview. Only what the listing holds is shown; no valuation or round.
- * The rotating showcase and the venture pages come with task 4B.10.
+ * Home page, section 6: Girişimler vitrini (task 4B.10). A row of venture covers that slowly
+ * scrolls by itself; it stops while the pointer is over it or a card has focus, and the cards
+ * stay reachable with Tab (the row scrolls to the focused card). With reduced motion, or
+ * without JS, it is a still grid. Under it, the small map; a card or a marker opens the
+ * venture's page. Only listing data is shown; no valuation or round.
  */
 import ArtSlot from '../ArtSlot.astro';
 import Reveal from '../motion/Reveal.astro';
 import GirisimHaritasi from '../../islands/GirisimHaritasi';
 import type { StartupListing } from '../../lib/data';
 import { SHOWCASE } from '../../lib/content';
-import { listingHref, slugify } from '../../lib/startups';
+import { listingHref, ventureHref } from '../../lib/startups';
+import { STAGE_LABEL, uniquePages, ventureSlots } from '../../lib/venture';
 
 interface Props {
   startups: StartupListing[];
 }
 const { startups } = Astro.props;
-const featured = startups.slice(0, 6);
+const cards = uniquePages(startups);
 ---
 
 <section aria-labelledby="vitrin-baslik" class="bg-surface-subtle">
@@ -26,26 +29,36 @@ const featured = startups.slice(0, 6);
       </h2>
       <p class="m-0 text-body-l text-ink-muted">{SHOWCASE.lead}</p>
     </header>
-    {featured.length ? (
+    {cards.length ? (
       <>
-        <ul class="m-0 grid list-none gap-24 p-0 tablet:grid-cols-2 desktop:grid-cols-3">
-          {featured.map((s, i) => (
-            <Reveal
-              as="li"
-              delay={i % 3}
-              class="grid content-start overflow-hidden rounded-md border border-line bg-surface-raised"
-            >
-              <ArtSlot
-                name={`girisim-${slugify(s.name)}-kapak`}
-                alt={`${s.name} kapak görseli`}
-                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
-                class="rounded-none"
-              />
-              <div class="grid gap-8 p-24">
-                {s.sector && <p class="m-0 text-caption text-ink-muted">{s.sector}</p>}
-                <h3 class="m-0 font-display text-h4 text-ink">{s.name}</h3>
-              </div>
-            </Reveal>
+        <ul
+          class="showcase m-0 grid list-none gap-24 p-0 tablet:grid-cols-2 desktop:grid-cols-3"
+          data-showcase
+          aria-label="Girişimler"
+        >
+          {cards.map((s) => (
+            <li class="showcase__card">
+              <a
+                href={ventureHref(s)}
+                class="grid h-full content-start overflow-hidden rounded-md border border-line bg-surface-raised text-ink no-underline hover:border-line-strong"
+              >
+                <ArtSlot
+                  name={ventureSlots(s).cover}
+                  alt=""
+                  sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 85vw"
+                  class="rounded-none"
+                />
+                <span class="grid gap-8 p-24">
+                  <span class="flex flex-wrap gap-8 text-caption text-ink-muted">
+                    {s.sector && <span>{s.sector}</span>}
+                    {s.stage && <span>· {STAGE_LABEL[s.stage]}</span>}
+                    {s.studio_member && <span class="text-brand">· Stüdyo ortaklığı</span>}
+                  </span>
+                  <span class="font-display text-h4">{s.name}</span>
+                  {s.tagline && <span class="text-body-s text-ink-muted">{s.tagline}</span>}
+                </span>
+              </a>
+            </li>
           ))}
         </ul>
         <Reveal class="overflow-hidden rounded-md border border-line bg-surface">
@@ -72,3 +85,22 @@ const featured = startups.slice(0, 6);
     </p>
   </div>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-on) .showcase {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 8px;
+    }
+    :global(.motion-on) .showcase__card {
+      flex: 0 0 min(380px, 85vw);
+    }
+  }
+</style>
+
+<script>
+  import { startShowcase } from '../../lib/showcase';
+  startShowcase();
+</script>

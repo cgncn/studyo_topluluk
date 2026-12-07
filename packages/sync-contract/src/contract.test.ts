@@ -110,6 +110,52 @@ describe('push schema', () => {
   it('rejects another version in the body', () => {
     expect(pushBody.safeParse({ version: '2' }).success).toBe(false);
   });
+
+  describe('venture page fields of a listing (4B.10)', () => {
+    const listing = {
+      yonetim_org_id: ID,
+      name: 'Örnek Girişim',
+      sector: null,
+      address: null,
+      lat: null,
+      lng: null,
+      website: null,
+      contact_email: null,
+      studio_member: true,
+    };
+    const push = (extra: Record<string, unknown>) =>
+      pushBody.safeParse({ version: CONTRACT_VERSION, listings: [{ ...listing, ...extra }] })
+        .success;
+
+    it('accepts a listing without them and with them', () => {
+      expect(push({})).toBe(true);
+      expect(
+        push({
+          slug: 'ornek-girisim',
+          tagline: 'Tek cümle.',
+          description: null,
+          stage: 'building',
+          social_urls: ['https://example.test/ornek'],
+          looking_for_roles: ['Yazılım'],
+          team: [{ name: 'Örnek Kişi', role: 'Kurucu', linkedin_url: null }],
+          activities: [{ date: '2026-11-01', kind: 'event', title: 'Örnek', link_url: null }],
+        }),
+      ).toBe(true);
+    });
+
+    it('carries nothing more about a team member than name, role and LinkedIn', () => {
+      const member = { name: 'Örnek Kişi', role: 'Kurucu', linkedin_url: null };
+      expect(push({ team: [{ ...member, email: 'kisi@example.test' }] })).toBe(false);
+      expect(push({ team: [{ ...member, phone: '5551112233' }] })).toBe(false);
+    });
+
+    it('has no valuation, round or share field and checks the slug', () => {
+      expect(push({ valuation: 1 })).toBe(false);
+      expect(push({ round: 'seed' })).toBe(false);
+      expect(push({ slug: 'Bozuk Slug' })).toBe(false);
+      expect(push({ stage: 'unicorn' })).toBe(false);
+    });
+  });
 });
 
 describe('pull schema', () => {

@@ -46,6 +46,14 @@ values
   ('00000000-0000-4000-8000-00000000f002', 'Örnek Girişim B', 'Enerji', 'Eskişehir', 39.7700, 30.5100,
    'https://ornek-girisim-b.example.test', 'info@ornek-girisim-b.example.test', false);
 
+-- Venture page fields (4B.10) for one listing; the other stays bare to show the empty case.
+update public.pub_startups set slug = 'ornek-girisim-a', tagline = 'Örnek tek cümlelik tanım.',
+  description = 'Örnek açıklama paragrafı.', stage = 'building',
+  social_urls = '{https://example.test/ornek-girisim-a}', looking_for_roles = '{Örnek rol}',
+  team = '[{"name": "Örnek Kişi Bir", "role": "Kurucu", "linkedin_url": null}]',
+  activities = '[{"date": "2026-11-01", "kind": "achievement", "title": "Örnek başarı", "link_url": null}]'
+where yonetim_org_id = '00000000-0000-4000-8000-00000000f001';
+
 insert into public.pub_projects (yonetim_id, name, sector, stage, team_size)
 values ('00000000-0000-4000-8000-0000000a0001', 'Örnek proje', 'Yazılım', 'idea', 3);
 

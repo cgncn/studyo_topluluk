@@ -4,6 +4,15 @@
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
 
+### Görev 4B.10: Girişim vitrini ve girişim sayfaları (iki depo)
+
+- Veri: Yönetim'de kuruma sayfa adresi (slug), tek cümlelik tanım, açıklama, aşama, web/sosyal bağlantılar ve aranan roller; ekip (`organization_team_members`) ve faaliyetler (`organization_activities`) ayrı tablolar (yonetim PR'ı). Yayınla bunları listelemeyle birlikte gönderir; ekip üyesi yalnız Yönetim'de "sitede görünme rızası" işaretliyse ad, rol ve LinkedIn ile gider. Değerleme, tur ve hisse alanı hiçbir yerde yok; sözleşme (`sync-contract`) bu alanları ve ekip üyesinde ad/rol/LinkedIn dışında her şeyi reddeder.
+- Topluluk: `pub_startups`'a sayfa alanları, `public_startups` görünümüne sona eklendi (migration production'a uygulandı). `sync-in` yeni sözleşmeyle yeniden dağıtıldı.
+- `/girisimler/<slug>`: her yayınlanan listeleme için statik sayfa. Kapak, logo, ad, tanım, sektör/aşama/"Stüdyo ortaklığı" rozetleri; Ne yapıyor; Ekip (`girisim-<ad>-ekip-<kişi>` yuvası); Faaliyetler zaman çizgisi; Ekip arkadaşı arıyor + "Bu ekibe katıl" (şimdilik `/basvuru`, 4B.7'de Kuruluş'a dönecek); Konum (küçük harita); Bağlantılar. Verisi olmayan bölüm hiç basılmaz. Slug yoksa addan üretilir; `kayit` ve `destek-talepleri` adresleri ayrılmış.
+- Her sayfada Open Graph görseli (`/girisimler/<slug>/og.png`, derlemede sharp ile: kapak varsa kapak, yoksa logo ya da el izi marka renginde; yazı çizilmez) ve schema.org Organization JSON-LD. `Base` düzeni artık `og:*` ve `jsonLd` basabiliyor.
+- Ana sayfa vitrini: kapak kartlarının kendiliğinden yavaşça kayan satırı; üzerine gelince, odaklanınca, ekran dışındayken durur; Tab ile kartlar gezilir. Reduced-motion'da ya da JS yokken durağan ızgara. Altında harita; haritadaki işaret ve listedeki ad girişim sayfasını açar.
+- Testler: `apps/site/tests/venture.test.ts` (boş bölüm yok, slug, bağlantı süzme, sabit rotalarla çakışma, JSON-LD'de para alanı yok, vitrin döngüsü), derlenmiş sitede girişim sayfalarında boş başlık ve "değerleme/yatırım turu/hisse oranı" yok; pgTAP `venture_pages.test.sql` (iki depoda: rızasız üye yayına gitmiyor, anon yazamıyor, slug/aşama denetimi); sözleşme testleri; yonetim e2e `site-sayfasi.spec.ts`.
+
 ### Görev 4B.4: Sayılar sahnesi
 
 - `src/components/home/Numbers.astro`: bölüm sabitlenir (`Pin`, 5 ekran), dört sayı sırayla tek tek ekrana gelir (Proje, Üye, Etkinlik, Katılımcı; `site-metinleri.md` 8. bölüm sırası). Her panelde metrik adı, ekranı kaplayan büyük sayı (CountUp, panel ekrana geldiğinde sayar), bağlam cümlesi ve `sayi-*` yuvası. Paneller arası geçiş opaklık, hareket tokenlarıyla.

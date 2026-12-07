@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"pub_startups": {
                   Row: {
-                    "address": string | null,"contact_email": string | null,"created_at": string,"created_by": string | null,"id": string,"lat": number | null,"lng": number | null,"name": string,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null,"yonetim_org_id": string
+                    "activities": NonNullable<Json>,"address": string | null,"contact_email": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"lat": number | null,"lng": number | null,"looking_for_roles": (string)[],"name": string,"sector": string | null,"slug": string | null,"social_urls": (string)[],"stage": string | null,"studio_member": boolean,"tagline": string | null,"team": NonNullable<Json>,"updated_at": string,"website": string | null,"yonetim_org_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"name": string,"sector"?: string | null,"studio_member"?: boolean,"updated_at"?: string,"website"?: string | null,"yonetim_org_id": string
+                    "activities"?: NonNullable<Json>,"address"?: string | null,"contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"looking_for_roles"?: (string)[],"name": string,"sector"?: string | null,"slug"?: string | null,"social_urls"?: (string)[],"stage"?: string | null,"studio_member"?: boolean,"tagline"?: string | null,"team"?: NonNullable<Json>,"updated_at"?: string,"website"?: string | null,"yonetim_org_id": string
                   }
                   Update: {
-                    "address"?: string | null,"contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"name"?: string,"sector"?: string | null,"studio_member"?: boolean,"updated_at"?: string,"website"?: string | null,"yonetim_org_id"?: string
+                    "activities"?: NonNullable<Json>,"address"?: string | null,"contact_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"looking_for_roles"?: (string)[],"name"?: string,"sector"?: string | null,"slug"?: string | null,"social_urls"?: (string)[],"stage"?: string | null,"studio_member"?: boolean,"tagline"?: string | null,"team"?: NonNullable<Json>,"updated_at"?: string,"website"?: string | null,"yonetim_org_id"?: string
                   }
                   Relationships: [
                     
@@ -272,14 +272,14 @@ isOneToOne: true
                   ]
                 },"public_startups": {
                   Row: {
-                    "address": string | null,"contact_email": string | null,"id": string,"lat": number | null,"lng": number | null,"name": string,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null
+                    "activities": NonNullable<Json>,"address": string | null,"contact_email": string | null,"description": string | null,"id": string,"lat": number | null,"lng": number | null,"looking_for_roles": (string)[],"name": string,"sector": string | null,"slug": string | null,"social_urls": (string)[],"stage": string | null,"studio_member": boolean,"tagline": string | null,"team": NonNullable<Json>,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "address"?: string | null,"contact_email"?: string | null,"id"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
+                           "activities"?: Json | null,"address"?: string | null,"contact_email"?: string | null,"description"?: string | null,"id"?: string | null,"lat"?: number | null,"lng"?: number | null,"looking_for_roles"?: (string)[] | null,"name"?: string | null,"sector"?: string | null,"slug"?: string | null,"social_urls"?: (string)[] | null,"stage"?: string | null,"studio_member"?: boolean | null,"tagline"?: string | null,"team"?: Json | null,"updated_at"?: string | null,"website"?: string | null
                          }
                         Update: {
-                           "address"?: string | null,"contact_email"?: string | null,"id"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
+                           "activities"?: Json | null,"address"?: string | null,"contact_email"?: string | null,"description"?: string | null,"id"?: string | null,"lat"?: number | null,"lng"?: number | null,"looking_for_roles"?: (string)[] | null,"name"?: string | null,"sector"?: string | null,"slug"?: string | null,"social_urls"?: (string)[] | null,"stage"?: string | null,"studio_member"?: boolean | null,"tagline"?: string | null,"team"?: Json | null,"updated_at"?: string | null,"website"?: string | null
                          }
                         Relationships: [
                     

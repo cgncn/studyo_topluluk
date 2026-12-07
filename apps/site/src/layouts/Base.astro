@@ -8,9 +8,18 @@ import { CF_ANALYTICS_TOKEN } from '../lib/config';
 interface Props {
   title: string;
   description?: string;
+  /** Open Graph image, a path on this site (absolute URL when `site` is set) */
+  image?: string;
+  /** structured data (schema.org), printed as JSON-LD */
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description = 'Stüdyo: Eskişehir merkezli bağımsız venture studio ve topluluk.' } =
-  Astro.props;
+const {
+  title,
+  description = 'Stüdyo: Eskişehir merkezli bağımsız venture studio ve topluluk.',
+  image,
+  jsonLd,
+} = Astro.props;
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
 ---
 
@@ -22,6 +31,20 @@ const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    {image && <meta property="og:image" content={absolute(image)} />}
+    {image && <meta property="og:image:width" content="1200" />}
+    {image && <meta property="og:image:height" content="630" />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
+    {jsonLd && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+      />
+    )}
     {CF_ANALYTICS_TOKEN && (
       <script
         is:inline
