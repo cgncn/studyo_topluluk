@@ -46,3 +46,77 @@
 .site-header[data-scrolled='true'] .site-header__bar {
   min-height: 64px;
 }
+
+/*
+ * Scroll-linked motion (task 4B.2). Everything here hides or moves content only when the motion
+ * script has run (html.motion-on) and the visitor allows motion; otherwise content shows as-is.
+ * Durations and the curve come from the motion tokens.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-on [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition:
+      opacity var(--st-motion-reveal) var(--st-ease) var(--reveal-delay, 0ms),
+      transform var(--st-motion-reveal) var(--st-ease) var(--reveal-delay, 0ms);
+  }
+  .motion-on [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  /* Browsers with scroll-driven animations: Reveal and Parallax need no script. */
+  .motion-css [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: st-reveal linear both;
+  }
+  .motion-css [data-parallax] {
+    animation: st-parallax linear both;
+  }
+  /* Separate block: minifiers must not fold the timeline into the animation shorthand. */
+  @supports (animation-timeline: view()) {
+    .motion-css [data-reveal],
+    .motion-css [data-parallax] {
+      animation-timeline: view();
+    }
+    .motion-css [data-reveal] {
+      animation-range: entry 0% entry 70%;
+    }
+  }
+  .motion-on .pin {
+    height: calc(var(--pin-screens, 3) * 100svh);
+  }
+  .motion-on .pin__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .motion-on [data-text-reveal] [data-word] {
+    opacity: 0.2;
+    transition: opacity var(--st-motion-standard) var(--st-ease);
+  }
+  .motion-on [data-text-reveal] [data-word][data-on] {
+    opacity: 1;
+  }
+}
+
+@keyframes st-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes st-parallax {
+  from {
+    transform: translate3d(0, calc(var(--parallax-speed, 0.2) * 100px), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--parallax-speed, 0.2) * -100px), 0);
+  }
+}

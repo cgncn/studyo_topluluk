@@ -2,6 +2,7 @@
 import '../styles.css';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Motion from '../components/motion/Motion.astro';
 import { CF_ANALYTICS_TOKEN } from '../lib/config';
 
 interface Props {
@@ -42,5 +43,6 @@ const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
       <slot />
     </main>
     <SiteFooter />
+    <Motion />
   </body>
 </html>

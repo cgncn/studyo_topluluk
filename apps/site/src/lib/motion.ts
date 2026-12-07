@@ -1,0 +1,137 @@
+/**
+ * Scroll-linked motion (task 4B.2). One small module for the whole site, no library.
+ * Content is always in the HTML and visible: the hiding styles apply only when this script
+ * has run (html.motion-on) and the visitor has not asked for reduced motion.
+ * Where the browser supports CSS scroll-driven animations, Reveal and Parallax are pure CSS
+ * and this script only handles Pin, CountUp and TextReveal.
+ */
+
+/** 0 when the element's top reaches the bottom of the viewport, 1 when its bottom leaves the top. */
+export function viewProgress(top: number, height: number, viewport: number): number {
+  const total = viewport + height;
+  if (total <= 0) return 1;
+  return clamp((viewport - top) / total);
+}
+
+/** Progress through a pinned section: 0 when it reaches the top, 1 when its end does. */
+export function pinProgress(top: number, height: number, viewport: number): number {
+  const run = height - viewport;
+  if (run <= 0) return top <= 0 ? 1 : 0;
+  return clamp(-top / run);
+}
+
+export const clamp = (v: number, min = 0, max = 1): number => Math.min(max, Math.max(min, v));
+
+/** The design-system ease, cubic-bezier(0.2, 0, 0, 1), solved for x by Newton's method. */
+export function ease(x: number): number {
+  const [x1, y1, x2, y2] = [0.2, 0, 0, 1];
+  const bez = (t: number, a: number, b: number) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
+  let t = x;
+  for (let i = 0; i < 8; i++) {
+    const dx = bez(t, x1, x2) - x;
+    const d = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t ** 2;
+    if (Math.abs(d) < 1e-6) break;
+    t = clamp(t - dx / d);
+  }
+  return bez(t, y1, y2);
+}
+
+/** Thousands separator comma (project rule): 18,810,000. */
+export const formatCount = (n: number): string =>
+  Math.round(n)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+/** How many words of a sentence are lit at a given progress (words appear one by one). */
+export const litWords = (progress: number, count: number): number =>
+  Math.min(count, Math.floor(clamp(progress) * (count + 1)));
+
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cssScroll = () => typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()');
+
+function tokenMs(name: string, fallback: number): number {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function countUp(el: HTMLElement) {
+  const target = Number(el.dataset.countup);
+  if (!Number.isFinite(target)) return;
+  const duration = tokenMs('--st-motion-signature', 1200);
+  const start = performance.now();
+  const tick = (now: number) => {
+    const p = clamp((now - start) / duration);
+    el.textContent = formatCount(target * ease(p));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  el.textContent = formatCount(0);
+  requestAnimationFrame(tick);
+}
+
+export function startMotion(): void {
+  if (reduced()) return;
+  const root = document.documentElement;
+  root.classList.add('motion-on');
+  if (cssScroll()) root.classList.add('motion-css');
+
+  // Reveal (IntersectionObserver fallback) and CountUp: once, when visible.
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        el.classList.add('is-visible');
+        if (el.dataset.countup !== undefined) countUp(el);
+        io.unobserve(el);
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px', threshold: 0.15 },
+  );
+  const watchReveal = !root.classList.contains('motion-css');
+  document
+    .querySelectorAll<HTMLElement>(`${watchReveal ? '[data-reveal],' : ''}[data-countup]`)
+    .forEach((el) => io.observe(el));
+
+  // Parallax (fallback), Pin and TextReveal follow the scroll position.
+  const parallax = watchReveal
+    ? [...document.querySelectorAll<HTMLElement>('[data-parallax]')]
+    : [];
+  const pins = [...document.querySelectorAll<HTMLElement>('[data-pin]')];
+  const texts = [...document.querySelectorAll<HTMLElement>('[data-text-reveal]')].map((el) => ({
+    el,
+    words: [...el.querySelectorAll<HTMLElement>('[data-word]')],
+  }));
+  if (!parallax.length && !pins.length && !texts.length) return;
+
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight;
+    for (const el of parallax) {
+      const r = el.getBoundingClientRect();
+      const speed = Number(el.dataset.parallax) || 0.2;
+      el.style.transform = `translate3d(0, ${((viewProgress(r.top, r.height, vh) - 0.5) * speed * -200).toFixed(1)}px, 0)`;
+    }
+    for (const el of pins) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--pin-progress', pinProgress(r.top, r.height, vh).toFixed(4));
+    }
+    for (const { el, words } of texts) {
+      const r = el.getBoundingClientRect();
+      // Fully lit when the block reaches the middle of the screen.
+      const lit = litWords(clamp((vh - r.top) / (vh * 0.6 + r.height * 0.5)), words.length);
+      words.forEach((w, i) => w.toggleAttribute('data-on', i < lit));
+    }
+  };
+  const onScroll = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  };
+  update();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+}

@@ -1,0 +1,19 @@
+---
+/** A sentence that lights up word by word as it scrolls in. Screen readers read it whole. */
+interface Props {
+  text: string;
+  as?: 'p' | 'h2' | 'h3' | 'blockquote';
+  class?: string;
+}
+const { text, as: Tag = 'p', class: className } = Astro.props;
+const words = text.split(/\s+/).filter(Boolean);
+---
+
+<Tag data-text-reveal class={className}>
+  {words.map((w, i) => (
+    <>
+      <span data-word>{w}</span>
+      {i < words.length - 1 && ' '}
+    </>
+  ))}
+</Tag>
