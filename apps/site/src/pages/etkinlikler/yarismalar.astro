@@ -1,7 +1,10 @@
 ---
+import EmptyState from '../../components/EmptyState.astro';
 import Page from '../../components/Page.astro';
+import Reveal from '../../components/motion/Reveal.astro';
 import SectionTabs from '../../components/SectionTabs.astro';
 import Base from '../../layouts/Base.astro';
+import { EVENTS } from '../../lib/content';
 import { getEvents } from '../../lib/data';
 import { date, formatNumber } from '../../lib/format';
 
@@ -12,7 +15,12 @@ const stage = (starts: string | null, ends: string | null) =>
 ---
 
 <Base title="Yarışmalar">
-  <Page overline="Etkinlikler" title="Yarışmalar" lead="Stüdyo'nun düzenlediği yarışmalar.">
+  <Page
+    overline="Etkinlikler"
+    title="Yarışmalar"
+    lead="Stüdyo'nun düzenlediği yarışmalar."
+    art="sayfa-etkinlikler"
+  >
     <SectionTabs section="etkinlikler" />
     <section class="grid gap-8">
       <h2 class="m-0 font-display text-h3">Nasıl işler</h2>
@@ -26,11 +34,11 @@ const stage = (starts: string | null, ends: string | null) =>
       </p>
     </section>
     {competitions.length === 0 ? (
-      <p class="m-0 text-ink-muted">Henüz duyurulmuş yarışma yok.</p>
+      <EmptyState text={EVENTS.empty} action={{ label: EVENTS.emptyAction, href: '/events.ics' }} />
     ) : (
       <ul class="m-0 grid list-none gap-16 p-0">
         {competitions.map((c) => (
-          <li class="grid gap-8 rounded-md border border-line p-24">
+          <Reveal as="li" class="grid gap-8 rounded-md border border-line p-24">
             <h2 class="m-0 font-display text-h3">{c.title}</h2>
             <p class="m-0 text-body-m tabular-nums text-ink-muted">
               {date(c.starts_at)}
@@ -44,7 +52,7 @@ const stage = (starts: string | null, ends: string | null) =>
             <p class="m-0 text-body-s text-ink-muted">
               Kurallar ve kazananlar yarışma sonuçlanınca burada yayınlanır.
             </p>
-          </li>
+          </Reveal>
         ))}
       </ul>
     )}

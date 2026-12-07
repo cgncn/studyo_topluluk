@@ -169,3 +169,9 @@ export const FOUNDING = {
     submit: 'Başvurumu gönder',
   },
 };
+
+/** Section 13: Yazılar empty state (task 4B.5). */
+export const NEWS = {
+  empty: 'İlk yazılar yolda.',
+  emptyAction: 'Bizi takip et',
+};

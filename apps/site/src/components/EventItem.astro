@@ -1,4 +1,5 @@
 ---
+import Reveal from './motion/Reveal.astro';
 import type { SiteEvent } from '../lib/data';
 import { date, formatNumber, time } from '../lib/format';
 
@@ -9,7 +10,10 @@ interface Props {
 const { event, past = false } = Astro.props;
 ---
 
-<li class="grid gap-8 rounded-md border border-line p-24 tablet:grid-cols-[160px_1fr] tablet:gap-24">
+<Reveal
+  as="li"
+  class="grid gap-8 rounded-md border border-line p-24 tablet:grid-cols-[160px_1fr] tablet:gap-24"
+>
   <p class="m-0 grid content-start">
     <span class="font-display text-h4 tabular-nums text-ink">{date(event.starts_at)}</span>
     <span class="text-caption tabular-nums text-ink-muted">{time(event.starts_at)}</span>
@@ -27,4 +31,4 @@ const { event, past = false } = Astro.props;
       {past ? 'Katılımcı' : 'Kayıtlı katılımcı'}: {formatNumber(event.participant_count)}
     </p>
   </div>
-</li>
+</Reveal>

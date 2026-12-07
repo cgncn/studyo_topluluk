@@ -1,12 +1,21 @@
 ---
-/** Plain content page: overline, title, lead, then the slot in a readable column. */
+/**
+ * Content page: overline, short large title, lead, an optional wide image slot (task 4B.5), then
+ * the slot in a readable column (or the full grid when `wide`).
+ */
+import ArtSlot from './ArtSlot.astro';
+
 interface Props {
   overline?: string;
   title: string;
   lead?: string;
   placeholder?: boolean;
+  /** art slot name from lib/artSlots.ts, shown under the header */
+  art?: string;
+  /** let the content use all twelve columns (lists and cards) */
+  wide?: boolean;
 }
-const { overline, title, lead, placeholder = false } = Astro.props;
+const { overline, title, lead, placeholder = false, art, wide = false } = Astro.props;
 ---
 
 <section class="mx-auto grid max-w-[1440px] gap-32 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96">
@@ -20,7 +29,17 @@ const { overline, title, lead, placeholder = false } = Astro.props;
       </p>
     )}
   </header>
-  <div class="grid max-w-[760px] gap-16 text-body-m desktop:col-span-8">
+  {art && (
+    <div class="desktop:col-span-12">
+      <ArtSlot name={art} alt="" eager sizes="(min-width: 1440px) 1312px, 100vw" />
+    </div>
+  )}
+  <div
+    class:list={[
+      'grid gap-16 text-body-m',
+      wide ? 'desktop:col-span-12' : 'max-w-[760px] desktop:col-span-8',
+    ]}
+  >
     <slot />
   </div>
 </section>

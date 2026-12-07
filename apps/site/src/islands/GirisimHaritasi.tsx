@@ -151,9 +151,18 @@ export default function GirisimHaritasi({ startups, compact = false }: Props) {
       </div>
 
       {shown.length === 0 ? (
-        <p className="m-0 text-body-m text-ink-muted">
-          {startups.length === 0 ? 'Haritada henüz girişim yok.' : 'Bu sektörde girişim yok.'}
-        </p>
+        <div className="grid gap-16 rounded-md border border-dashed border-line-strong p-24">
+          <p className="m-0 font-display text-h4 text-ink">Bu sektörde girişim yok.</p>
+          <p className="m-0">
+            <button
+              type="button"
+              onClick={() => setSector('')}
+              className="inline-flex min-h-[48px] items-center rounded-sm border border-ink bg-surface px-20 font-text text-[15px] font-semibold text-ink hover:bg-surface-subtle"
+            >
+              Tüm sektörler
+            </button>
+          </p>
+        </div>
       ) : (
         <ul hidden={view !== 'list'} className="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2">
           {shown.map((s) => {
