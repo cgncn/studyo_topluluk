@@ -242,6 +242,20 @@ isOneToOne: true
                         Relationships: [
                     
                   ]
+                },"public_profiles": {
+                  Row: {
+                    "avatar_path": string | null,"bio": string | null,"city": string | null,"full_name": string | null,"github_url": string | null,"headline": string | null,"id": string,"instagram_url": string | null,"linkedin_url": string | null,"updated_at": string,"website_url": string | null,"x_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id"?: string | null,"instagram_url"?: string | null,"linkedin_url"?: string | null,"updated_at"?: string | null,"website_url"?: string | null,"x_url"?: string | null
+                         }
+                        Update: {
+                           "avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"full_name"?: string | null,"github_url"?: string | null,"headline"?: string | null,"id"?: string | null,"instagram_url"?: string | null,"linkedin_url"?: string | null,"updated_at"?: string | null,"website_url"?: string | null,"x_url"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
                 },"public_projects": {
                   Row: {
                     "id": string,"name": string,"repo_url": string | null,"sector": string | null,"stage": string | null,"team_size": number | null,"updated_at": string

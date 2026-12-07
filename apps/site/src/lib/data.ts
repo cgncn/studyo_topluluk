@@ -102,3 +102,25 @@ export const getStartups = () =>
       .order('studio_member', { ascending: false })
       .order('name'),
   );
+
+export interface PublicProfile {
+  id: string;
+  full_name: string | null;
+  headline: string | null;
+  bio: string | null;
+  city: string | null;
+  avatar_path: string | null;
+  linkedin_url: string | null;
+  x_url: string | null;
+  instagram_url: string | null;
+  github_url: string | null;
+  website_url: string | null;
+}
+
+/** Open profiles only (the view filters profile_public and suspended); never an e-mail. */
+export const getPublicProfiles = () =>
+  read<PublicProfile>('public_profiles', (q) =>
+    q.select(
+      'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url',
+    ),
+  );
