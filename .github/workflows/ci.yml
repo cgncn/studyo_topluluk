@@ -19,3 +19,25 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test
+
+  # Task 4B.6: mobile Lighthouse on the built site (lighthouserc.json): Performance,
+  # Accessibility, Best Practices and SEO at least 90, LCP under 2.5 s, CLS under 0.1.
+  # axe runs on every page in `pnpm test` (apps/site/tests/built-site.test.ts).
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec lhci autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          if-no-files-found: ignore

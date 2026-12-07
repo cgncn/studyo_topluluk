@@ -184,4 +184,18 @@ describe.skipIf(!built)('built site', () => {
     expect(doc.querySelector('h1')?.textContent).toBe("Stüdyo'ya hoş geldin");
     expect(doc.body.textContent).not.toMatch(/Üye ol/);
   });
+  it('keeps a visible focus ring and a natural tab order (4B.6)', () => {
+    const css = readdirSync(join(DIST, '_astro'))
+      .filter((f) => f.endsWith('.css'))
+      .map((f) => readFileSync(join(DIST, '_astro', f), 'utf8'))
+      .join('\n');
+    expect(css).toMatch(/:focus-visible\{[^}]*outline/);
+    for (const file of files) {
+      const doc = new JSDOM(readFileSync(file, 'utf8')).window.document;
+      expect(doc.querySelectorAll('[class*="outline-none"]').length, file).toBe(0);
+      for (const el of doc.querySelectorAll('[tabindex]')) {
+        expect(Number(el.getAttribute('tabindex')), file).toBeLessThanOrEqual(0);
+      }
+    }
+  });
 });

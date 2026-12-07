@@ -4,6 +4,14 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Motion from '../components/motion/Motion.astro';
 import { CF_ANALYTICS_TOKEN } from '../lib/config';
+// Fonts of the first screen (body text and headings), preloaded so text does not wait for the
+// stylesheet to discover them (task 4B.6). The rest load from the stylesheet as before.
+import figtreeLatin from '@fontsource/figtree/files/figtree-latin-400-normal.woff2?url';
+import figtreeLatinExt from '@fontsource/figtree/files/figtree-latin-ext-400-normal.woff2?url';
+import montserratLatin from '@fontsource/montserrat/files/montserrat-latin-700-normal.woff2?url';
+import montserratLatinExt from '@fontsource/montserrat/files/montserrat-latin-ext-700-normal.woff2?url';
+
+const PRELOAD_FONTS = [figtreeLatin, figtreeLatinExt, montserratLatin, montserratLatinExt];
 
 interface Props {
   title: string;
@@ -28,6 +36,9 @@ const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {PRELOAD_FONTS.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
