@@ -1,10 +1,48 @@
 # İlerleme kaydı
 
+## Özet (07/12/2026): Aşama 4 ve 5 bitti
+
+Bu çalışmada yönerge sırasıyla yapıldı: dört Excel production'a aktarıldı, 3.8 ve 3.9, Aşama 4 (4.1–4.7) ve Aşama 5 (5.1–5.5). Kapılar beklenmedi. Her görev ayrı dal ve PR; CI yeşil olunca birleştirildi. Aşama 5 bitti, burada duruldu. Ayrıntılar aşağıdaki görev bölümlerinde (Topluluk görevleri `studyo_topluluk/docs/progress.md`, Yönetim görevleri `studyo_yonetim/docs/progress.md`).
+
+### Biten görevler
+
+- Production Excel içe aktarma: 233 kurum, 21 kişi (dry-run sonra gerçek; tekrar çalıştırınca 0 ekliyor).
+- Yönetim: 3.8 Bugün özeti, 3.9 zaman çizelgesi, 4.6 Yayınla, 5.1 ilişki hattı, 5.2 etkinlikler ve yarışmalar (CSV katılımcı içe aktarma), 5.3 görevler ve belgeler, 5.4 fırsat takibi, 5.5 hatırlatma altyapısı.
+- Topluluk: 4.1 site iskeleti, 4.2 canlı sayaçlar ve etkinlikler, 4.3 girişim başvuru formu, 4.4 girişim haritası, 4.5 açık veri ve gece derlemesi, 4.7 üyelik ve profil.
+
+### Production'a çıkanlar
+
+- Yönetim (`studyo-yonetim`, jnuegzldptobkhqowunk): tüm migration'lar `20261207150000_reminders.sql` dahil uygulandı. Edge Function'lar: `cek`, `invite-user`, `yayinla`, `hatirlatma` (çağıransız istek 401). Cron: `cek-hourly`, `hatirlatma-hourly`. Panel Cloudflare Pages'e main'den otomatik çıkıyor (Kişiler, Kurumlar, İlişki hattı, Etkinlikler, Görevler, Belgeler, Fırsatlar, Yol haritası, Zaman çizelgesi, Harita, Yayın, Yedek, Hesaplar, Denetim).
+- Topluluk (`studyo-topluluk`, wztqdgbyoiizkudzpqns): tüm migration'lar `20261207130000_member_profiles.sql` dahil uygulandı (başvuru formu, `public_startups.id`, üye profilleri ve `avatars` kovası). Edge Function'lar: `sync-in`, `sync-out`. Site henüz yayında değil (Cloudflare Pages projesi yok, aşağıda 1).
+- Zaten ayarlı olanlar: iki projede aynı `SYNC_SECRET`, Yönetim'de `TOPLULUK_SYNC_URL` ve `PANEL_URL`, Vault'ta `cek_url`. Yalnızca `sb_publishable_` ve `sb_secret_` anahtarları kullanılıyor; eski (legacy) anahtar hiçbir kodda okunmuyor.
+
+### Çağan'ı bekliyor
+
+1. **Sitenin Cloudflare Pages projesi (K12).** Cloudflare'de `studyo_topluluk` deposundan yeni Pages projesi aç: derleme komutu `pnpm install && pnpm build`, çıktı dizini `apps/site/dist`, kök dizin depo kökü. Ortam değişkenleri: `PUBLIC_SUPABASE_URL` (`https://wztqdgbyoiizkudzpqns.supabase.co`), `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Topluluk'un `sb_publishable_` anahtarı), `PUBLIC_SITE_URL`, `PUBLIC_ANGEL_SITE_URL`, `PUBLIC_CF_ANALYTICS_TOKEN`; GitHub'da organizasyon açarsan `PUBLIC_GITHUB_REPOS`. Alan adı ve DNS bağlantısı da senin işin.
+2. **Gece açık veri derlemesi için GitHub Actions değişkenleri (K15, Görev 4.5).** `studyo_topluluk` > Settings > Secrets and variables > Actions'a `PUBLIC_SUPABASE_URL` ve `PUBLIC_SUPABASE_PUBLISHABLE_KEY` ekle. Sonra Actions > Nightly open data > Run workflow ile bir kez elle çalıştır.
+3. **Yayınla için deploy hook (K13, Görev 4.6).** 1. adımdaki Pages projesinde Settings > Builds > Deploy hooks'tan bir hook oluştur, adresini şu komutla Yönetim'e sır olarak gir: `npx supabase secrets set CF_PAGES_DEPLOY_HOOK_SITE=<adres> --project-ref jnuegzldptobkhqowunk`. Bu girilene kadar Yayınla veriyi siteye gönderir ama site yeniden derlenmez (yayın kaydında derleme "skipped").
+4. **KVKK metinleri (K16, Görev 4.7).** Aydınlatma metni ve açık rıza metni (hukukçu onayıyla). `/kvkk` sayfası şu an yer tutucu; metni `apps/site/src/pages/kvkk.astro` içine koymak yeterli. Kullanım şartları da aynı durumda.
+5. **Resend hesabı ve anahtarı (Görev 5.5).** Resend hesabı aç, gönderen alan adını doğrula (DNS kayıtları), sonra: `npx supabase secrets set RESEND_API_KEY=<re_...> RESEND_FROM="Stüdyo <hatirlatma@alanadin>" --project-ref jnuegzldptobkhqowunk`. O zamana kadar saatlik iş çalışır ama e-posta göndermez, hatırlatmalar kuyrukta bekler (günü geçenler gönderilmez).
+6. **Görev 6.7 kararı: bağımsız girişim formu.** `application_type` enum'unda `independent_startup` değeri yok. Bağımsız girişimlerin ayrı bir başvuru türü mü olacağı, yoksa mevcut `startup` türüne bir alan mı ekleneceği senin kararın.
+7. **Topluluk Supabase Auth ayarları (Görev 4.7).** Authentication > URL Configuration: Site URL sitenin alan adı, yönlendirme adreslerine `https://<alan adı>/profil`. Özel SMTP (yerleşik e-posta saatte birkaç gönderimle sınırlı; Resend'in SMTP'si de olur) ve Türkçe e-posta şablonu. Bunlar olmadan production'da üyelik bağlantısı doğru adrese gitmez.
+8. **Yönetim Supabase Auth: MFA (TOTP) açık mı kontrol et.** Authentication > Multi-Factor'da TOTP açık değilse admin girişi ikinci adımda takılır. Panelin Site URL'si ve davet yönlendirmesi panel adresine ayarlı olmalı.
+9. **İsteğe bağlı: Turnstile (Görev 4.3).** Başvuru formunda şimdilik bal küpü ve e-posta sınırı var. Bot sorunu olursa Cloudflare Turnstile site anahtarı açman gerekir.
+10. **Karar: harita karo sağlayıcısı (Görev 4.4).** Harita OpenStreetMap'in genel sunucusunu kullanıyor (düşük trafik için uygun). Trafik artarsa bir karo sağlayıcısı seçmek senin kararın.
+11. **Karar: açık veri lisansı (Görev 4.5).** CC BY 4.0 yazıldı. Başka bir lisans istersen `packages/shared/src/openData.ts` içindeki `DATA_LICENSE`.
+12. **Karar: Senkron ekranı kapsamı.** "Şimdi çek" düğmesi ve son çekme/yayın listesi ayrı bir ekran olarak yapılmadı (Bugün'de son senkron durumu, Yayın ekranında son 10 yayın var). Ayrı ekran istenirse kapsamını belirle.
+13. **Aşama 3 kapısı.** Bir hafta günlük CRM kullanımı ve engelleyici hata olmadığının onayı. Yönerge gereği beklenmedi; kullanırken bulduğun hataları yaz.
+
+### Bilinen notlar
+
+- Sektör eşleştirmesi (5.4) büyük/küçük harf duyarsız ama Türkçe "I/ı" farkını tanımıyor ("TARIM" ile "Tarım" eşleşmez). Formda projelerdeki yazımlar öneri olarak çıkıyor; ortak sektör listesi Görev 6.8'de gelecek.
+- Girişimin altı durumlu yönlendirme yanıtı (başvuracağız, başvurduk vb.) girişim paneliyle birlikte Görev 6.x'te senkron sözleşmesine eklenecek. Şimdilik yanıt "ilgileniyor / ilgilenmiyor" olarak dönüyor ve durumu otomatik ilerletiyor.
+- Proje kartı Görev 6.1'de gelecek. Bağlı görev ve belge bileşeni (`BagliKayitlar`) hazır, oraya eklenecek.
+
 ## sync-in ve sync-out: yeni secret API anahtarı
 
 - `sync-in` ve `sync-out` veritabanına `SUPABASE_SECRET_KEYS` içindeki `sb_secret` anahtarıyla bağlanır (`supabase/functions/_shared/keys.ts`); `SUPABASE_SERVICE_ROLE_KEY` artık okunmaz. Kimlik doğrulama değişmedi (HMAC imzası). Yerel uçtan uca sync testi (6) geçti.
 
-## Sabah özeti (07/12/2026)
+## Sabah özeti (07/12/2026) — eski; güncel durum en üstteki özette
 
 Topluluk deposunda bu gece yeni görev yapılmadı; 2.4'ün sözleşme etiketi `sync-contract-v1` yerinde. Gece boyunca biten görevlerin tamamı yönetim deposunda (3.1–3.7); ayrıntılı özet ve Çağan'dan beklenenler `studyo_yonetim/docs/progress.md` dosyasının en üstünde. Aşama 4'e, Aşama 3 kapısı (Çağan'ın bir haftalık gerçek kullanımı) sağlanmadığı için geçilmedi (plan, kural 5).
 
