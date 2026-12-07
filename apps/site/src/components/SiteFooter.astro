@@ -1,38 +1,65 @@
 ---
-import { ANGEL_SITE_URL, FOOTER_LINKS } from '../lib/config';
+import {
+  ANGEL_SITE_URL,
+  FOOTER_ABOUT,
+  FOOTER_CORPORATE,
+  FOOTER_LEGAL,
+  FOOTER_SIGNATURE,
+  SOCIAL,
+} from '../lib/config';
 import Logo from './Logo.astro';
 const year = new Date().getFullYear();
+const corporate = ANGEL_SITE_URL
+  ? [...FOOTER_CORPORATE, { label: 'Melek Ağı', href: ANGEL_SITE_URL }]
+  : FOOTER_CORPORATE;
+const linkClass = 'inline-flex min-h-[44px] items-center text-ink-inverse';
 ---
 
 <footer class="bg-surface-inverse text-ink-inverse">
   <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:grid-cols-2 tablet:px-40 desktop:grid-cols-12 desktop:px-64">
     <div class="grid content-start gap-16 desktop:col-span-5">
       <Logo tone="white" size={32} />
-      <p class="m-0 max-w-[420px] text-body-m">
-        İnsan üretir. Eskişehir'de araştırma, tasarım, teknoloji ve girişimcilik.
-      </p>
+      <p class="m-0 max-w-[420px] text-body-m">{FOOTER_ABOUT}</p>
+      <p class="m-0 font-display text-h3">{FOOTER_SIGNATURE}</p>
     </div>
-    <nav aria-label="Alt bilgi" class="desktop:col-span-4">
-      <ul class="m-0 grid list-none gap-8 p-0">
-        {FOOTER_LINKS.map((l) => (
+    <nav aria-labelledby="footer-kurumsal" class="desktop:col-span-3">
+      <h2 id="footer-kurumsal" class="m-0 mb-8 text-overline uppercase">
+        Kurumsal
+      </h2>
+      <ul class="m-0 grid list-none gap-4 p-0">
+        {corporate.map((l) => (
           <li>
-            <a href={l.href} class="inline-flex min-h-[44px] items-center text-ink-inverse">
+            <a href={l.href} class={linkClass}>
               {l.label}
             </a>
           </li>
         ))}
-        {ANGEL_SITE_URL && (
-          <li>
-            <a href={ANGEL_SITE_URL} class="inline-flex min-h-[44px] items-center text-ink-inverse">
-              Melek Ağı
-            </a>
-          </li>
-        )}
       </ul>
     </nav>
-    <div class="grid content-start gap-8 text-body-s desktop:col-span-3">
-      <p class="m-0">Kaynak kodu açık, verisi açık.</p>
-      <p class="m-0">© {year} Stüdyo</p>
+    <div class="grid content-start gap-24 desktop:col-span-4">
+      <nav aria-labelledby="footer-yasal">
+        <h2 id="footer-yasal" class="m-0 mb-8 text-overline uppercase">
+          Yasal
+        </h2>
+        <ul class="m-0 grid list-none gap-4 p-0">
+          {FOOTER_LEGAL.map((l) => (
+            <li>
+              <a href={l.href} class={linkClass}>
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-sosyal">
+        <h2 id="footer-sosyal" class="m-0 mb-8 text-overline uppercase">
+          Sosyal medya
+        </h2>
+        <a href={SOCIAL.href} class={linkClass}>
+          {SOCIAL.label}
+        </a>
+      </nav>
+      <p class="m-0 text-body-s">Kaynak kodu açık, verisi açık. © {year} Stüdyo</p>
     </div>
   </div>
 </footer>

@@ -31,14 +31,14 @@ describe.skipIf(!built)('built site', () => {
     const rel = files.map((f) => f.slice(DIST.length));
     for (const page of [
       '/index.html',
-      '/hakkimizda/index.html',
       '/haberler/index.html',
       '/sosyal-medya/index.html',
       '/inovasyon-merkezi/index.html',
       '/kvkk/index.html',
       '/kullanim-sartlari/index.html',
       '/etkinlikler/index.html',
-      '/yarismalar/index.html',
+      '/etkinlikler/yarismalar/index.html',
+      '/girisimler/destek-talepleri/index.html',
       '/basvuru/index.html',
       '/basvuru-durumu/index.html',
       '/girisimler/index.html',
@@ -85,5 +85,70 @@ describe.skipIf(!built)('built site', () => {
       const text = new JSDOM(html).window.document.body.textContent ?? '';
       expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     }
+  });
+
+  // Task 4B.1: information architecture.
+  const page = (rel: string) => new JSDOM(readFileSync(join(DIST, rel), 'utf8')).window.document;
+  const redirects = existsSync(join(DIST, '_redirects'))
+    ? readFileSync(join(DIST, '_redirects'), 'utf8')
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith('#'))
+        .map((l) => l.split(/\s+/) as [string, string, string])
+    : [];
+
+  /** A site path resolves when a built file serves it. */
+  const served = (path: string): boolean => {
+    const clean = path.replace(/[#?].*$/, '').replace(/\/$/, '');
+    if (clean === '') return existsSync(join(DIST, 'index.html'));
+    return [clean, `${clean}.html`, join(clean, 'index.html')].some(
+      (p) => existsSync(join(DIST, p)) && statSync(join(DIST, p)).isFile(),
+    );
+  };
+  /** Fragment targets on the home page, e.g. /#biz. */
+  const anchorExists = (path: string): boolean => {
+    const [base, hash] = path.split('#');
+    if (!hash) return true;
+    const file = !base || base === '/' ? 'index.html' : join(base, 'index.html');
+    return existsSync(join(DIST, file)) && page(file).getElementById(hash) !== null;
+  };
+
+  it('has at most three links and Giriş in the top bar, no call-to-action button', () => {
+    for (const file of files) {
+      const doc = new JSDOM(readFileSync(file, 'utf8')).window.document;
+      const nav = doc.querySelector('nav[aria-label="Ana menü"]');
+      expect(nav?.querySelectorAll('a').length ?? 0).toBeLessThanOrEqual(3);
+      const header = doc.getElementById('site-header');
+      expect(header?.querySelector('a[href="/giris"]')).not.toBeNull();
+      expect(header?.querySelector('a[href="/basvuru"]')).toBeNull();
+    }
+  });
+
+  it('has no broken internal link', () => {
+    const broken: string[] = [];
+    for (const file of files) {
+      const doc = new JSDOM(readFileSync(file, 'utf8')).window.document;
+      for (const a of doc.querySelectorAll('a[href^="/"]')) {
+        const href = a.getAttribute('href')!;
+        if (href.startsWith('//')) continue;
+        const redirected = redirects.find(([from]) => from === href.replace(/[#?].*$/, ''));
+        const target = redirected ? redirected[1] : href;
+        if (!served(target) || !anchorExists(target))
+          broken.push(`${file.slice(DIST.length)} → ${href}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('sends every removed address to its new place with a 301', () => {
+    for (const old of ['/hakkimizda', '/destek-talepleri', '/yarismalar']) {
+      expect(served(old)).toBe(false);
+      for (const from of [old, `${old}/`]) {
+        const rule = redirects.find(([f]) => f === from);
+        expect(rule?.[2]).toBe('301');
+        expect(served(rule![1]) && anchorExists(rule![1])).toBe(true);
+      }
+    }
+    expect(page('index.html').getElementById('biz')?.textContent).toContain('İlk iz insandan.');
   });
 });

@@ -1,0 +1,7 @@
+# Old addresses (task 4B.1). Keep in sync with REDIRECTS in src/lib/config.ts.
+/hakkimizda /#biz 301
+/hakkimizda/ /#biz 301
+/destek-talepleri /girisimler/destek-talepleri 301
+/destek-talepleri/ /girisimler/destek-talepleri 301
+/yarismalar /etkinlikler/yarismalar 301
+/yarismalar/ /etkinlikler/yarismalar 301

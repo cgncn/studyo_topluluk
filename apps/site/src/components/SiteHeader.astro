@@ -1,84 +1,140 @@
 ---
-import { Menu } from 'lucide-react';
-import { ANGEL_SITE_URL, CTA, LOGIN, NAV, isActive } from '../lib/config';
+import { Menu, X } from 'lucide-react';
+import { LOGIN, NAV, isActive } from '../lib/config';
 import Logo from './Logo.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const linkBase =
+const link =
   'inline-flex min-h-[44px] items-center border-b-2 font-text text-[15px] font-medium no-underline';
 ---
 
-<header class="border-b border-line bg-surface">
-  <div class="mx-auto flex min-h-[72px] max-w-[1440px] flex-wrap items-center gap-x-32 px-24 tablet:px-40 desktop:px-64">
-    <a href="/" class="no-underline" aria-label="Stüdyo ana sayfa">
+<header
+  id="site-header"
+  data-scrolled="false"
+  class="site-header sticky top-0 z-[200] border-b border-line"
+>
+  <div class="site-header__bar mx-auto grid max-w-[1440px] grid-cols-[1fr_auto] items-center gap-x-32 px-24 tablet:px-40 desktop:grid-cols-[1fr_auto_1fr] desktop:px-64">
+    <a href="/" class="justify-self-start no-underline" aria-label="Stüdyo ana sayfa">
       <Logo size={28} />
     </a>
-    <button
-      type="button"
-      id="menu-button"
-      aria-expanded="false"
-      aria-controls="site-nav"
-      class="ml-auto inline-flex min-h-[44px] cursor-pointer items-center gap-8 rounded-sm border border-line-strong bg-transparent px-12 font-text text-label text-ink desktop:hidden"
-    >
-      <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
-      <span>Menü</span>
-    </button>
-    <nav
-      id="site-nav"
-      aria-label="Ana menü"
-      class="hidden w-full flex-col gap-8 pb-16 desktop:ml-auto desktop:flex desktop:w-auto desktop:flex-row desktop:items-center desktop:gap-24 desktop:pb-0"
-    >
-      {NAV.map((item) => (
-        <a
-          href={item.href}
-          aria-current={isActive(item.href, path) ? 'page' : undefined}
-          class:list={[
-            linkBase,
-            isActive(item.href, path)
-              ? 'border-brand text-ink'
-              : 'border-transparent text-ink-muted hover:text-ink',
-          ]}
-        >
-          {item.label}
-        </a>
-      ))}
-      {ANGEL_SITE_URL && (
-        <a
-          href={ANGEL_SITE_URL}
-          class:list={[linkBase, 'border-transparent text-ink-muted hover:text-ink']}
-        >
-          Melek Ağı
-        </a>
-      )}
-      <a
-        href={CTA.href}
-        class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
-      >
-        {CTA.label}
-      </a>
+    <nav aria-label="Ana menü" class="hidden desktop:block">
+      <ul class="m-0 flex list-none items-center gap-40 p-0">
+        {NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href, path) ? 'page' : undefined}
+              class:list={[
+                link,
+                isActive(item.href, path)
+                  ? 'border-brand text-ink'
+                  : 'border-transparent text-ink-muted hover:text-ink',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center justify-self-end gap-16">
       <a
         href={LOGIN.href}
-        class="inline-flex min-h-[44px] items-center text-label text-ink-muted hover:text-ink"
+        class="hidden min-h-[44px] items-center text-label text-ink no-underline hover:text-brand desktop:inline-flex"
       >
         {LOGIN.label}
       </a>
+      <button
+        type="button"
+        id="menu-button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex min-h-[44px] cursor-pointer items-center gap-8 rounded-sm border border-line-strong bg-transparent px-12 font-text text-label text-ink desktop:hidden"
+      >
+        <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span>Menü</span>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menü"
+    hidden
+    class="fixed inset-0 z-[300] overflow-y-auto bg-surface desktop:hidden"
+  >
+    <div class="flex min-h-[64px] items-center justify-between px-24 tablet:px-40">
+      <Logo size={28} />
+      <button
+        type="button"
+        id="menu-close"
+        class="inline-flex min-h-[44px] cursor-pointer items-center gap-8 rounded-sm border border-line-strong bg-transparent px-12 font-text text-label text-ink"
+      >
+        <X size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span>Kapat</span>
+      </button>
+    </div>
+    <nav aria-label="Mobil menü" class="px-24 pb-48 pt-24 tablet:px-40">
+      <ul class="m-0 grid list-none gap-8 p-0">
+        {NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href, path) ? 'page' : undefined}
+              class="inline-flex min-h-[56px] items-center font-display text-h2 text-ink no-underline"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li class="mt-24 border-t border-line pt-24">
+          <a href={LOGIN.href} class="inline-flex min-h-[48px] items-center text-body-l text-ink">
+            {LOGIN.label}
+          </a>
+        </li>
+      </ul>
     </nav>
   </div>
 </header>
 
 <script>
+  const header = document.getElementById('site-header');
   const button = document.getElementById('menu-button');
-  const nav = document.getElementById('site-nav');
+  const close = document.getElementById('menu-close');
+  const menu = document.getElementById('mobile-menu');
+
+  // Thinner, semi-transparent bar once the page has scrolled.
+  const onScroll = () => header?.setAttribute('data-scrolled', String(window.scrollY > 8));
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   const set = (open: boolean) => {
-    button?.setAttribute('aria-expanded', String(open));
-    nav?.classList.toggle('hidden', !open);
-    nav?.classList.toggle('flex', open);
+    if (!menu || !button) return;
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) menu.querySelector<HTMLElement>('nav a')?.focus();
+    else button.focus();
   };
-  button?.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+  button?.addEventListener('click', () => set(true));
+  close?.addEventListener('click', () => set(false));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') {
-      set(false);
-      button.focus();
+    if (!menu || menu.hidden) return;
+    if (e.key === 'Escape') set(false);
+    // Keep Tab inside the open menu.
+    if (e.key === 'Tab') {
+      const items = [...menu.querySelectorAll<HTMLElement>('a, button')];
+      const first = items[0];
+      const last = items.at(-1);
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     }
   });
 </script>

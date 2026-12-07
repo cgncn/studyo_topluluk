@@ -1,5 +1,6 @@
 ---
 import { MARK_SRC } from '@topluluk/ui/src/logo-assets';
+import { CTA } from '../lib/config';
 
 export interface Counter {
   label: string;
@@ -25,12 +26,12 @@ const mark = typeof asset === 'string' ? asset : asset.src;
         İnsan üretir. Eskişehir'de araştırma, tasarım, teknoloji ve girişimcilikle şirket kuruyoruz.{' '}
         <span class="text-ink-muted">(Örnek metin.)</span>
       </p>
-      <p class="m-0">
+      <p class="m-0 flex flex-wrap items-center gap-24">
         <a
-          href="/hakkimizda"
+          href={CTA.href}
           class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
         >
-          Yaklaşımımız
+          {CTA.label}
         </a>
       </p>
     </div>
