@@ -41,6 +41,8 @@ describe.skipIf(!built)('built site', () => {
       '/yarismalar/index.html',
       '/basvuru/index.html',
       '/basvuru-durumu/index.html',
+      '/girisimler/index.html',
+      '/girisimler/kayit/index.html',
     ])
       expect(rel).toContain(page);
   });

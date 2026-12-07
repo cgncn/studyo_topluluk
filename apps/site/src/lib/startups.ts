@@ -1,0 +1,27 @@
+import type { StartupListing } from './data';
+
+/** Sectors in the listings, alphabetical in Turkish, for the filter. */
+export function sectorsOf(list: readonly Pick<StartupListing, 'sector'>[]): string[] {
+  const set = new Set(list.map((s) => s.sector?.trim()).filter((s): s is string => !!s));
+  return [...set].sort((a, b) => a.localeCompare(b, 'tr'));
+}
+
+export const bySector = <T extends Pick<StartupListing, 'sector'>>(
+  list: readonly T[],
+  sector: string,
+) => (sector ? list.filter((s) => s.sector?.trim() === sector) : [...list]);
+
+/** Only links with a web scheme are rendered, whatever came through the sync. */
+export const safeUrl = (url: string | null): string | null =>
+  url && /^https?:\/\//i.test(url) ? url : null;
+
+export const hostOf = (url: string): string => {
+  try {
+    return new URL(url).host.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};
+
+export const listingHref = (action: 'add' | 'update' | 'remove', id?: string) =>
+  `/girisimler/kayit?islem=${action}${id ? `&kayit=${id}` : ''}`;

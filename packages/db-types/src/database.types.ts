@@ -258,14 +258,14 @@ isOneToOne: true
                   ]
                 },"public_startups": {
                   Row: {
-                    "address": string | null,"contact_email": string | null,"lat": number | null,"lng": number | null,"name": string,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null
+                    "address": string | null,"contact_email": string | null,"id": string,"lat": number | null,"lng": number | null,"name": string,"sector": string | null,"studio_member": boolean,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "address"?: string | null,"contact_email"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
+                           "address"?: string | null,"contact_email"?: string | null,"id"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
                          }
                         Update: {
-                           "address"?: string | null,"contact_email"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
+                           "address"?: string | null,"contact_email"?: string | null,"id"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string | null,"sector"?: string | null,"studio_member"?: boolean | null,"updated_at"?: string | null,"website"?: string | null
                          }
                         Relationships: [
                     

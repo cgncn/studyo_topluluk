@@ -20,3 +20,12 @@
     @apply text-brand underline underline-offset-4;
   }
 }
+
+/* Leaflet ships its own link colour; keep the map controls on the design tokens. */
+.leaflet-container {
+  font-family: var(--font-text);
+}
+.leaflet-control-attribution a,
+.leaflet-container a {
+  color: var(--color-brand);
+}

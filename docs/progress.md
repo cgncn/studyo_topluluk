@@ -110,3 +110,12 @@ Topluluk deposunda bu gece yeni görev yapılmadı; 2.4'ün sözleşme etiketi `
 - Başvurular Yönetim'e mevcut sync-out ile çekilir (2.4); karar sync-in ile döner ve durum sayfasına yansır.
 - Doğrulama: Vitest (şema, 3); built-site testi iki yeni sayfa (axe temiz); yerel yığında tarayıcıyla uçtan uca: boş gönderimde 8 alan hatası, rıza hatası, başarılı gönderim ve takip kodu, durum sayfası "Alındı", aynı e-postayla 4. başvuruda sınır mesajı.
 - Not: Turnstile gibi bir bot doğrulaması eklenmedi (hesap ve anahtar gerektirir); şimdilik bal küpü + e-posta sınırı. İstenirse Çağan'ın Turnstile site anahtarı açması gerekir.
+
+## Görev 4.4: Girişim haritası sayfası — tamamlandı
+
+- Sonuç: `/girisimler` sayfası derleme anında `public_startups` görünümünü okuyor. React adası (`GirisimHaritasi.tsx`): Leaflet haritası (OpenStreetMap karoları, Eskişehir merkezli, fare tekerleğiyle yakınlaşma kapalı), Harita/Liste geçişi, sektör filtresi, sonuç sayısı (`aria-live`). İşaretler `--color-brand` tokenından: Stüdyo üyeleri dolu, diğerleri çerçeveli; vermilyon kullanılmıyor. Liste kartında ad, "Stüdyo üyesi" rozeti, sektör, adres, web sitesi (yalnızca http/https), kurumsal e-posta, "Bilgimi güncelle" ve "Kaydımı kaldır" bağlantıları.
+- `/girisimler/kayit`: tek form, üç işlem (Haritaya ekle / Bilgimi güncelle / Kaydımı kaldır; `?islem=` ve `?kayit=` ile önceden seçili). İstek `submit_application` ile `applications` tablosuna `type = map_listing` olarak düşüyor (açık rıza, bal küpü, günlük sınır 4.3'ten). Paylaşılan Zod şeması `packages/shared/src/mapListings.ts`. Onay panelden; onaylanan kayıt Yayınla ile (4.6) yayına girer.
+- Genel merkez kayıtları: Topluluk'ta `is_eskisehir_hq` alanı yok; filtre Yönetim'in `yayinla` fonksiyonunda (4.6) yapılır ve kabul kriteri orada test edilir. Site yalnızca senkronla gelen listeyi gösterir.
+- Migration `20261207120000_public_startups_id.sql`: görünüme sabit `id` sütunu eklendi (güncelle/kaldır bağlantıları için; `yonetim_org_id` açılmadı). `rls_core` izinli alan listesi güncellendi, yeni `public_startups.test.sql` (4).
+- Doğrulama: Vitest (şema 3 yeni test), built-site axe testi iki yeni sayfa; yerel veriyle tarayıcıda: 4 işaret, sektör filtresiyle 1, liste görünümü, "Kaydımı kaldır" bağlantısı formu doğru kayıtla açıyor, istek `map_listing` olarak kaydedildi.
+- Not: harita karoları OpenStreetMap'in genel sunucusundan geliyor (hesap gerekmiyor, kullanım politikası düşük trafik için uygun). Trafik artarsa bir karo sağlayıcısı seçmek Çağan'ın kararı.

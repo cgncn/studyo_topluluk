@@ -1,10 +1,28 @@
 ---
 import Page from '../components/Page.astro';
+import GirisimHaritasi from '../islands/GirisimHaritasi';
 import Base from '../layouts/Base.astro';
+import { getStartups } from '../lib/data';
+import { listingHref } from '../lib/startups';
+
+const startups = await getStartups();
 ---
 
-<Base title="Girişimler">
-  <Page title="Girişimler" lead="Eskişehir merkezli girişimlerin haritası burada olacak.">
-    <p class="m-0 text-ink-muted">Bu bölüm hazırlanıyor.</p>
+<Base
+  title="Girişimler"
+  description="Eskişehir'deki girişimlerin haritası: sektör, web sitesi ve iletişim adresi."
+>
+  <Page
+    overline="Eskişehir girişim haritası"
+    title="Girişimler"
+    lead="Eskişehir'de kurulan ve burada çalışan girişimler. Kendi girişimini ekleyebilir, bilgini güncelleyebilir ya da kaydını kaldırabilirsin."
+  >
+    <p class="m-0">
+      <a href={listingHref('add')}>Girişimini haritaya ekle</a>
+    </p>
+    <GirisimHaritasi client:load startups={startups} />
+    <p class="m-0 text-body-s text-ink-muted">
+      Ekleme, güncelleme ve kaldırma istekleri ekibimiz onayladıktan sonra yayına girer.
+    </p>
   </Page>
 </Base>
