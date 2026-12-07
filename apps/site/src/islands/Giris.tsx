@@ -1,12 +1,17 @@
 import { Button } from '@topluluk/ui';
 import { MailCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { z } from 'zod';
-import { browserClient } from '../lib/browser';
 import { PROVIDERS, SIGN_IN, enabledProviders, redirectTo, type ProviderId } from '../lib/signin';
 import { Input } from './fields';
 
-const emailSchema = z.email({ error: 'Geçerli bir e-posta adresi yaz.' }).max(320);
+/** The Supabase client loads only when a sign-in starts, keeping the first screen light (4B.6). */
+const signInClient = () => import('../lib/browser').then((m) => m.browserClient());
+
+/** zod loads on submit too. */
+const parseEmail = (value: string) =>
+  import('zod').then(({ z }) =>
+    z.email({ error: 'Geçerli bir e-posta adresi yaz.' }).max(320).safeParse(value),
+  );
 
 /** A loose, hand-drawn arrow pointing left at the GitHub button (design system: human arrow). */
 function HandArrow() {
@@ -60,7 +65,9 @@ export default function Giris() {
   const withProvider = async (provider: ProviderId) => {
     setFailure(null);
     setBusy(provider);
-    const { error: e } = await browserClient().auth.signInWithOAuth({
+    const { error: e } = await (
+      await signInClient()
+    ).auth.signInWithOAuth({
       provider,
       options: { redirectTo: redirectTo(window.location.origin) },
     });
@@ -73,17 +80,18 @@ export default function Giris() {
   const withEmail = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFailure(null);
-    const parsed = emailSchema.safeParse(
-      String(new FormData(event.currentTarget).get('email') ?? '').trim(),
-    );
+    const form = event.currentTarget;
+    const parsed = await parseEmail(String(new FormData(form).get('email') ?? '').trim());
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Geçerli bir e-posta adresi yaz.');
-      event.currentTarget.querySelector<HTMLInputElement>('[name="email"]')?.focus();
+      form.querySelector<HTMLInputElement>('[name="email"]')?.focus();
       return;
     }
     setError(null);
     setBusy('email');
-    const { error: e } = await browserClient().auth.signInWithOtp({
+    const { error: e } = await (
+      await signInClient()
+    ).auth.signInWithOtp({
       email: parsed.data,
       options: { emailRedirectTo: redirectTo(window.location.origin), shouldCreateUser: true },
     });
@@ -120,34 +128,30 @@ export default function Giris() {
 
   return (
     <div className="grid gap-24">
-      {providers === null ? (
-        <p className="m-0 text-body-s text-ink-muted">Yükleniyor…</p>
-      ) : (
-        providers.length > 0 && (
-          <ul className="m-0 grid list-none gap-12 p-0">
-            {PROVIDERS.filter((p) => providers.includes(p.id)).map((p) => (
-              <li key={p.id} className="flex items-center gap-12">
-                <div className="min-w-0 flex-1 [&>button]:w-full">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    loading={busy === p.id}
-                    disabled={busy !== null && busy !== p.id}
-                    onClick={() => void withProvider(p.id)}
-                  >
-                    {p.label}
-                  </Button>
-                </div>
-                {p.id === 'github' && (
-                  <span className="hidden items-center gap-4 font-text text-body-s italic text-ink-muted tablet:flex">
-                    <HandArrow />
-                    {SIGN_IN.githubNote}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )
+      {providers && providers.length > 0 && (
+        <ul className="m-0 grid list-none gap-12 p-0">
+          {PROVIDERS.filter((p) => providers.includes(p.id)).map((p) => (
+            <li key={p.id} className="flex items-center gap-12">
+              <div className="min-w-0 flex-1 [&>button]:w-full">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  loading={busy === p.id}
+                  disabled={busy !== null && busy !== p.id}
+                  onClick={() => void withProvider(p.id)}
+                >
+                  {p.label}
+                </Button>
+              </div>
+              {p.id === 'github' && (
+                <span className="hidden items-center gap-4 font-text text-body-s italic text-ink-muted tablet:flex">
+                  <HandArrow />
+                  {SIGN_IN.githubNote}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       <form noValidate onSubmit={withEmail} className="grid gap-16" aria-label="E-posta ile giriş">
         <Input
