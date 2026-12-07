@@ -1,0 +1,26 @@
+---
+import Page from '../../components/Page.astro';
+import Base from '../../layouts/Base.astro';
+import { getNews } from '../../lib/data';
+import { date } from '../../lib/format';
+
+const news = await getNews();
+---
+
+<Base title="Yazılar">
+  <Page overline="Yazılar" title="Haberler ve duyurular">
+    {news.length === 0 && <p class="m-0 text-ink-muted">Henüz yayınlanmış yazı yok.</p>}
+    <ul class="m-0 grid list-none gap-24 p-0">
+      {news.map((n) => (
+        <li class="grid gap-8 border-b border-line pb-24">
+          {n.published_at && (
+            <span class="text-caption tabular-nums text-ink-muted">{date(n.published_at)}</span>
+          )}
+          <a href={`/haberler/${n.slug}`} class="font-display text-h3 text-ink">
+            {n.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Page>
+</Base>

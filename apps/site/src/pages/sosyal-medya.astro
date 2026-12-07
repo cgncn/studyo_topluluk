@@ -1,0 +1,23 @@
+---
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+const channels = ['LinkedIn', 'Instagram', 'YouTube'];
+---
+
+<Base title="Sosyal medya">
+  <Page
+    overline="Sosyal medya"
+    title="Bizi takip et"
+    lead="Resmi hesaplarımızın paylaşımları burada görünecek."
+    placeholder
+  >
+    <ul class="m-0 grid list-none gap-24 p-0 tablet:grid-cols-3">
+      {channels.map((c) => (
+        <li class="grid min-h-[200px] place-content-center rounded-md border border-dashed border-line-strong p-24 text-center">
+          <span class="text-label text-ink">{c}</span>
+          <span class="text-caption text-ink-muted">Gömme kodu için yer</span>
+        </li>
+      ))}
+    </ul>
+  </Page>
+</Base>

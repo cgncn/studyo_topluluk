@@ -1,0 +1,26 @@
+---
+/** Plain content page: overline, title, lead, then the slot in a readable column. */
+interface Props {
+  overline?: string;
+  title: string;
+  lead?: string;
+  placeholder?: boolean;
+}
+const { overline, title, lead, placeholder = false } = Astro.props;
+---
+
+<section class="mx-auto grid max-w-[1440px] gap-32 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64 desktop:py-96">
+  <header class="grid gap-16 desktop:col-span-8">
+    {overline && <p class="m-0 text-overline uppercase text-brand">{overline}</p>}
+    <h1 class="m-0 font-display text-display-l text-ink">{title}</h1>
+    {lead && <p class="m-0 max-w-[720px] text-body-l text-ink-muted">{lead}</p>}
+    {placeholder && (
+      <p class="m-0 inline-flex w-fit rounded-xs bg-warning-bg px-8 py-4 text-label text-warning">
+        Örnek metin: gerçek içerik yayından önce eklenecek.
+      </p>
+    )}
+  </header>
+  <div class="grid max-w-[760px] gap-16 text-body-m desktop:col-span-8">
+    <slot />
+  </div>
+</section>

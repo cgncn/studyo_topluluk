@@ -505,6 +505,22 @@ Panelde yalnızca admin'in gördüğü Yönetim bölümünü yap. 1) İki adıml
 
 Kabul kriterleri: MFA'sız admin oturumu admin verisini okuyamıyor; son admin silinemiyor; her değişiklik denetim kaydında görünüyor; askıya alınan kullanıcı yazım yapamıyor.
 
+**Görev 3.8: Bugün ekranında grafikli özet**
+
+```text
+Bugün ekranının en üstüne grafikli bir özet bölümü ekle; mevcut kartlar altında kalsın. İçerik: 1) Sayı kutuları: kişi, kurum, Eskişehir merkezli girişim, bu ayki temas sayısı, geciken takip sayısı; her kutu ilgili listeye filtreli bağlantı versin. 2) Son 12 haftanın haftalık temas sayısı, vendor/ui BarChart ile. 3) Stüdyo yol haritasında her fazın ilerleme çubuğu (tamamlanan adım / toplam adım). 4) İlişki hattı aşama dağılımı; Görev 5.1 gelene kadar EmptyState göster. 5) Son senkronun zamanı ve durumu, hata varsa kırmızı uyarı. Renkler yalnızca tasarım tokenlarından; her grafiğin yanında aynı veriyi veren erişilebilir tablo alternatifi olsun. Veriler tek bir SQL görünümü ya da RPC ile gelsin, sayfa açılışında tek istek atılsın. Tarihler DD/MM/YYYY.
+```
+
+Kabul kriterleri: sayılar veritabanıyla birebir aynı; boş veritabanında ekran hata vermeden boş durumları gösteriyor.
+
+**Görev 3.9: Zaman çizelgesi**
+
+```text
+Panele Zaman çizelgesi ekranı ekle ve sol menüde Stüdyo yol haritasının altına koy. Görünüm: yatay tek düz çizgi; ortada belirgin bir "bugün" işareti, solunda geçmiş, sağında gelecek. Her öğe çizgiye tarihinde bağlanan kısa bir dal ve daldan çıkan bir kartla gösterilsin; kartlar çakışmasın diye çizginin üstüne ve altına dönüşümlü yerleşsin. Kartta başlık, tarih, tür rozeti, kısa açıklama ve ilgili kayda bağlantı olsun; tıklayınca ayrıntı Modal'ı açılsın. Geçmiş öğeler yapıldı, gelecek öğeler planlandı görünümünde olsun. Kaynaklar: studio_roadmap_steps (son tarih ya da tamamlanma tarihi), etkinlikler, ve elle eklenen planlar için yeni timeline_items tablosu (başlık, tarih, tür, açıklama, bağlantı, durum; migration, RLS ve pgTAP testleriyle; yalnızca admin ve team yazabilir). "Plan ekle" ile çizgide istenen tarihe yeni öğe eklenebilsin. Sürükle bırak: öğe çizgi boyunca geleceğe ya da geçmişe sürüklenince tarihi güncellensin, kaynak tablosuna yazılsın, denetim kaydına düşsün ve Toast'ta "geri al" çıksın. Yakınlaştırma: hafta, ay, çeyrek, yıl; yatay kaydırma ve "bugüne dön" düğmesi. Tür ve faz filtresi. Klavye erişimi: öğe seçiliyken ok tuşlarıyla tarih kaydırma. Dar ekranda çizgi dikey olsun. Kütüphane seçimini sen yap, hafif olsun; renkler tasarım tokenlarından, tarihler DD/MM/YYYY.
+```
+
+Kabul kriterleri: sürüklenen öğenin yeni tarihi sayfa yenilenince korunuyor; geri al eski tarihi geri yazıyor; her tarih değişikliği denetim kaydında görünüyor; yetkisiz kullanıcı sürükleyemiyor.
+
 **Aşama 3 kapısı:** Çağan dört Excel listesini production panelde görüyor, bir hafta boyunca CRM'i günlük kullanıyor ve engelleyici hata kalmıyor.
 
 ### Aşama 4: Ana site, topluluk deposu
