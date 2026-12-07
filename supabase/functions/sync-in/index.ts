@@ -1,8 +1,9 @@
 // Receives a signed push from Yonetim and writes the pub_ tables, startups, referrals and decisions.
-// Auth is the HMAC signature (verify_jwt is off for this function); it uses the service role.
+// Auth is the HMAC signature (verify_jwt is off for this function); it writes with the secret API key.
 import { createClient } from '@supabase/supabase-js';
 import { pushBody } from '../../../packages/sync-contract/src/index.ts';
 import { authenticate, json } from '../_shared/http.ts';
+import { secretKey } from '../_shared/keys.ts';
 
 type Row = Record<string, unknown>;
 
@@ -25,13 +26,11 @@ Deno.serve(async (req) => {
   }
   const push = parsed.data;
 
-  const db = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    {
-      auth: { persistSession: false },
-    },
-  );
+  const apiKey = secretKey();
+  if (!apiKey) return json(500, { error: 'not-configured' });
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, apiKey, {
+    auth: { persistSession: false },
+  });
   const counts: Record<string, number> = {};
   const fail = (step: string, error: { message: string }) =>
     json(500, { error: 'write-failed', step, detail: error.message, counts });

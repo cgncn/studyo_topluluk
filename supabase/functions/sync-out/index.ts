@@ -6,6 +6,7 @@ import {
   pullRequest,
 } from '../../../packages/sync-contract/src/index.ts';
 import { authenticate, json } from '../_shared/http.ts';
+import { secretKey } from '../_shared/keys.ts';
 
 const LIMIT = 5000;
 
@@ -23,13 +24,11 @@ Deno.serve(async (req) => {
   if (!request.success) return json(400, { error: 'invalid-body' });
   const { since } = request.data;
 
-  const db = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    {
-      auth: { persistSession: false },
-    },
-  );
+  const apiKey = secretKey();
+  if (!apiKey) return json(500, { error: 'not-configured' });
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, apiKey, {
+    auth: { persistSession: false },
+  });
   const fail = (step: string, message: string) =>
     json(500, { error: 'read-failed', step, detail: message });
   const after = <T extends { gt: (c: string, v: string) => T }>(query: T): T =>
