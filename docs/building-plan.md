@@ -583,6 +583,104 @@ Kabul kriterleri: profile\_public kapalı profil anon'a görünmüyor; e-posta h
 
 **Aşama 4 kapısı:** KVKK ve kullanım şartları metinleri hukukçudan geçti; gerçek metinler yerleşti; production site alan adında açık.
 
+### Aşama 4B: Sitenin yeniden tasarımı, topluluk deposu
+
+KARAR (Çağan, 12/07/2026): site jenerik topluluk sitesi gibi değil, pahalı ve özenli bir marka sitesi gibi görünmeli. İlham: Apple (kaydırdıkça ilerleyen anlatı, büyük tipografi, sabitlenen bölümler), BCG (editoryal ızgara, cesur görseller, insan odaklı anlatım), Y Combinator (sade üst bar, güçlü tek çağrı). Bu sitelerden tasarım, metin ya da görsel kopyalanmaz; yalnızca yaklaşım alınır. Renk, yazı tipi ve hareket değerleri yalnızca Stüdyo Tasarım Sistemi v2.0 tokenlarından gelir. Türkçe metinlerde "yaratmak, yaratan, var etmek" kullanılmaz.
+
+**Görev 4B.1: Bilgi mimarisi ve üst bar**
+
+```text
+Üst barı sadeleştir: solda logo, ortada en fazla üç bağlantı (Girişimler, Etkinlikler, Yazılar), sağda küçük "Giriş". Destek talepleri Girişimler sayfasında sekme olsun; Yarışmalar Etkinlikler altında sekme olsun. Ayrı Hakkında sayfasını kaldır: /hakkimizda adresi ana sayfadaki #biz bölümüne 301 yönlendirsin. Üst bardaki "Birlikte kuralım" düğmesini kaldır; çağrı ana sayfanın karşılama alanına taşınıyor (4B.3). Kaydırınca üst bar incelsin ve arka planı yarı saydam olsun. Mobilde tam ekran menü. Alt bilgi: iki sütun bağlantı (kurumsal ve yasal), sosyal medya, "İlk iz insandan." imzası. Kaldırılan her eski adres için yönlendirme ekle, kırık bağlantı kalmasın.
+```
+
+Kabul kriterleri: üst barda en fazla üç bağlantı ve Giriş var; eski adreslerin hepsi 301 ile doğru yere gidiyor; link kontrol testi kırık bağlantı bulmuyor.
+
+**Görev 4B.2: Hareket altyapısı ve görsel yuvaları**
+
+```text
+Kaydırmaya bağlı hareket için altyapı kur: Reveal (görünür olunca yumuşak beliriş), Parallax (katmanlar farklı hızda), Pin (bölüm ekranda sabitlenir, içerik kaydırmayla ilerler), CountUp (sayı görünür olunca sayarak artar) ve TextReveal (cümle kaydırmayla kelime kelime belirir) bileşenleri. Önce CSS scroll-driven animations kullan, desteklemeyen tarayıcıda IntersectionObserver'a düş; gerekirse tek bir hafif kütüphane seç, sayfa başı JavaScript 60 KB gzip'i geçmesin. Süreler ve eğriler tasarım sistemi hareket tokenlarından; prefers-reduced-motion açıkken hareket kapanır, içerik olduğu gibi görünür. Ayrıca ArtSlot bileşeni yaz: en-boy oranı, odak noktası, alt metin ve "görsel gelecek" etiketiyle markaya uygun desenli bir yer tutucu gösterir; gerçek görsel gelince astro:assets ile AVIF/WebP ve doğru boyutlarla basılır. Kullanılan tüm yuvaları docs/site-gorseller.md dosyasında listele: sayfa, bölüm, oran, ne tür bir görsel gerektiği.
+```
+
+Kabul kriterleri: reduced-motion açıkken hiçbir öğe hareket etmiyor ve gizli içerik kalmıyor; ArtSlot yer tutucuları düzen kaymasına yol açmıyor (CLS 0.1 altında); docs/site-gorseller.md her yuvayı listeliyor.
+
+**Görev 4B.3: Ana sayfa anlatısı**
+
+```text
+Ana sayfayı kaydırdıkça ilerleyen bir hikâye olarak yeniden kur. Metinler docs/site-metinleri.md dosyasından gelir, metin uydurma. Ağırlık sırası: önce girişim kurma işi, sonra nasıl yapıldığı, en son topluluk ve yarışmalar. "Ne değiliz" karşıtlık bölümü yok; başka kurumlarla karşılaştırma yapılmaz. Bölümler: 1) Karşılama: tam ekran, büyük başlık, girişim stüdyosu alt cümlesi, birincil düğme "Gel, beraber kuralım" (/basvuru), ikincil bağlantı "Nasıl kuruyoruz" (#nasil'a kaydırır); arkada yavaş hareket eden geniş bir ArtSlot. 2) Stüdyo'nun işi: dört katkı (fikri yapılabilir işe dönüştürmek, kurucu ekibi kurmak, ortaklık yapısını baştan sözleşmeyle kurmak, girişime ortak olmak). 3) #nasil, Birlikte nasıl kuruyoruz?: altı numaralı adım (Fikir, Projelendirme, Kurucu ekip, Ortaklık sözleşmesi, Şirketin kuruluşu, Birlikte büyütme); masaüstünde sabitlenen bölümde yatay ilerler, mobilde dikey akar; altında ayrı "Yatırım geldiğinde" kutusu, kurucu hak edişini yatırımcı ortaklığından ayırır. 4) #biz, manifesto: kaydırdıkça kelime kelime beliren birkaç cümle (TextReveal). 5) Kütüphanemiz önizlemesi: ekip aranan girişimler, "Bu ekibe katıl". 6) Girişimler vitrini: öne çıkan VentureCard'lar ve harita önizlemesi. 7) Topluluk ve yarışmalar: "Kurucuları nerede buluyoruz?", topluluk insan kaynağı, yarışmalar buluşma yolu. 8) Sayılar sahnesi (4B.4), Proje metriği ilk sırada. 9) Yaklaşan etkinlikler. 10) Eskişehir ve inovasyon merkezi vizyonu. 11) Kapanış çağrısı. Metinlerde "ödül/ödüllendirmek" yok; kurucular sözleşmedeki hisselere işi ilerlettikçe hak kazanır. /hakkimizda yönlendirmesi #biz'e gider. Her bölümde ArtSlot konumları olsun.
+```
+
+Kabul kriterleri: düğme ilk ekranda, kaydırmadan görünüyor; Hakkında içeriği ana sayfada; mobilde (375 px) tüm bölümler taşmadan okunuyor.
+
+**Görev 4B.4: Sayılar sahnesi**
+
+```text
+Üye, etkinlik, katılımcı ve proje sayılarını sayaç satırı olarak değil, kaydırmaya bağlı bir sahne olarak sun: her sayı ekranı kaplayan büyük tipografiyle CountUp ile belirir, yanında tek cümlelik bağlam ve bir ArtSlot bulunur, sayılar bölüm sabitlenmişken sırayla geçer. Sayı henüz küçükse (eşik docs/site-metinleri.md'de) sayı yerine "İlk 100 kurucu üyeden biri ol" gibi o sayıya ait çağrı cümlesi gösterilir. Veri public_counters'tan derleme anında gelir; son güncelleme tarihi küçük yazıyla görünür.
+```
+
+Kabul kriterleri: reduced-motion açıkken sayılar düz metin olarak görünüyor; eşik altındaki sayı yerine çağrı cümlesi çıkıyor.
+
+**Görev 4B.5: Alt sayfaların cilası ve boş durumlar**
+
+```text
+Girişimler, Etkinlikler, Yazılar, Destek talepleri, Başvuru ve Giriş sayfalarını aynı görsel dile getir: sayfa başında kısa büyük başlık ve ArtSlot, Reveal ile gelen kartlar, editoryal ızgara. Liste boşsa EmptyState yerine tasarlanmış bir boş durum göster: ne zaman dolacağını söyleyen bir cümle ve tek bir eylem (bülten, başvuru, etkinlik takvimini ekle). Boş durum metinleri docs/site-metinleri.md'den.
+```
+
+Kabul kriterleri: hiçbir listede çıplak "kayıt yok" metni yok; her boş durumda bir eylem var.
+
+**Görev 4B.6: Performans ve erişilebilirlik kapısı**
+
+```text
+CI'a Lighthouse CI ekle: mobil profilde Performance, Accessibility, Best Practices ve SEO en az 90; LCP 2.5 sn, CLS 0.1 altında. axe ile tüm sayfalarda erişilebilirlik testi. Klavyeyle tüm etkileşimler kullanılabilir, odak halkası görünür.
+```
+
+Kabul kriterleri: CI bu eşiklerin altında kırmızı oluyor.
+
+KARAR (Çağan, 12/07/2026): "Destek talepleri" kalkar, yerine "Kuruluş" bölümü gelir. Stüdyo'nun en vurucu farkı şu: kurucuyu tek başına bırakmıyoruz, ortak oluyoruz; elimizi taşın altına birlikte koyuyoruz. Bu vurgu ana sayfada ve Kuruluş'ta en öne çıkar. Fikri olan fikrini herkese açık yüklemez, bize gönderir; Stüdyo projelendirir ve fikir sahibini içine alan bir kurucu ekip kurar. Kurucu olmak isteyenler profilini, CV'sini ve portföyünü bize gönderir; profiller ve talepler halka açık gösterilmez, Stüdyo kütüphanesine düşer. Halka açık olan tek liste, üzerinde çalıştığımız ve ekip arkadaşı aradığımız projelerdir. Giriş tek düğmedir: Google, LinkedIn, GitHub ve e-posta. Gizlilik, fikri mülkiyet ve fikir sahibinin payı maddelerini Çağan hukukçuyla hazırlayacak.
+
+KARAR (Çağan, 12/07/2026): Stüdyo Eskişehir'de bir kuruluştur, ortaklıklar ve çalışmalar Eskişehir odaklıdır; ama başvuru, üyelik, fikir gönderimi ve kurucu başvurusu Türkiye'nin her yerinden açıktır. Formlarda şehir kısıtı olmaz; şehir yalnızca bilgi alanıdır. Halka açık girişim haritası Eskişehir merkezli girişimlerle sınırlı kalır.
+
+**Görev 4B.7: Kuruluş bölümü**
+
+```text
+Destek talepleri bölümünü kaldır ve yerine /kurulus adresinde "Birlikte kuralım" sayfası yap. Sayfanın açılışı "ortak oluyoruz" vurgusu: kurucuyu tek başına bırakmadığımızı anlatan büyük başlık ve kısa metin (docs/site-metinleri.md). Altında üç sekme: 1) Kütüphanemiz (herkese açık): Stüdyo'nun projelendirdiği ve üzerinde çalıştığı girişimler; her kartta problem, sektör, aşama ve aranan roller; "Bu ekibe katıl" düğmesi giriş yapan üyeyi 3. sekmedeki başvuruya o proje seçili olarak götürür. Veri Yönetim'deki projects tablosundan Yayınla ile gelir (yeni pub_library_projects: başlık, kısa açıklama, sektör, aşama, aranan roller, sıra; yalnızca publish = true projeler). 2) Fikrini getir (gizli): giriş yapmış üyenin fikir formu; alanlar: fikir başlığı, çözülen problem, kime yönelik, sektör, şu anki durum, fikir sahibinin rolü ve ayırabileceği zaman. Topluluk'ta idea_submissions tablosu. 3) Kurucu olmak için başvur (gizli): üye kurucu profilini tamamlar: CV (PDF, en fazla 5 MB, özel kova), portföy öğeleri (başlık, açıklama, bağlantı, görsel; GitHub, Behance, Dribbble, kişisel site gibi bağlantılar), beceriler, ilgi duyduğu sektörler, ayırabileceği zaman, ilgilendiği kütüphane projeleri. Topluluk'ta founder_applications ve portfolio_items tabloları. Gizli iki sekmenin verisi anonim kullanıcıya ve başka üyelere hiçbir uçtan görünmez (RLS: yalnızca sahibi okur ve düzenler); saatlik çekmeyle Yönetim'e gelir. Yönetim'de yeni "Kütüphane" ekranı: Fikirler ve Kurucu adayları sekmeleri; durum (yeni, inceleniyor, projelendirildi, ekip kuruluyor, kapandı), puan, not, projeye ya da kişiye bağlama, CV'yi süreli imzalı bağlantıyla açma, adayı bir projenin ekibine önerme. Gönderen, kendi başvurularının durumunu profilinde görür. Formların hepsinde KVKK rızası ve gizlilik ile fikri mülkiyet maddelerini kabul kutusu zorunlu; maddelerin metni hukukçu onayına kadar yer tutucu ve form gönderimi bir ayarla kapalı tutulabilir. Eski destek talebi adreslerini /kurulus'a yönlendir. Üst barda "Kuruluş" olsun, Yazılar alt bilgiye geçsin; karşılama ve kapanış düğmeleri /kurulus'a gitsin. Metinler docs/site-metinleri.md'den.
+```
+
+Kabul kriterleri: gönderilen fikir anonim kullanıcıya ve başka üyeye hiçbir uçtan görünmüyor (RLS testi); fikir Yönetim'de bir saat içinde görünüyor; eski destek talebi adresleri yeni panoya yönleniyor.
+
+**Görev 4B.8: Tek giriş ve sosyal giriş**
+
+```text
+Sitede tek bir "Giriş" düğmesi olsun; ayrı "kayıt ol" ve girişimci/üye ayrımı olmasın, kayıtlı değilse kayıt akışı kendiliğinden başlar. Pencerede: Google ile devam et, LinkedIn ile devam et (Supabase linkedin_oidc), GitHub ile devam et, e-posta ile sihirli bağlantı. GitHub düğmesinin yanında tasarım sistemindeki el çizimi ok ve "yazılımcılara öneriyoruz" notu olsun. İlk girişte kısa karşılama akışı: ad, başlık, ilgi alanları, KVKK açık rıza; altta "CV, portföy ve diğer ayrıntıları sonra profiline ekleyebilirsin" notu; sonra profile düşer. Profil sayfası CV ve portföyü iyi sergilesin: portföy öğeleri görselli kartlar, GitHub ile girenin herkese açık depoları isteğe bağlı listelenebilir, LinkedIn ile girenin adı ve fotoğrafı ön doldurulur. Profil varsayılan olarak gizli; "herkese açık" seçeneği üye isterse açılır, kurucu başvurusu ise her durumda yalnızca Stüdyo'ya görünür. Girişim kullanıcıları da aynı düğmeden girer; girişim paneli yetkisi davetle gelir. Sağlayıcı anahtarları eksikse o düğme gizlenir. Yönetim paneli bu görevin dışında: davetle giriş ve TOTP aynen kalır.
+```
+
+Kabul kriterleri: yeni kullanıcı tek düğmeden kayıt olup profiline ulaşıyor; kayıtlı kullanıcı aynı düğmeden doğrudan giriyor; KVKK rızası olmadan hesap tamamlanmıyor.
+
+**Görev 4B.9: Yol haritasında iki şerit ve gerçek adımlar, yonetim deposu**
+
+```text
+studio_roadmap_steps tablosuna track sütunu ekle (studio | platform, varsayılan studio). Yol haritası ve Zaman çizelgesi ekranlarında üstte iki sekme olsun: "Stüdyo" (fazlar 0-4) ve "Site ve altyapı" (platform şeridinde faz numarası grup demek: 0 Çağan'dan beklenenler, 1 İnşa, 2 Sonraki aşamalar). Bugün ekranında iki şeridin sıradaki adımı ayrı kartlarda görünsün. docs/yol-haritasi-adimlar.csv dosyasını tekrar çalıştırılabilir bir içe aktarma script'iyle production'a yükle: aynı başlık ve şerit ikinci kez eklenmesin; tarih boşsa due_at boş kalsın. seed.sql'deki örnek adımlar production'a gitmesin.
+```
+
+Kabul kriterleri: CSV'deki her satır doğru şeritte ve fazda görünüyor; script ikinci kez çalışınca 0 satır ekliyor.
+
+**Görev 4B.10: Girişim vitrini ve girişim sayfaları**
+
+```text
+Ana sayfadaki girişimler bölümünü şöyle kur: üstte girişim kapak görsellerinin yatay, kendiliğinden ve yavaşça dönen vitrini (üzerine gelince ya da odaklanınca durur, klavyeyle gezilebilir, reduced-motion açıkken durağan ızgara olur); altında küçük interaktif harita (Görev 4.4 bileşeni). Vitrin kartına ya da harita işaretine tıklayınca /girisimler/<slug> sayfası açılır. Her girişim için statik derlenen bilgi sayfası: kapak, logo, ad, tek cümlelik tanım, sektör ve aşama rozetleri, Stüdyo üyesi rozeti; ne yaptığı; ekip (fotoğraf, ad, rol, isteğe bağlı LinkedIn); faaliyetler zaman çizgisi (kilometre taşları, etkinlik ve yarışmalar, başarılar); ekip arkadaşı arıyorsa aranan roller ve "Bu ekibe katıl" (Kuruluş başvurusuna götürür); haritada konum; web ve sosyal bağlantılar. Bilgisi olmayan bölüm hiç gösterilmez. Veri Yayınla ile gelir: pub_startups'a slug, kapak, logo, açıklama, ekip ve faaliyet alanlarını ekle; ekip üyesinin adı ve fotoğrafı yalnızca o kişinin Yönetim'de işaretli rızası varsa yayınlanır. Görseller docs/site-gorseller.md'deki girisim-<ad>-* adlarıyla. Her sayfa için Open Graph görseli ve yapılandırılmış veri (Organization).
+```
+
+Kabul kriterleri: rızası işaretlenmemiş ekip üyesi sitede görünmüyor; boş bölüm başlığı hiçbir sayfada yok; vitrin reduced-motion açıkken hareket etmiyor.
+
+**Görev 4B.11: Girişim kütüphanesi, yonetim deposu**
+
+```text
+Yönetim panelinde sol menüye "Girişim kütüphanesi" ekle. Bu, 4B.7'deki Kütüphane ekranının ana sekmesidir; Gelen fikirler ve Kurucu adayları sekmeleri yanında durur. Yeni library_ideas tablosu (migration, RLS, pgTAP; yalnızca admin ve team): no, fikir, orijinal başlık, yayıncı, liste adı, liste bağlantısı, yazar, yayın tarihi, özet, Stüdyo sektörü, Eskişehir uygunluğu (yüksek, orta, düşük), Eskişehir bağı, ilk adım, teyit kaynağı ve bağlantısı, kaynak (dış liste, gelen fikir, iç fikir), projelendirme aşaması, sorumlu kişi, bağlı proje. docs/girisim-cagrilari.xlsx dosyasının "Girişim Çağrıları" sayfasını (başlıklar 5. satırda, veri B sütunundan başlar; Liste ve Teyit hücrelerindeki köprü adresleri bağlantı alanlarına) tekrar çalıştırılabilir bir script'le production'a yükle; aynı no ikinci kez eklenmesin. Liste ekranı: arama; sektör, uygunluk, aşama ve yayıncı filtresi; her satırda aşama rozeti ve ilerleme çubuğu; uygunluğa göre sıralama varsayılan. Her fikrin kendi sayfası (/kutuphane/<id>): 1) Bilgiler: özet, kaynak liste bağlantısı, yazar ve tarih, teyit bağlantısı, Eskişehir bağı, ilk adım. 2) Gereksinimler: düzenlenebilir listeler halinde gerekli roller, gerekli ortak kurumlar (CRM'deki kurumlara bağlanabilir), veri ve altyapı, mekân ve ekipman, tahmini bütçe kalemleri. 3) Finalize olması için gerekenler: işaretlenebilir kontrol listesi; her fikre varsayılan şablonla gelir, eklenip çıkarılabilir. Varsayılan şablon: problem Eskişehir'de doğrulandı (en az 3 görüşme notu), hedef kullanıcı ve müşteri tanımlandı, rakip ve benzer girişim taraması yapıldı, Eskişehir'den en az bir ortak kurum belirlendi, gerekli roller tanımlandı, ilk prototip veya pilot kapsamı yazıldı, tahmini bütçe çıkarıldı, en az bir kurucu adayı eşleşti. 4) Notlar ve belgeler (5.3 bileşeni), bağlı görevler. Üstte projelendirme ilerleme çubuğu: aşamalar Toplandı, Araştırılıyor, Eskişehir uyarlaması, Gereksinimler netleşti, Ekip aranıyor, Projelendirildi; çubuk aşamayı ve kontrol listesinin tamamlanma oranını birlikte gösterir. Kontrol listesi tamamlanmadan "Projelendirildi"ye geçilemez; geçince tek tıkla projects kaydı oluşturulur ve fikir ona bağlanır. "Ekip aranıyor" aşamasındaki ve publish işaretli fikirler sitedeki Kütüphanemiz sekmesine Yayınla ile gider; dış listeden gelen fikirlerin kaynak bağlantısı sitede de gösterilir. Gelen fikirler sekmesindeki bir fikir "Kütüphaneye al" ile library_ideas'a kopyalanır, kaynak = gelen fikir. Tüm değişiklikler denetim kaydına düşer.
+```
+
+Kabul kriterleri: Excel'deki 144 satırın hepsi bağlantılarıyla geliyor ve script ikinci kez 0 ekliyor; kontrol listesi eksikken Projelendirildi'ye geçiş reddediliyor; ilerleme çubuğu kontrol listesiyle tutarlı; yayınlanmamış fikir sitede görünmüyor.
+
+**Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
+
 ### Aşama 5: Yönetim paneli, Sürüm 2, yonetim deposu
 
 **Görev 5.1: İlişki hattı**
@@ -678,6 +776,8 @@ Kabul kriterleri: onay belgesi olmayan yatırım public\_investments'ta yok.
 **Görev 6.7: Bağımsız girişim başvurusu, YER TUTUCU**
 
 Bağımsız girişimler sitedeki bir form üzerinden başvurur; admin onaylayınca kurumu membership = independent ve panel\_enabled = true olarak açılır ve girişim kullanıcısına davet gider (Görev 6.2 akışı). Formun alanları, başvuru koşulları ve değerlendirme süreci henüz belirlenmedi; komut metni bunlar netleşince yazılır. Bilinenler: form Topluluk'tadır; başvurular oradaki applications tablosuna type = independent\_startup olarak düşer, değerlendirme ve onay Görev 6.1'deki Başvurular ekranından yapılır, onay Yayınla ile Topluluk'a gider.
+
+KARAR (Çağan, 12/07/2026): bağımsız girişim başvurusu ayrı bir tür olur; application\_type enum'una independent\_startup eklenir. Formun alanları, başvuru koşulları ve değerlendirme süreci Çağan'ın yapılacaklar listesinde.
 
 **Görev 6.8: Admin, girişim ve içerik yönetimi**
 
