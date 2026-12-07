@@ -1,0 +1,31 @@
+---
+/**
+ * Designed empty state (task 4B.5): one sentence saying when the list fills, one action.
+ * Texts come from docs/site-metinleri.md section 13 (via lib/content.ts).
+ */
+import Reveal from './motion/Reveal.astro';
+
+interface Props {
+  text: string;
+  action: { label: string; href: string };
+  class?: string;
+}
+const { text, action, class: className } = Astro.props;
+---
+
+<Reveal
+  class:list={[
+    'grid gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40',
+    className,
+  ]}
+>
+  <p class="m-0 max-w-[720px] font-display text-h3 text-ink">{text}</p>
+  <p class="m-0">
+    <a
+      href={action.href}
+      class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
+    >
+      {action.label}
+    </a>
+  </p>
+</Reveal>

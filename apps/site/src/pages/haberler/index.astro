@@ -1,6 +1,10 @@
 ---
+import EmptyState from '../../components/EmptyState.astro';
 import Page from '../../components/Page.astro';
+import Reveal from '../../components/motion/Reveal.astro';
 import Base from '../../layouts/Base.astro';
+import { SOCIAL } from '../../lib/config';
+import { NEWS } from '../../lib/content';
 import { getNews } from '../../lib/data';
 import { date } from '../../lib/format';
 
@@ -8,18 +12,20 @@ const news = await getNews();
 ---
 
 <Base title="Yazılar">
-  <Page overline="Yazılar" title="Haberler ve duyurular">
-    {news.length === 0 && <p class="m-0 text-ink-muted">Henüz yayınlanmış yazı yok.</p>}
+  <Page overline="Yazılar" title="Haberler ve duyurular" art="sayfa-yazilar">
+    {news.length === 0 && (
+      <EmptyState text={NEWS.empty} action={{ label: NEWS.emptyAction, href: SOCIAL.href }} />
+    )}
     <ul class="m-0 grid list-none gap-24 p-0">
       {news.map((n) => (
-        <li class="grid gap-8 border-b border-line pb-24">
+        <Reveal as="li" class="grid gap-8 border-b border-line pb-24">
           {n.published_at && (
             <span class="text-caption tabular-nums text-ink-muted">{date(n.published_at)}</span>
           )}
           <a href={`/haberler/${n.slug}`} class="font-display text-h3 text-ink">
             {n.title}
           </a>
-        </li>
+        </Reveal>
       ))}
     </ul>
   </Page>

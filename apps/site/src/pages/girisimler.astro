@@ -1,7 +1,9 @@
 ---
+import EmptyState from '../components/EmptyState.astro';
 import Page from '../components/Page.astro';
 import GirisimHaritasi from '../islands/GirisimHaritasi';
 import Base from '../layouts/Base.astro';
+import { SHOWCASE } from '../lib/content';
 import { getStartups } from '../lib/data';
 import { listingHref } from '../lib/startups';
 
@@ -16,11 +18,22 @@ const startups = await getStartups();
     overline="Eskişehir girişim haritası"
     title="Girişimler"
     lead="Eskişehir'de kurulan ve burada çalışan girişimler. Kendi girişimini ekleyebilir, bilgini güncelleyebilir ya da kaydını kaldırabilirsin."
+    art="sayfa-girisimler"
+    wide
   >
-    <p class="m-0">
-      <a href={listingHref('add')}>Girişimini haritaya ekle</a>
-    </p>
-    <GirisimHaritasi client:load startups={startups} />
+    {startups.length === 0 ? (
+      <EmptyState
+        text={SHOWCASE.empty}
+        action={{ label: SHOWCASE.emptyAction, href: listingHref('add') }}
+      />
+    ) : (
+      <>
+        <p class="m-0">
+          <a href={listingHref('add')}>Girişimini haritaya ekle</a>
+        </p>
+        <GirisimHaritasi client:load startups={startups} />
+      </>
+    )}
     <p class="m-0 text-body-s text-ink-muted">
       Ekleme, güncelleme ve kaldırma istekleri ekibimiz onayladıktan sonra yayına girer.
     </p>

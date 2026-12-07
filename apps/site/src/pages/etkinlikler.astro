@@ -1,9 +1,11 @@
 ---
+import EmptyState from '../components/EmptyState.astro';
 import EventItem from '../components/EventItem.astro';
 import Page from '../components/Page.astro';
 import SectionTabs from '../components/SectionTabs.astro';
 import Base from '../layouts/Base.astro';
 import { MONTHS, WEEKDAYS, WEEKDAYS_LONG, upcomingMonths } from '../lib/calendar';
+import { EVENTS } from '../lib/content';
 import { getEvents } from '../lib/data';
 import { date, isoDay } from '../lib/format';
 
@@ -26,6 +28,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     overline="Etkinlikler"
     title="Etkinlikler ve yarışmalar"
     lead="Topluluk buluşmaları, atölyeler ve yarışmalar."
+    art="sayfa-etkinlikler"
   >
     <SectionTabs section="etkinlikler" />
     <p class="m-0">
@@ -62,7 +65,10 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     <section id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" class="grid gap-16">
       <h2 class="m-0 font-display text-h2">Yaklaşan etkinlikler</h2>
       {upcoming.length === 0 ? (
-        <p class="m-0 text-ink-muted">Şu an planlanmış etkinlik yok.</p>
+        <EmptyState
+          text={EVENTS.empty}
+          action={{ label: EVENTS.emptyAction, href: '/events.ics' }}
+        />
       ) : (
         <ul class="m-0 grid list-none gap-16 p-0">
           {upcoming.map((e) => (
@@ -127,18 +133,16 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
       ))}
     </section>
 
-    <section class="grid gap-16">
-      <h2 class="m-0 font-display text-h2">Geçmiş etkinlik arşivi</h2>
-      {past.length === 0 ? (
-        <p class="m-0 text-ink-muted">Henüz geçmiş etkinlik yok.</p>
-      ) : (
+    {past.length > 0 && (
+      <section class="grid gap-16">
+        <h2 class="m-0 font-display text-h2">Geçmiş etkinlik arşivi</h2>
         <ul class="m-0 grid list-none gap-16 p-0">
           {past.map((e) => (
             <EventItem event={e} past />
           ))}
         </ul>
-      )}
-    </section>
+      </section>
+    )}
   </Page>
 </Base>
 
