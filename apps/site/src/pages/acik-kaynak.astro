@@ -1,0 +1,59 @@
+---
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+import { OPEN_SOURCE_REPOS } from '../lib/config';
+import { date } from '../lib/format';
+import { readRepo, type RepoInfo } from '../lib/github';
+
+const token = process.env.GITHUB_TOKEN;
+const repos: { name: string; info: RepoInfo | null }[] = await Promise.all(
+  OPEN_SOURCE_REPOS.map(async (name: string) => ({ name, info: await readRepo(name, { token }) })),
+);
+---
+
+<Base title="Açık kaynak" description="Stüdyo'nun açık kaynak depoları ve son değişiklikleri.">
+  <Page
+    overline="Şeffaflık"
+    title="Açık kaynak"
+    lead="Bu sitenin ve topluluk sisteminin kaynak kodu açık. Depoları inceleyebilir, hata bildirebilir ve katkıda bulunabilirsin."
+  >
+    {repos.map(({ name, info }) => (
+      <section class="grid gap-12 rounded-md border border-line p-24">
+        <h2 class="m-0 font-display text-h3">
+          <a href={info?.url ?? `https://github.com/${name}`}>{name}</a>
+        </h2>
+        {info ? (
+          <>
+            {info.description && <p class="m-0">{info.description}</p>}
+            <p class="m-0 text-body-s text-ink-muted">
+              {[
+                info.language,
+                info.license && `Lisans: ${info.license}`,
+                info.pushedAt && `Son güncelleme: ${date(info.pushedAt)}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            {info.commits.length > 0 && (
+              <>
+                <h3 class="m-0 text-h4">Son değişiklikler</h3>
+                <ul class="m-0 grid list-none gap-8 p-0">
+                  {info.commits.map((c) => (
+                    <li class="grid gap-4 text-body-s tablet:flex tablet:gap-12">
+                      <span class="font-mono text-ink-muted">{c.date ? date(c.date) : ''}</span>
+                      <a href={c.url}>{c.message}</a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        ) : (
+          <p class="m-0 text-body-s text-ink-muted">
+            Depo bilgisi derleme sırasında okunamadı. Depoyu doğrudan GitHub'da inceleyebilirsin.
+          </p>
+        )}
+      </section>
+    ))}
+  </Page>
+</Base>
