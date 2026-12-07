@@ -166,3 +166,29 @@ export const getLibraryProjects = () =>
       .order('sort')
       .order('title'),
   );
+
+/** İz duvarı (4B.12): framed handprints published from Yönetim with the founder's consent. */
+export interface IzEntry {
+  id: string;
+  founder_name: string;
+  startup_name: string | null;
+  startup_url: string | null;
+  year: number | null;
+  photo_path: string;
+  sort: number;
+}
+
+export const getIzWall = () =>
+  read<IzEntry>('public_iz_wall', (q) =>
+    q
+      .select('id, founder_name, startup_name, startup_url, year, photo_path, sort')
+      .order('sort')
+      .order('founder_name'),
+  );
+
+/** Public address of a photo in the "iz" bucket (only published photos are there). */
+export function izPhotoUrl(path: string): string | null {
+  const base = import.meta.env.PUBLIC_SUPABASE_URL;
+  if (!base || !/^[0-9a-f-]{36}\/[a-z0-9-]{8,80}\.(jpg|jpeg|png|webp)$/.test(path)) return null;
+  return `${String(base).replace(/\/$/, '')}/storage/v1/object/public/iz/${path}`;
+}

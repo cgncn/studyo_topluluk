@@ -1,27 +1,20 @@
 ---
 /**
- * Home page, section 8: the numbers scene (task 4B.4). The section is pinned and the four
+ * The numbers scene (task 4B.4), at the top of the Girişimler page since 4B.12. The section is pinned and the four
  * numbers pass one by one, each on its own screen, counting up as it arrives. A number under
  * its threshold is replaced by its call sentence. With reduced motion (or no JS) the four
  * panels flow one under the other as plain text.
  */
-import ArtSlot from '../ArtSlot.astro';
-import CountUp from '../motion/CountUp.astro';
-import Pin from '../motion/Pin.astro';
-import type { Counter } from '../../lib/data';
-import { date } from '../../lib/format';
-import { scene } from '../../lib/numbers';
+import CountUp from './motion/CountUp.astro';
+import Pin from './motion/Pin.astro';
+import type { Counter } from '../lib/data';
+import { date } from '../lib/format';
+import { scene } from '../lib/numbers';
 
 interface Props {
   rows: Counter[];
 }
 const { items, updated } = scene(Astro.props.rows);
-const ALTS: Record<string, string> = {
-  'sayi-proje': 'Bir prototip ve çizimler',
-  'sayi-uye': 'Bir topluluk buluşmasında kalabalık',
-  'sayi-etkinlik': 'Bir etkinlik salonu ve sahne',
-  'sayi-katilimci': 'Kayıt masasında yaka kartları',
-};
 ---
 
 <Pin
@@ -56,9 +49,6 @@ const ALTS: Record<string, string> = {
             <p class="m-0 font-display text-display-l">{m.call}</p>
           )}
         </div>
-        <div class="numbers__art desktop:col-span-4 desktop:col-start-9">
-          <ArtSlot name={m.slot} alt={ALTS[m.slot]!} sizes="(min-width: 1024px) 30vw, 60vw" />
-        </div>
       </li>
     ))}
   </ol>
@@ -74,15 +64,6 @@ const ALTS: Record<string, string> = {
     font-size: clamp(96px, 18vw, 240px);
     line-height: 0.9;
     letter-spacing: -0.02em;
-  }
-  .numbers__art {
-    width: min(100%, 40svh);
-  }
-  @media (min-width: 1024px) {
-    .numbers__art {
-      width: auto;
-      max-width: 48svh;
-    }
   }
   :global(.motion-on) .numbers :global(.pin__stage) {
     display: flex;

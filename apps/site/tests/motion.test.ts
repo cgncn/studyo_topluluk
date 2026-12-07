@@ -88,3 +88,24 @@ describe('built motion CSS', () => {
     expect(css).not.toMatch(/animation:[^;}]*view\(\)/);
   });
 });
+
+describe('sketch scenes and scrub (4B.12)', () => {
+  it('draws each scene in, wipes it before the next, and keeps the last drawn', async () => {
+    const { sceneAt } = await import('../src/lib/sketch');
+    expect(sceneAt(0, 6)).toEqual({ index: 0, draw: 0 });
+    expect(sceneAt(0.55 / 6, 6).draw).toBeCloseTo(1);
+    expect(sceneAt(0.999 / 6, 6).draw).toBeLessThan(0.05);
+    expect(sceneAt(2.5 / 6, 6).index).toBe(2);
+    expect(sceneAt(1, 6)).toEqual({ index: 5, draw: 1 });
+    expect(sceneAt(5.99 / 6, 6).draw).toBe(1);
+  });
+
+  it('runs the scrub from 0 to 1 within the viewport', async () => {
+    const { scrubProgress } = await import('../src/lib/motion');
+    expect(scrubProgress(900, 800)).toBe(0);
+    expect(scrubProgress(-100, 800)).toBe(1);
+    const mid = scrubProgress(400, 800);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+  });
+});

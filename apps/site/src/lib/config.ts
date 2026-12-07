@@ -18,7 +18,7 @@ export const NAV: NavItem[] = [
 ];
 export const LOGIN: NavItem = { label: 'Giriş', href: '/giris' };
 
-/** Main call to action, on the home page hero and closing section (task 4B.3). */
+/** Main call to action: home page hero and the call section (sections 1 and 5). */
 export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/kurulus' };
 
 /** Section tabs: Yarışmalar under Etkinlikler. (Destek talepleri gave way to Kuruluş, 4B.7.) */
@@ -43,10 +43,10 @@ export const FOOTER_LEGAL: NavItem[] = [
 ];
 export const SOCIAL: NavItem = { label: 'Sosyal medya hesaplarımız', href: '/sosyal-medya' };
 
-/** docs/site-metinleri.md (3. sürüm), section 14. */
+/** docs/site-metinleri.md (4. sürüm), section 10. */
 export const FOOTER_SIGNATURE = 'İlk iz insandan.';
 export const FOOTER_ABOUT =
-  'Stüdyo, Eskişehir merkezli bir girişim stüdyosu. Fikirleri projelendiriyor, kurucu ekipleri kuruyor ve girişimlere ortak oluyoruz.';
+  "Stüdyo, Eskişehir'den bir girişim stüdyosu. Fikirleri ve girişimcileri buluşturuyor, girişimlere ortak oluyoruz.";
 
 /** Old addresses and where they went (public/_redirects mirrors this, 301). */
 export const REDIRECTS: [from: string, to: string][] = [

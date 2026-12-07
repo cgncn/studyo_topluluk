@@ -47,6 +47,10 @@ export const formatCount = (n: number): string =>
 export const litWords = (progress: number, count: number): number =>
   Math.min(count, Math.floor(clamp(progress) * (count + 1)));
 
+/** 0 when the block's top is at 95% of the screen height, 1 when it reaches 40%. */
+export const scrubProgress = (top: number, viewport: number): number =>
+  viewport <= 0 ? 1 : clamp((viewport * 0.95 - top) / (viewport * 0.55));
+
 /** Which of `count` steps of a pinned section is on screen at a given progress. */
 export const activeStep = (progress: number, count: number): number =>
   Math.min(count - 1, Math.max(0, Math.floor(clamp(progress) * count)));
@@ -109,7 +113,10 @@ export function startMotion(): void {
     el,
     words: [...el.querySelectorAll<HTMLElement>('[data-word]')],
   }));
-  if (!parallax.length && !pins.length && !texts.length) return;
+  // Scrub (4B.12): --scrub goes 0 to 1 while the block rises from the bottom of the screen to
+  // a little above the middle.
+  const scrubs = [...document.querySelectorAll<HTMLElement>('[data-scrub]')];
+  if (!parallax.length && !pins.length && !texts.length && !scrubs.length) return;
 
   let queued = false;
   const update = () => {
@@ -135,6 +142,10 @@ export function startMotion(): void {
         }
         step.toggleAttribute('data-active', on);
       });
+    }
+    for (const el of scrubs) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--scrub', scrubProgress(r.top, vh).toFixed(3));
     }
     for (const { el, words } of texts) {
       const r = el.getBoundingClientRect();

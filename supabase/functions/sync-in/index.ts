@@ -50,6 +50,25 @@ Deno.serve(async (req) => {
     return null;
   }
 
+  /** Fetches a photo from Yonetim's signed link and stores it; returns an error text or null. */
+  async function copyPhoto(url: string, path: string): Promise<string | null> {
+    let response: Response;
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: 'error' });
+    } catch (error) {
+      return error instanceof Error ? error.message : 'fetch failed';
+    }
+    const type = (response.headers.get('content-type') ?? '').split(';')[0]!.trim();
+    if (!response.ok) return `photo answered ${response.status}`;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return `not an image: ${type}`;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > 5 * 1024 * 1024) return 'photo larger than 5 MB';
+    const { error } = await db.storage
+      .from('iz')
+      .upload(path, bytes, { contentType: type, upsert: true, cacheControl: '31536000' });
+    return error ? error.message : null;
+  }
+
   const sets: [string, string, Row[] | undefined][] = [
     ['pub_projects', 'yonetim_id', push.projects],
     ['pub_events', 'yonetim_id', push.events],
@@ -62,6 +81,38 @@ Deno.serve(async (req) => {
     if (!rows) continue;
     const failed = await mirror(table, key, rows);
     if (failed) return failed;
+  }
+
+  // İz duvarı (4B.12): copy each photo once into the public "iz" bucket, then mirror the rows
+  // and remove photos that no entry uses any more.
+  if (push.iz_wall) {
+    const { data: before, error: readError } = await db
+      .from('pub_iz_wall')
+      .select('yonetim_id, photo_path');
+    if (readError) return fail('pub_iz_wall', readError);
+    const had = new Map(
+      (before ?? []).map((r) => [r.yonetim_id as string, r.photo_path as string]),
+    );
+    const rows: Row[] = [];
+    for (const { photo_key, photo_url, ...entry } of push.iz_wall) {
+      const photo_path = `${entry.yonetim_id}/${photo_key}`;
+      if (had.get(entry.yonetim_id) !== photo_path) {
+        const copied = await copyPhoto(photo_url, photo_path);
+        if (copied)
+          return json(502, {
+            error: 'photo-failed',
+            step: entry.yonetim_id,
+            detail: copied,
+            counts,
+          });
+      }
+      rows.push({ ...entry, photo_path });
+    }
+    const failed = await mirror('pub_iz_wall', 'yonetim_id', rows);
+    if (failed) return failed;
+    const used = new Set(rows.map((r) => r.photo_path as string));
+    const stale = [...had.values()].filter((path) => !used.has(path));
+    if (stale.length > 0) await db.storage.from('iz').remove(stale);
   }
 
   if (push.investment_totals) {
