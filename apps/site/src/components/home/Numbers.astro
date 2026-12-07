@@ -1,46 +1,100 @@
 ---
 /**
- * Home page, section 8: the numbers, Proje first (site-metinleri.md section 8). A plain row for
- * now; task 4B.4 turns it into the pinned scene with thresholds and call sentences.
+ * Home page, section 8: the numbers scene (task 4B.4). The section is pinned and the four
+ * numbers pass one by one, each on its own screen, counting up as it arrives. A number under
+ * its threshold is replaced by its call sentence. With reduced motion (or no JS) the four
+ * panels flow one under the other as plain text.
  */
+import ArtSlot from '../ArtSlot.astro';
+import CountUp from '../motion/CountUp.astro';
+import Pin from '../motion/Pin.astro';
 import type { Counter } from '../../lib/data';
-import { date, formatNumber } from '../../lib/format';
+import { date } from '../../lib/format';
+import { scene } from '../../lib/numbers';
 
 interface Props {
   rows: Counter[];
 }
-const { rows } = Astro.props;
-const SHOWN: [metric: string, label: string][] = [
-  ['projects', 'Proje'],
-  ['members', 'Üye'],
-  ['events', 'Etkinlik'],
-  ['participants', 'Katılımcı'],
-];
-const counters = SHOWN.map(([metric, label]) => {
-  const row = rows.find((r) => r.metric === metric);
-  return {
-    label,
-    value: row ? formatNumber(Number(row.value)) : '—',
-    updated: row && date(row.updated_at),
-  };
-});
+const { items, updated } = scene(Astro.props.rows);
+const ALTS: Record<string, string> = {
+  'sayi-proje': 'Bir prototip ve çizimler',
+  'sayi-uye': 'Bir topluluk buluşmasında kalabalık',
+  'sayi-etkinlik': 'Bir etkinlik salonu ve sahne',
+  'sayi-katilimci': 'Kayıt masasında yaka kartları',
+};
 ---
 
-<section aria-labelledby="sayilar-baslik" class="bg-brand">
-  <div class="mx-auto max-w-[1440px] px-24 py-48 tablet:px-40 desktop:px-64">
-    <h2 id="sayilar-baslik" class="sr-only">
-      Sayılarla Stüdyo
-    </h2>
-    <ul class="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2 desktop:grid-cols-4">
-      {counters.map((c) => (
-        <li class="grid gap-4 rounded-md bg-surface p-24">
-          <span class="font-display text-h1 tabular-nums text-ink">{c.value}</span>
-          <span class="text-label text-ink">{c.label}</span>
-          {c.updated && (
-            <span class="text-caption text-ink-muted">Son güncelleme: {c.updated}</span>
+<Pin
+  screens={items.length + 1}
+  aria-labelledby="sayilar-baslik"
+  class="numbers bg-brand text-on-brand"
+>
+  <h2 id="sayilar-baslik" class="sr-only">
+    Sayılarla Stüdyo
+  </h2>
+  <ol class="numbers__list m-0 list-none p-0" data-pin-steps>
+    {items.map((m, i) => (
+      <li
+        data-pin-step
+        data-active={i === 0 ? '' : undefined}
+        class="numbers__panel mx-auto grid max-w-[1440px] items-center gap-32 px-24 py-64 tablet:px-40 desktop:grid-cols-12 desktop:px-64"
+      >
+        <div class="grid gap-16 desktop:col-span-7">
+          <p class="m-0 font-mono text-label uppercase">
+            {m.label}
+            <span aria-hidden="true">
+              {' '}
+              · 0{i + 1} / 0{items.length}
+            </span>
+          </p>
+          {m.value !== null ? (
+            <p class="m-0 grid gap-8">
+              <CountUp value={m.value} class="numbers__value font-display" />
+              <span class="font-display text-h2">{m.context}</span>
+            </p>
+          ) : (
+            <p class="m-0 font-display text-display-l">{m.call}</p>
           )}
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
+        </div>
+        <div class="numbers__art desktop:col-span-4 desktop:col-start-9">
+          <ArtSlot name={m.slot} alt={ALTS[m.slot]!} sizes="(min-width: 1024px) 30vw, 60vw" />
+        </div>
+      </li>
+    ))}
+  </ol>
+  {updated && (
+    <p class="numbers__updated m-0 px-24 pb-24 text-caption tablet:px-40 desktop:px-64">
+      Son güncelleme: {date(updated)}
+    </p>
+  )}
+</Pin>
+
+<style>
+  .numbers__value {
+    font-size: clamp(96px, 18vw, 240px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .numbers__art {
+    width: min(100%, 40svh);
+  }
+  @media (min-width: 1024px) {
+    .numbers__art {
+      width: auto;
+      max-width: 48svh;
+    }
+  }
+  :global(.motion-on) .numbers :global(.pin__stage) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.motion-on) .numbers__list {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .numbers__updated {
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+</style>
