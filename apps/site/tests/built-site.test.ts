@@ -39,6 +39,8 @@ describe.skipIf(!built)('built site', () => {
       '/kullanim-sartlari/index.html',
       '/etkinlikler/index.html',
       '/yarismalar/index.html',
+      '/basvuru/index.html',
+      '/basvuru-durumu/index.html',
     ])
       expect(rel).toContain(page);
   });

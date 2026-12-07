@@ -101,3 +101,12 @@ Topluluk deposunda bu gece yeni görev yapılmadı; 2.4'ün sözleşme etiketi `
 - Doğrulama: Vitest (saat dilimi ve yıl dönümü, ics yapısı, kaçış ve katlama, takvim ızgarası); built-site testi `events.ics` ve yeni sayfalar; yerel Topluluk verisiyle derleme (sayaçlar 5 / 1 / 40 / 1, ics'te seed etkinliği). Lighthouse erişilebilirlik /etkinlikler, /yarismalar, /haberler 100 (metin içindeki bağlantılar artık altı çizili).
 - Eksik veri, karar gerekmeyen not: sözleşmede (`pub_events`) yarışma kuralları, aşamaları ve kazananlar alanı yok; sayfa bunlar için açıklama metni gösteriyor. Gerekirse sync-contract'a alan eklenir (iki depo, sözleşme sürümü artar).
 - Not: Google Takvim aboneliği için `/events.ics` adresinin herkese açık bir alan adında yayında olması gerekir (Cloudflare Pages projesi, Çağan).
+
+## Görev 4.3: Girişim başvuru formu — tamamlandı
+
+- Sonuç: `/basvuru` React adası (`BasvuruForm.tsx`): ad soyad, e-posta, girişim adı, sektör, aşama, ekip büyüklüğü, açıklama, isteğe bağlı web adresi, açık rıza kutusu. Zod şeması `packages/shared/src/applications.ts` içinde (site ve ileride panel aynı şemayı kullanır). Hatalar alanın altında, `aria-describedby` ile bağlı; gönderimde ilk hatalı alana odak. Başarıda takip kodu gösteriliyor ve `/basvuru-durumu?kod=` bağlantısı veriliyor.
+- `/basvuru-durumu`: takip koduyla yalnızca durum (Alındı / İnceleniyor / Kabul / Ret) gösterilir; başka hiçbir başvuru alanı dönmez.
+- Veritabanı (migration `20261207110000_application_form.sql`): `submit_application` (security definer; yalnızca `startup` ve `map_listing` türleri, açık rıza zorunlu, e-posta/ad/payload denetimi, bal küpü alanı doluysa kayıt açmadan sahte kod döner), `application_status_by_code`, e-posta başına 24 saatte en çok 3 başvuru (tetikleyici, `rate_limited`), aylık başvuru sayısı için `public_application_counts` görünümü (yalnızca sayı). anon doğrudan `applications` tablosuna yazamıyor. pgTAP `application_form.test.sql` 13 kontrol.
+- Başvurular Yönetim'e mevcut sync-out ile çekilir (2.4); karar sync-in ile döner ve durum sayfasına yansır.
+- Doğrulama: Vitest (şema, 3); built-site testi iki yeni sayfa (axe temiz); yerel yığında tarayıcıyla uçtan uca: boş gönderimde 8 alan hatası, rıza hatası, başarılı gönderim ve takip kodu, durum sayfası "Alındı", aynı e-postayla 4. başvuruda sınır mesajı.
+- Not: Turnstile gibi bir bot doğrulaması eklenmedi (hesap ve anahtar gerektirir); şimdilik bal küpü + e-posta sınırı. İstenirse Çağan'ın Turnstile site anahtarı açması gerekir.

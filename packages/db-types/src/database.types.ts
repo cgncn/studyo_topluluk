@@ -198,7 +198,15 @@ isOneToOne: true
                 }
           }
           Views: {
-            "public_counters": {
+            "public_application_counts": {
+                  Row: {
+                    "applications": number | null,"month": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"public_counters": {
                   Row: {
                     "metric": string | null,"updated_at": string | null,"value": number | null
                   }
@@ -265,7 +273,12 @@ isOneToOne: true
                 }
           }
           Functions: {
-            [_ in never]: never
+            "application_status_by_code":
+{ Args: { "p_code": string }; Returns: string
+                           },
+"submit_application":
+{ Args: { "p_applicant_name": string,"p_consent": boolean,"p_email": string,"p_honeypot"?: string,"p_payload": Json,"p_type": Database["public"]['Enums']["application_type"] }; Returns: string
+                           }
           }
           Enums: {
             "application_status": "new"|"in_review"|"accepted"|"rejected","application_type": "startup"|"map_listing"|"independent_startup","membership_kind": "studio"|"independent"|"none","referral_response": "interested"|"declined","user_role": "admin"|"startup"|"member"

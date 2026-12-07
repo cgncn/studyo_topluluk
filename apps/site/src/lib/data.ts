@@ -71,3 +71,13 @@ export const getEvents = () =>
       .not('starts_at', 'is', null)
       .order('starts_at'),
   );
+
+export interface ApplicationCount {
+  month: string;
+  applications: number;
+}
+
+export const getApplicationCounts = () =>
+  read<ApplicationCount>('public_application_counts', (q) =>
+    q.select('month, applications').order('month', { ascending: false }),
+  );
