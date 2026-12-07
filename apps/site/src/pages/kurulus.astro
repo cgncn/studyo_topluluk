@@ -86,6 +86,13 @@ const TABS = [
                   {p.roles.join(' · ')}
                 </p>
               )}
+              {p.source_url && (
+                <p class="m-0 text-body-s">
+                  <a href={p.source_url} rel="noopener" target="_blank">
+                    Kaynak liste
+                  </a>
+                </p>
+              )}
               <p class="m-0">
                 <a
                   href={`/kurulus?proje=${p.id}#kurucu`}
