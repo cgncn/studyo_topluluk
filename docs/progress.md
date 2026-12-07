@@ -4,6 +4,15 @@
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
 
+### Görev 4B.4: Sayılar sahnesi
+
+- `src/components/home/Numbers.astro`: bölüm sabitlenir (`Pin`, 5 ekran), dört sayı sırayla tek tek ekrana gelir (Proje, Üye, Etkinlik, Katılımcı; `site-metinleri.md` 8. bölüm sırası). Her panelde metrik adı, ekranı kaplayan büyük sayı (CountUp, panel ekrana geldiğinde sayar), bağlam cümlesi ve `sayi-*` yuvası. Paneller arası geçiş opaklık, hareket tokenlarıyla.
+- Eşik ve çağrı cümleleri `src/lib/numbers.ts`'te (Proje 3, Üye 100, Etkinlik 5, Katılımcı 100). Sayı eşiğin altındaysa ya da yoksa yerinde çağrı cümlesi çıkar; sayı gösterilmez. Veri derleme anında `public_counters`'tan; altta "Son güncelleme: DD/MM/YYYY" (gösterilen metriklerin en yenisi). Production'da şu an dört sayı da 0, yani sitede dört çağrı cümlesi görünüyor.
+- `motion.ts`: sabitlenen bölümde `[data-pin-step]` panellerinden ilerlemeye düşeni `data-active` alır (`activeStep`); bu panellerdeki CountUp görünürlükle değil etkinleşmeyle başlar.
+- Reduced-motion (Playwright, 375 px): `motion-on` yok, dört panel alt alta, opaklık 1, sabitleme yok; CLS 0.001. Hareket açıkken yalnız etkin panel görünür.
+- Testler: `tests/numbers.test.ts` (sıra, eşik ve cümleler `site-metinleri.md` tablosuyla birebir; eşik kuralı; son güncelleme; adım seçimi), `tests/home.test.ts` (derlenmiş sayfada dört panel, Proje ilk, her panelde ya sayı ya çağrı).
+- Not: ana sayfadaki harita önizlemesi (`client:visible`) karo istekleri yüzünden sayfanın `load` olayını geciktiriyor; 4B.6 Lighthouse ölçümünde bakılacak.
+
 ### Görev 4B.3: Ana sayfa anlatısı
 
 - Ana sayfa `site-metinleri.md` 3. sürüm sırasıyla yeniden kuruldu (`src/components/home/`): Karşılama, Stüdyo'nun işi, `#nasil` Birlikte nasıl kuruyoruz?, `#biz` manifesto, Kütüphanemiz önizlemesi, Girişimler vitrini, Kurucuları nerede buluyoruz?, sayılar, Bir sonraki buluşma, Neden Eskişehir?, kapanış. "Ne değiliz" bölümü yok. Tüm metinler `src/lib/content.ts`'te dosyadan birebir; karşılama başlığında "[A, önerim]" kullanılıyor.

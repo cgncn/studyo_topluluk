@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CTA } from '../src/lib/config';
 import { HOW } from '../src/lib/content';
+import { METRICS } from '../src/lib/numbers';
 
 const INDEX = join(import.meta.dirname, '..', 'dist', 'index.html');
 
@@ -52,6 +53,17 @@ describe.skipIf(!existsSync(INDEX))('home page', () => {
     const box = doc.getElementById('yatirim-baslik')!;
     expect(box.textContent).toBe('Yatırım geldiğinde');
     expect(box.closest('.how__track')).toBeNull();
+  });
+
+  it('shows the numbers scene with Proje first and a call sentence under the threshold', () => {
+    const panels = [...doc.querySelectorAll('[data-pin-step]')];
+    expect(panels).toHaveLength(4);
+    expect(panels[0]!.textContent).toContain('Proje');
+    for (const p of panels) {
+      const value = p.querySelector('[data-countup]');
+      const call = METRICS.find((m) => p.textContent!.includes(m.call));
+      expect(Boolean(value) !== Boolean(call)).toBe(true);
+    }
   });
 
   it('has the manifesto at #biz', () => {

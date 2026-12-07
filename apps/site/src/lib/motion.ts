@@ -47,6 +47,10 @@ export const formatCount = (n: number): string =>
 export const litWords = (progress: number, count: number): number =>
   Math.min(count, Math.floor(clamp(progress) * (count + 1)));
 
+/** Which of `count` steps of a pinned section is on screen at a given progress. */
+export const activeStep = (progress: number, count: number): number =>
+  Math.min(count - 1, Math.max(0, Math.floor(clamp(progress) * count)));
+
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cssScroll = () => typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()');
 
@@ -91,7 +95,9 @@ export function startMotion(): void {
   );
   const watchReveal = !root.classList.contains('motion-css');
   document
-    .querySelectorAll<HTMLElement>(`${watchReveal ? '[data-reveal],' : ''}[data-countup]`)
+    .querySelectorAll<HTMLElement>(
+      `${watchReveal ? '[data-reveal],' : ''}[data-countup]:not([data-pin-step] [data-countup])`,
+    )
     .forEach((el) => io.observe(el));
 
   // Parallax (fallback), Pin and TextReveal follow the scroll position.
@@ -116,7 +122,19 @@ export function startMotion(): void {
     }
     for (const el of pins) {
       const r = el.getBoundingClientRect();
-      el.style.setProperty('--pin-progress', pinProgress(r.top, r.height, vh).toFixed(4));
+      const p = pinProgress(r.top, r.height, vh);
+      el.style.setProperty('--pin-progress', p.toFixed(4));
+      const steps = [...el.querySelectorAll<HTMLElement>('[data-pin-step]')];
+      if (!steps.length) continue;
+      const active = activeStep(p, steps.length);
+      steps.forEach((step, i) => {
+        const on = i === active;
+        if (on && !step.hasAttribute('data-active') && !step.dataset.counted) {
+          step.dataset.counted = '1';
+          step.querySelectorAll<HTMLElement>('[data-countup]').forEach(countUp);
+        }
+        step.toggleAttribute('data-active', on);
+      });
     }
     for (const { el, words } of texts) {
       const r = el.getBoundingClientRect();

@@ -93,6 +93,26 @@
     height: 100svh;
     overflow: hidden;
   }
+  /* Pinned steps (numbers scene): one panel on screen at a time, cross-fading. */
+  .motion-on [data-pin-steps] {
+    position: relative;
+    height: 100%;
+  }
+  .motion-on [data-pin-step] {
+    position: absolute;
+    inset: 0;
+    margin-inline: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--st-motion-standard) var(--st-ease),
+      visibility var(--st-motion-standard) step-end;
+  }
+  .motion-on [data-pin-step][data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--st-motion-standard) var(--st-ease);
+  }
   @media (max-width: 1023.98px) {
     .motion-on .pin[data-pin-desktop] {
       height: auto;
