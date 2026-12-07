@@ -13,24 +13,34 @@ Bu çalışmada yönerge sırasıyla yapıldı: dört Excel production'a aktarı
 ### Production'a çıkanlar
 
 - Yönetim (`studyo-yonetim`, jnuegzldptobkhqowunk): tüm migration'lar `20261207150000_reminders.sql` dahil uygulandı. Edge Function'lar: `cek`, `invite-user`, `yayinla`, `hatirlatma` (çağıransız istek 401). Cron: `cek-hourly`, `hatirlatma-hourly`. Panel Cloudflare Pages'e main'den otomatik çıkıyor (Kişiler, Kurumlar, İlişki hattı, Etkinlikler, Görevler, Belgeler, Fırsatlar, Yol haritası, Zaman çizelgesi, Harita, Yayın, Yedek, Hesaplar, Denetim).
-- Topluluk (`studyo-topluluk`, wztqdgbyoiizkudzpqns): tüm migration'lar `20261207130000_member_profiles.sql` dahil uygulandı (başvuru formu, `public_startups.id`, üye profilleri ve `avatars` kovası). Edge Function'lar: `sync-in`, `sync-out`. Site henüz yayında değil (Cloudflare Pages projesi yok, aşağıda 1).
+- Topluluk (`studyo-topluluk`, wztqdgbyoiizkudzpqns): tüm migration'lar `20261207130000_member_profiles.sql` dahil uygulandı (başvuru formu, `public_startups.id`, üye profilleri ve `avatars` kovası). Edge Function'lar: `sync-in`, `sync-out`. Site Cloudflare Pages'te yayında: `studyo-topluluk.pages.dev` (alan adı henüz yok, aşağıda 1).
 - Zaten ayarlı olanlar: iki projede aynı `SYNC_SECRET`, Yönetim'de `TOPLULUK_SYNC_URL` ve `PANEL_URL`, Vault'ta `cek_url`. Yalnızca `sb_publishable_` ve `sb_secret_` anahtarları kullanılıyor; eski (legacy) anahtar hiçbir kodda okunmuyor.
 
 ### Çağan'ı bekliyor
 
-1. **Sitenin Cloudflare Pages projesi (K12).** Cloudflare'de `studyo_topluluk` deposundan yeni Pages projesi aç: derleme komutu `pnpm install && pnpm build`, çıktı dizini `apps/site/dist`, kök dizin depo kökü. Ortam değişkenleri: `PUBLIC_SUPABASE_URL` (`https://wztqdgbyoiizkudzpqns.supabase.co`), `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Topluluk'un `sb_publishable_` anahtarı), `PUBLIC_SITE_URL`, `PUBLIC_ANGEL_SITE_URL`, `PUBLIC_CF_ANALYTICS_TOKEN`; GitHub'da organizasyon açarsan `PUBLIC_GITHUB_REPOS`. Alan adı ve DNS bağlantısı da senin işin.
-2. **Gece açık veri derlemesi için GitHub Actions değişkenleri (K15, Görev 4.5).** `studyo_topluluk` > Settings > Secrets and variables > Actions'a `PUBLIC_SUPABASE_URL` ve `PUBLIC_SUPABASE_PUBLISHABLE_KEY` ekle. Sonra Actions > Nightly open data > Run workflow ile bir kez elle çalıştır.
-3. **Yayınla için deploy hook (K13, Görev 4.6).** 1. adımdaki Pages projesinde Settings > Builds > Deploy hooks'tan bir hook oluştur, adresini şu komutla Yönetim'e sır olarak gir: `npx supabase secrets set CF_PAGES_DEPLOY_HOOK_SITE=<adres> --project-ref jnuegzldptobkhqowunk`. Bu girilene kadar Yayınla veriyi siteye gönderir ama site yeniden derlenmez (yayın kaydında derleme "skipped").
+1. **Alan adı al (studyo.com vb. araştır).** Uygun alan adlarını ve fiyatlarını araştır, birini al. Pek çok madde buna bağlı: Resend gönderen adresi (2), sitenin ve panelin adresi, Topluluk Auth Site URL'si (6), `PUBLIC_SITE_URL`. Site şimdilik `studyo-topluluk.pages.dev` adresinde.
+2. **Resend gönderen alan adı (Görev 5.5).** Anahtar girildi ve hatırlatma e-postası uçtan uca çalıştı (aşağıda "Doğrulama"). Ama `RESEND_FROM` şu an Resend'in deneme göndericisi `onboarding@resend.dev`; bu gönderici yalnızca Resend hesabının sahibine e-posta atabilir, ekibin diğer üyelerine gitmez. Alan adını aldıktan sonra Resend'de doğrula (DNS kayıtları) ve: `npx supabase secrets set RESEND_FROM="Stüdyo <hatirlatma@alanadin>" --project-ref jnuegzldptobkhqowunk`.
+3. **Yayınla'yı bir kez bas.** Deploy hook girildi ama Yayınla henüz hiç çalıştırılmadı: admin oturumu (TOTP) istediği için ben basamıyorum, ve şu an hiçbir kurum, etkinlik ya da projede "Yayınla" işareti yok (Topluluk'taki `public_*` görünümleri boş). Panelde birkaç kayda "sitede yayınla" işaretini koy, Yayın ekranında Yayınla'ya bas. Sonra söyle: yayın kaydını (`deploy` "ok" olmalı), Topluluk'a giden kayıtları ve sitedeki değişikliği kontrol ederim.
 4. **KVKK metinleri (K16, Görev 4.7).** Aydınlatma metni ve açık rıza metni (hukukçu onayıyla). `/kvkk` sayfası şu an yer tutucu; metni `apps/site/src/pages/kvkk.astro` içine koymak yeterli. Kullanım şartları da aynı durumda.
-5. **Resend hesabı ve anahtarı (Görev 5.5).** Resend hesabı aç, gönderen alan adını doğrula (DNS kayıtları), sonra: `npx supabase secrets set RESEND_API_KEY=<re_...> RESEND_FROM="Stüdyo <hatirlatma@alanadin>" --project-ref jnuegzldptobkhqowunk`. O zamana kadar saatlik iş çalışır ama e-posta göndermez, hatırlatmalar kuyrukta bekler (günü geçenler gönderilmez).
-6. **Görev 6.7 kararı: bağımsız girişim formu.** `application_type` enum'unda `independent_startup` değeri yok. Bağımsız girişimlerin ayrı bir başvuru türü mü olacağı, yoksa mevcut `startup` türüne bir alan mı ekleneceği senin kararın.
-7. **Topluluk Supabase Auth ayarları (Görev 4.7).** Authentication > URL Configuration: Site URL sitenin alan adı, yönlendirme adreslerine `https://<alan adı>/profil`. Özel SMTP (yerleşik e-posta saatte birkaç gönderimle sınırlı; Resend'in SMTP'si de olur) ve Türkçe e-posta şablonu. Bunlar olmadan production'da üyelik bağlantısı doğru adrese gitmez.
-8. **Yönetim Supabase Auth: MFA (TOTP) açık mı kontrol et.** Authentication > Multi-Factor'da TOTP açık değilse admin girişi ikinci adımda takılır. Panelin Site URL'si ve davet yönlendirmesi panel adresine ayarlı olmalı.
-9. **İsteğe bağlı: Turnstile (Görev 4.3).** Başvuru formunda şimdilik bal küpü ve e-posta sınırı var. Bot sorunu olursa Cloudflare Turnstile site anahtarı açman gerekir.
-10. **Karar: harita karo sağlayıcısı (Görev 4.4).** Harita OpenStreetMap'in genel sunucusunu kullanıyor (düşük trafik için uygun). Trafik artarsa bir karo sağlayıcısı seçmek senin kararın.
-11. **Karar: açık veri lisansı (Görev 4.5).** CC BY 4.0 yazıldı. Başka bir lisans istersen `packages/shared/src/openData.ts` içindeki `DATA_LICENSE`.
-12. **Karar: Senkron ekranı kapsamı.** "Şimdi çek" düğmesi ve son çekme/yayın listesi ayrı bir ekran olarak yapılmadı (Bugün'de son senkron durumu, Yayın ekranında son 10 yayın var). Ayrı ekran istenirse kapsamını belirle.
-13. **Aşama 3 kapısı.** Bir hafta günlük CRM kullanımı ve engelleyici hata olmadığının onayı. Yönerge gereği beklenmedi; kullanırken bulduğun hataları yaz.
+5. **Görev 6.7: bağımsız girişim başvurusunun içeriği.** Karar verildi: `independent_startup` ayrı başvuru türü (iki projenin enum'unda da var, aşağıda). Görev 6.7'nin yazılabilmesi için senden gerekenler:
+   - **Formun alanları:** başvuru formunda hangi sorular olacak, hangileri zorunlu.
+   - **Başvuru koşulları:** kimler başvurabilir (aşama, kuruluş, ekip, bölge vb.).
+   - **Değerlendirme süreci:** kim değerlendirir, puanlama ölçütleri, aşamalar ve yanıt süresi.
+6. **Topluluk Supabase Auth ayarları (Görev 4.7).** Authentication > URL Configuration: Site URL sitenin alan adı, yönlendirme adreslerine `https://<alan adı>/profil`. Özel SMTP (yerleşik e-posta saatte birkaç gönderimle sınırlı; Resend'in SMTP'si de olur) ve Türkçe e-posta şablonu. Bunlar olmadan production'da üyelik bağlantısı doğru adrese gitmez.
+7. **Yönetim Supabase Auth: MFA (TOTP) açık mı kontrol et.** Authentication > Multi-Factor'da TOTP açık değilse admin girişi ikinci adımda takılır. Panelin Site URL'si ve davet yönlendirmesi panel adresine ayarlı olmalı.
+8. **İsteğe bağlı: Turnstile (Görev 4.3).** Başvuru formunda şimdilik bal küpü ve e-posta sınırı var. Bot sorunu olursa Cloudflare Turnstile site anahtarı açman gerekir.
+9. **Karar: harita karo sağlayıcısı (Görev 4.4).** Harita OpenStreetMap'in genel sunucusunu kullanıyor (düşük trafik için uygun). Trafik artarsa bir karo sağlayıcısı seçmek senin kararın.
+10. **Karar: açık veri lisansı (Görev 4.5).** CC BY 4.0 yazıldı. Başka bir lisans istersen `packages/shared/src/openData.ts` içindeki `DATA_LICENSE`.
+11. **Karar: Senkron ekranı kapsamı.** "Şimdi çek" düğmesi ve son çekme/yayın listesi ayrı bir ekran olarak yapılmadı (Bugün'de son senkron durumu, Yayın ekranında son 10 yayın var). Ayrı ekran istenirse kapsamını belirle.
+12. **Aşama 3 kapısı.** Bir hafta günlük CRM kullanımı ve engelleyici hata olmadığının onayı. Yönerge gereği beklenmedi; kullanırken bulduğun hataları yaz.
+
+Tamamlananlar (listeden çıktı): sitenin Cloudflare Pages projesi (K12, `studyo-topluluk.pages.dev`), gece açık veri derlemesi için Actions değişkenleri (K15; elle çalıştırma 07/12 başarılı), Yayınla deploy hook'u (K13), Resend anahtarı.
+
+### Doğrulama (07/12/2026)
+
+- **Hatırlatma e-postası, uçtan uca geçti.** Production'da 9 gün sonraya bir örnek görev açıldı; tetikleyici 7 gün önceki hatırlatmayı kuyruğa koydu. Gönderim zamanı şimdiye çekilip cron'un çağırdığı `private.run_hatirlatma()` elle çalıştırıldı: işlev `mode: email, claimed: 1, sent: 1` döndü, kayıt `sent` / `email` oldu ve e-posta gelen kutusuna ulaştı (konu "Görev hatırlatması: …, 16/12/2026"). Örnek görev ve hatırlatma kaydı silindi. Gönderici şimdilik `onboarding@resend.dev` (yukarıda 2).
+- **Yayınla, kısmen.** Deploy hook sırrı yerinde; işlev oturumsuz istekte 401, admin olmayan token'da 403 veriyor. Gerçek yayın admin oturumu gerektirdiği için basılmadı (yukarıda 3).
+- **Görev 6.7 enum'u.** Topluluk'un `application_type` enum'u ve senkron sözleşmesi zaten `independent_startup` içeriyordu; Yönetim'in enum'unda yoktu, bu yüzden `cek` böyle bir başvuruyu kaydedemezdi. Yönetim'e `20261208090000_independent_startup.sql` eklendi ve production'a uygulandı. Topluluk'un `submit_application` işlevi bu türü henüz kabul etmiyor; form Görev 6.7'de gelecek.
 
 ### Bilinen notlar
 
