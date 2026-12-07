@@ -1,0 +1,30 @@
+---
+import type { SiteEvent } from '../lib/data';
+import { date, formatNumber, time } from '../lib/format';
+
+interface Props {
+  event: SiteEvent;
+  past?: boolean;
+}
+const { event, past = false } = Astro.props;
+---
+
+<li class="grid gap-8 rounded-md border border-line p-24 tablet:grid-cols-[160px_1fr] tablet:gap-24">
+  <p class="m-0 grid content-start">
+    <span class="font-display text-h4 tabular-nums text-ink">{date(event.starts_at)}</span>
+    <span class="text-caption tabular-nums text-ink-muted">{time(event.starts_at)}</span>
+  </p>
+  <div class="grid gap-8">
+    <p class="m-0 flex flex-wrap items-center gap-8">
+      <span class="rounded-xs bg-surface-subtle px-8 py-4 text-label text-ink">
+        {event.type === 'competition' ? 'Yarışma' : 'Etkinlik'}
+      </span>
+      {past && <span class="text-caption text-ink-muted">Geçmiş etkinlik</span>}
+    </p>
+    <h3 class="m-0 font-display text-h3 text-ink">{event.title}</h3>
+    {event.venue && <p class="m-0 text-body-m text-ink-muted">Yer: {event.venue}</p>}
+    <p class="m-0 text-body-s text-ink-muted">
+      {past ? 'Katılımcı' : 'Kayıtlı katılımcı'}: {formatNumber(event.participant_count)}
+    </p>
+  </div>
+</li>

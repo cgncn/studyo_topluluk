@@ -37,6 +37,8 @@ describe.skipIf(!built)('built site', () => {
       '/inovasyon-merkezi/index.html',
       '/kvkk/index.html',
       '/kullanim-sartlari/index.html',
+      '/etkinlikler/index.html',
+      '/yarismalar/index.html',
     ])
       expect(rel).toContain(page);
   });
@@ -53,6 +55,12 @@ describe.skipIf(!built)('built site', () => {
       rules: { 'color-contrast': { enabled: false } },
     } as axe.RunOptions);
     expect(report.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+
+  it('publishes a subscribable /events.ics', () => {
+    const ics = readFileSync(join(DIST, 'events.ics'), 'utf8');
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics.trimEnd().endsWith('END:VCALENDAR')).toBe(true);
   });
 
   it('carries no investment call or angel network content', () => {

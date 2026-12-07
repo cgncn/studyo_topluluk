@@ -1,13 +1,22 @@
 ---
 import Hero, { type Counter } from '../components/Hero.astro';
 import Base from '../layouts/Base.astro';
+import { getCounters } from '../lib/data';
+import { date, formatNumber } from '../lib/format';
 
-const counters: Counter[] = [
-  { label: 'Üye', value: '—' },
-  { label: 'Etkinlik', value: '—' },
-  { label: 'Katılımcı', value: '—' },
-  { label: 'Proje', value: '—' },
+const rows = await getCounters();
+const SHOWN: [metric: string, label: string][] = [
+  ['members', 'Üye'],
+  ['events', 'Etkinlik'],
+  ['participants', 'Katılımcı'],
+  ['projects', 'Proje'],
 ];
+const counters: Counter[] = SHOWN.map(([metric, label]) => {
+  const row = rows.find((r) => r.metric === metric);
+  return row
+    ? { label, value: formatNumber(Number(row.value)), updated: date(row.updated_at) }
+    : { label, value: '—' };
+});
 ---
 
 <Base title="Stüdyo">

@@ -1,10 +1,170 @@
 ---
+import EventItem from '../components/EventItem.astro';
 import Page from '../components/Page.astro';
 import Base from '../layouts/Base.astro';
+import { MONTHS, WEEKDAYS, WEEKDAYS_LONG, upcomingMonths } from '../lib/calendar';
+import { getEvents } from '../lib/data';
+import { date, isoDay } from '../lib/format';
+
+const events = await getEvents();
+const now = new Date().toISOString();
+const today = isoDay(now);
+const upcoming = events.filter((e) => e.starts_at! >= now);
+const past = events.filter((e) => e.starts_at! < now).reverse();
+const byDay = new Map<string, typeof events>();
+for (const e of upcoming) {
+  const day = isoDay(e.starts_at!);
+  byDay.set(day, [...(byDay.get(day) ?? []), e]);
+}
+const last = upcoming.at(-1);
+const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
 ---
 
 <Base title="Etkinlikler">
-  <Page title="Etkinlikler" lead="Etkinlik takvimi burada olacak.">
-    <p class="m-0 text-ink-muted">Bu bölüm hazırlanıyor.</p>
+  <Page
+    overline="Etkinlikler"
+    title="Etkinlikler ve yarışmalar"
+    lead="Topluluk buluşmaları, atölyeler ve yarışmalar."
+  >
+    <p class="m-0">
+      <a href="/events.ics">Takvime abone ol (.ics)</a>{' '}
+      <span class="text-body-s text-ink-muted">
+        · Google Takvim'de "URL ile ekle", Apple Takvim'de "Takvim aboneliği" ile bu adresi ekle.
+      </span>
+    </p>
+    <p class="m-0">
+      <a href="/yarismalar">Yarışmalar</a>
+    </p>
+
+    <div role="tablist" aria-label="Görünüm" class="flex gap-8 border-b border-line">
+      <button
+        type="button"
+        role="tab"
+        id="tab-liste"
+        aria-controls="panel-liste"
+        aria-selected="true"
+        class="min-h-[44px] cursor-pointer border-0 border-b-2 border-brand bg-transparent px-12 text-label text-ink"
+      >
+        Liste
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-takvim"
+        aria-controls="panel-takvim"
+        aria-selected="false"
+        tabindex="-1"
+        class="min-h-[44px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-12 text-label text-ink-muted"
+      >
+        Takvim
+      </button>
+    </div>
+
+    <section id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" class="grid gap-16">
+      <h2 class="m-0 font-display text-h2">Yaklaşan etkinlikler</h2>
+      {upcoming.length === 0 ? (
+        <p class="m-0 text-ink-muted">Şu an planlanmış etkinlik yok.</p>
+      ) : (
+        <ul class="m-0 grid list-none gap-16 p-0">
+          {upcoming.map((e) => (
+            <EventItem event={e} />
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section
+      id="panel-takvim"
+      role="tabpanel"
+      aria-labelledby="tab-takvim"
+      hidden
+      class="grid gap-32"
+    >
+      {months.map((m) => (
+        <table class="w-full table-fixed border-collapse text-body-s">
+          <caption class="pb-8 text-left font-display text-h4 text-ink">
+            {MONTHS[m.month - 1]} {m.year}
+          </caption>
+          <thead>
+            <tr>
+              {WEEKDAYS.map((d, i) => (
+                <th scope="col" class="h-40 bg-surface-inverse text-label text-ink-inverse">
+                  <abbr title={WEEKDAYS_LONG[i]} class="no-underline">
+                    {d}
+                  </abbr>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {m.weeks.map((week) => (
+              <tr>
+                {week.map((day) => (
+                  <td
+                    class:list={[
+                      'h-[72px] border border-line p-4 align-top',
+                      day === today && 'bg-surface-tint',
+                    ]}
+                  >
+                    {day && (
+                      <div class="grid gap-4">
+                        <span class="tabular-nums text-ink-muted">{Number(day.slice(8))}</span>
+                        {(byDay.get(day) ?? []).map((e) => (
+                          <span
+                            class="block truncate rounded-xs bg-brand px-4 text-caption text-on-brand"
+                            title={`${e.title} · ${date(e.starts_at)}`}
+                          >
+                            {e.title}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </section>
+
+    <section class="grid gap-16">
+      <h2 class="m-0 font-display text-h2">Geçmiş etkinlik arşivi</h2>
+      {past.length === 0 ? (
+        <p class="m-0 text-ink-muted">Henüz geçmiş etkinlik yok.</p>
+      ) : (
+        <ul class="m-0 grid list-none gap-16 p-0">
+          {past.map((e) => (
+            <EventItem event={e} past />
+          ))}
+        </ul>
+      )}
+    </section>
   </Page>
 </Base>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const select = (tab: HTMLButtonElement) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      t.classList.toggle('border-brand', on);
+      t.classList.toggle('text-ink', on);
+      t.classList.toggle('border-transparent', !on);
+      t.classList.toggle('text-ink-muted', !on);
+      const panel = document.getElementById(t.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
+      select(next);
+      next.focus();
+    });
+  });
+</script>
