@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "dd3a9995-4b4d-4333-b74e-7ecc9829af4b",
+    "type": "event",
+    "title": "deneme etkinliği",
+    "starts_at": "2026-12-16T14:35:00+00:00",
+    "ends_at": "2026-12-31T14:35:00+00:00",
+    "venue": "Milano",
+    "participant_count": 0,
+    "updated_at": "2026-12-07T14:35:37.025414+00:00"
+  }
+]
