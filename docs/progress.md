@@ -1,5 +1,10 @@
 # İlerleme kaydı
 
+## Panel arayüz düzeltmeleri (10/12/2026)
+
+- PR #36 birleşti: etkinlik türü renk token'ları ve harita kutularının koyu tema uyumu. Etiket `design-tokens-v2`.
+- Yönetim tarafı studyo_yonetim#44: vendor bu etikete eşitlendi. Migration `20261213110000_event_types.sql`, main'deki daha yeni migration'lardan sonra gelsin diye `20261219100000_event_types.sql` adıyla uygulandı (production). Topluluk veritabanında değişiklik yok.
+
 ## Aşama 4B (07/12/2026)
 
 Yönerge sırası: 4B.9, 4B.11 (yonetim deposu, notları `studyo_yonetim/docs/progress.md`'de), 4B.1, 4B.2, 4B.3, 4B.4, 4B.10, 4B.7, 4B.8, 4B.5, 4B.6, sonra 4B.12. Her görev ayrı dal ve PR. Metinler `docs/site-metinleri.md` 3. sürümden (studyo_topluluk#22); seçenekli satırlarda Çağan seçene kadar "önerim" işaretli seçenek kullanılıyor.
