@@ -31,23 +31,23 @@
 }
 /* Leaflet paints tooltips and popups white with fixed dark text; follow the theme instead so
    venture names stay readable in the dark theme. */
-.leaflet-tooltip,
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
+.leaflet-container .leaflet-tooltip,
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
   background-color: var(--color-surface-raised);
   color: var(--color-ink);
   border-color: var(--color-line);
 }
-.leaflet-tooltip-top::before {
+.leaflet-container .leaflet-tooltip-top::before {
   border-top-color: var(--color-surface-raised);
 }
-.leaflet-tooltip-bottom::before {
+.leaflet-container .leaflet-tooltip-bottom::before {
   border-bottom-color: var(--color-surface-raised);
 }
-.leaflet-tooltip-left::before {
+.leaflet-container .leaflet-tooltip-left::before {
   border-left-color: var(--color-surface-raised);
 }
-.leaflet-tooltip-right::before {
+.leaflet-container .leaflet-tooltip-right::before {
   border-right-color: var(--color-surface-raised);
 }
 
