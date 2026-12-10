@@ -21,6 +21,8 @@ interface Props {
   eager?: boolean;
   /** fill the parent instead of holding the aspect ratio (parent sets the size) */
   fill?: boolean;
+  /** who made the picture; shown in a small glass caption on the image */
+  credit?: string;
   class?: string;
 }
 const {
@@ -30,6 +32,7 @@ const {
   sizes = '100vw',
   eager = false,
   fill = false,
+  credit,
   class: className,
 } = Astro.props;
 const spec = slotSpec(name);
@@ -49,11 +52,7 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
 ---
 
 <div
-  class:list={[
-    'art-slot relative overflow-hidden rounded-sm',
-    { 'art-slot--fill': fill },
-    className,
-  ]}
+  class:list={['art-slot relative overflow-hidden', { 'art-slot--fill': fill }, className]}
   style={`--art-ratio: ${cssRatio(ratio)}; --art-ratio-m: ${cssRatio(mobileRatio)}`}
 >
   {image ? (
@@ -98,12 +97,18 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
           opacity="0.6"
         />
       </svg>
-      <span class="absolute bottom-12 left-12 inline-flex gap-8 rounded-xs bg-surface px-8 py-4 font-mono text-caption text-ink-muted">
+      <span class="glass glass-caption absolute bottom-12 left-12 font-mono">
         <span>görsel gelecek</span>
         <span aria-hidden="true">·</span>
         <span>{name}</span>
       </span>
     </div>
+  )}
+  {image && credit && (
+    <span class="glass glass-caption absolute bottom-12 right-12">
+      <span class="sr-only">Görsel: </span>
+      {credit}
+    </span>
   )}
 </div>
 

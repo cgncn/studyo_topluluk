@@ -25,7 +25,7 @@ const upcoming = events.filter((e) => e.starts_at! >= now).slice(0, 3);
 const more = news.some((n) => n.slug === SCENES.moreSlug) ? `/haberler/${SCENES.moreSlug}` : null;
 ---
 
-<Base title="Stüdyo">
+<Base title="Stüdyo" bleed>
   <Hero />
   <Why />
   <Manifesto />

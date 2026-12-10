@@ -1,6 +1,7 @@
 ---
 /**
- * The numbers scene (task 4B.4), at the top of the Girişimler page since 4B.12. The section is pinned and the four
+ * The numbers scene (task 4B.4). Painted with the page theme: on the Porsuk-themed Girişimler
+ * page that is the brand green, with the floating glass bar over it., at the top of the Girişimler page since 4B.12. The section is pinned and the four
  * numbers pass one by one, each on its own screen, counting up as it arrives. A number under
  * its threshold is replaced by its call sentence. With reduced motion (or no JS) the four
  * panels flow one under the other as plain text.
@@ -20,7 +21,7 @@ const { items, updated } = scene(Astro.props.rows);
 <Pin
   screens={items.length + 1}
   aria-labelledby="sayilar-baslik"
-  class="numbers bg-brand text-on-brand"
+  class="numbers bg-surface text-ink"
 >
   <h2 id="sayilar-baslik" class="sr-only">
     Sayılarla Stüdyo

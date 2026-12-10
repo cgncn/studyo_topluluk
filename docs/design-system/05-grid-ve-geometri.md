@@ -45,25 +45,28 @@ El izi organik; arayüz geometrisi sade ve işlevsel. Kapsül buton, gradient ve
 
 Gölge yerine önce ince kenarlık ve negatif alan. Fiziksel fotoğrafta doğal gölge serbest.
 
+Fotoğraflar çerçevesiz ve köşesizdir; sayfa başı görselleri ekran kenarından kenarına uzanır.
+
 ## Cam yüzey
 
-Liquid glass, sayfanın üstünde yüzen küçük kontroller içindir: logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; gerekirse popover. Metin blokları, kartlar ve büyük içerik alanları cam olmaz.
+Liquid glass, sayfanın üstünde yüzen öğeler içindir: logo balonu, gezinme anahtarı, yuvarlak profil düğmesi, harita kontrolleri; fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki tek karşılama paneli. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir ve sayfanın üstünde yüzer; içerik camın altından geçer.
 
 | Özellik | Değer |
 |---|---|
-| Dolgu | `surface` %72 opak (`color-mix`) |
+| Dolgu | Beyaz (`neutral-0`) %72 opak; sayfa teması ne olursa olsun cam açık renktir |
 | Bulanıklık | `backdrop-filter: blur(16px) saturate(180%)` |
-| Kenar | 1 px, `line` %80 |
+| Kenar | 1 px, beyaz %55 |
 | Gölge | `shadow-sm` |
 | Köşe | Balon ve anahtar `radius-lg`, anahtarın seçili parçası `radius-md`, tek ikonlu düğme `radius-full` |
-| Seçili parça | `surface-tint` dolgu ve yarı kalın yazı |
-| Metin | Her zaman `ink`; %72 dolguda saf siyah zemin üstünde bile 7.9:1 |
+| Seçili parça | `porsuk-50` dolgu ve yarı kalın yazı; anahtar telefon anahtarı gibi kayar (320 ms, yumuşak iniş, hafif esneme), sayfa parça yerine oturunca açılır |
+| Metin | Her zaman derin su (`neutral-900`); %72 dolguda saf siyah zemin üstünde bile 7.9:1 |
+| Açıklama yazısı | 12/16 px, 4×10 px iç boşluk, `radius-sm` |
 
 - Cam düz dolgu ve bulanıklıktır: gradient, glow ve parıltı yansıması yok.
 - Kapsül yok: anahtar ve balonlar 12 px köşeli; tam daire yalnız tek ikonlu düğmede.
-- `backdrop-filter` desteklenmiyorsa ya da ziyaretçi `prefers-reduced-transparency: reduce` istiyorsa dolgu opak `surface` olur.
-- Hareket yalnız hareket tokenlarıyla; `prefers-reduced-motion` altında kapalı. Sayfa geçişi tarayıcının kendi view transition'ı: sayfa kısa bir solmayla değişir, anahtarın seçili parçası kayar, cam parçalar yerinde kalır.
-- Koyu temada aynı oranlar koyu tema değerleriyle kullanılır; kontrast aynı yöntemle yeniden ölçülür.
+- `backdrop-filter` desteklenmiyorsa ya da ziyaretçi `prefers-reduced-transparency: reduce` istiyorsa dolgu opak beyaz olur.
+- `prefers-reduced-motion` altında anahtar kaymaz, sayfa hemen açılır. Sayfa geçişi tarayıcının kendi view transition'ı: anahtar kaydıktan sonra sayfa kısa bir solmayla (`motion-fast`) değişir, cam parçalar yerinde kalır.
+- Porsuk temalı sayfada (Girişimler, sayfanın tamamı marka yeşili) ve koyu temada cam yine açık renktir; metin derin su kalır.
 
 ## Katman sırası
 

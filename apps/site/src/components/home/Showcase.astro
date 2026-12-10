@@ -4,11 +4,12 @@
  * venture covers in a row that slowly
  * scrolls by itself; it stops while the pointer is over it or a card has focus, and the cards
  * stay reachable with Tab (the row scrolls to the focused card). With reduced motion, or
- * without JS, it is a still grid. The map lives on the Girişimler page. Only listing data is
+ * without JS, it is a still grid. A small map of the located ventures follows the covers. Only listing data is
  * shown; no valuation or round.
  */
 import ArtSlot from '../ArtSlot.astro';
 import EmptyState from '../EmptyState.astro';
+import GirisimHaritasi from '../../islands/GirisimHaritasi';
 import type { StartupListing } from '../../lib/data';
 import { SHOWCASE } from '../../lib/content';
 import { listingHref, ventureHref } from '../../lib/startups';
@@ -19,6 +20,9 @@ interface Props {
 }
 const { startups } = Astro.props;
 const cards = uniquePages(startups).slice(0, 6);
+// The map of every located venture under the covers (feedback 10/12/2026); it loads only when
+// scrolled into view.
+const located = startups.filter((s) => s.lat != null && s.lng != null);
 ---
 
 <section aria-labelledby="vitrin-baslik" class="bg-surface-subtle">
@@ -65,6 +69,11 @@ const cards = uniquePages(startups).slice(0, 6);
         text={SHOWCASE.empty}
         action={{ label: SHOWCASE.emptyAction, href: listingHref('add') }}
       />
+    )}
+    {located.length > 0 && (
+      <div class="bleed">
+        <GirisimHaritasi client:visible compact startups={located} />
+      </div>
     )}
     <p class="m-0">
       <a href="/girisimler" class="text-label text-ink underline-offset-4 hover:underline">

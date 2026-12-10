@@ -7,6 +7,7 @@
 - Sayfa geçişi CSS view transition ile (`styles.css`), bağlantılar speculation rules ile önceden çekiliyor; istemci router'ı yok.
 - Kuruluş bölümü `/girisimler` içinde sayılar sahnesinden sonra (`components/Founding.astro`); `/kurulus` 301 ile `/girisimler#kurulus`. Formlar sekme açılınca yükleniyor (`islands/LazyForm.tsx`), böylece Girişimler'in performansı korunuyor.
 - Yerel Lighthouse (6 sayfa, 3 tur): performans 0.99-1.00, LCP en çok 2,034 ms.
+- Geri bildirim turu (10/12/2026): üst bar sayfanın üstünde yüzüyor (beyaz şerit yok); anahtar önce kayıp sonra sayfayı açıyor; Girişimler tamamen Porsuk yeşili (`theme-porsuk`); fotoğraflar çerçevesiz; harita sitenin renklerinde ve ana sayfanın vitrin bölümünde; açıklama ve görsel sahibi yazıları cam kutuda; ana sayfa karşılaması tam ekran fotoğraf + cam panel; `public/_headers` ile `/_astro/*` bir yıl önbellekte.
 
 ## Arama ve paylaşım dosyaları (10/12/2026)
 

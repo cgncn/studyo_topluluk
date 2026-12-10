@@ -723,6 +723,8 @@ Kuruluş sayfası Girişimler'e katılır: sayılar sahnesinden hemen sonra Kuru
 
 Kabul kriteri: üst barda yalnız logo balonu, iki seçenekli anahtar ve profil düğmesi var; ana sayfada ve Girişimler'de Girişimler, Etkinlikler ve Yarışmalar'da Etkinlikler seçili; camdaki metin en kötü zeminde AA'yı geçiyor; /kurulus yönlendiriliyor; Lighthouse performans 90'ın altına düşmüyor.
 
+Geri bildirim turu (Çağan, 12/10/2026): üst bar şeritsiz, sayfanın üstünde yüzer; içerik camın altından geçer. Anahtar telefon anahtarı gibi önce kayar, sayfa parça yerine oturunca açılır; sayfa parmak basılınca önceden çekilir. Girişimler sayfasının tamamı Porsuk yeşili (theme-porsuk). Fotoğraflar çerçevesiz ve kenardan kenara. Harita OSM karolarını gri + Porsuk tonuna çeviren filtreyle sitenin renginde; Girişimler'de koyu, diğer yerlerde açık; kontroller, lejant ve kaynak yazısı camda; ana sayfanın "Birlikte kurduklarımız" bölümüne küçük harita eklenir. Fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları cam kutuda (ArtSlot credit). Ana sayfa karşılaması tam ekran fotoğraf, başlık ve çağrı tek cam panelde. /_astro/* dosyaları bir yıl önbellekte (public/_headers).
+
 **Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
 
 ### Aşama 5: Yönetim paneli, Sürüm 2, yonetim deposu

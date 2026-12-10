@@ -15,7 +15,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const side = navSide(path);
 ---
 
-<header id="site-header" class="site-header sticky top-0 z-[200]">
+<header id="site-header" class="site-header z-[200]">
   <div class="site-header__bar mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-16 tablet:px-40 desktop:px-64">
     <a href="/" class="glass glass-logo no-underline" aria-label="Stüdyo ana sayfa">
       <Logo size={24} />
@@ -50,11 +50,42 @@ const side = navSide(path);
 <script>
   import { PROFILE } from '../lib/config';
 
-  // Move the thumb at once on click; the view transition then carries it to the new page.
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Phone-toggle feel: a click slides the thumb first and opens the page when it lands. The page
+  // is fetched as soon as the finger or pointer comes down, so it is ready by then.
   const sw = document.querySelector<HTMLElement>('.glass-switch');
-  sw?.addEventListener('click', (e) => {
-    const link = (e.target as Element).closest<HTMLElement>('[data-switch]');
-    if (link) sw.dataset.side = link.dataset.switch;
+  const initial = sw?.dataset.side;
+  const fetched = new Set<string>();
+  const prefetch = (href: string) => {
+    if (fetched.has(href)) return;
+    fetched.add(href);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = href;
+    document.head.append(link);
+  };
+  sw?.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((a) => {
+    a.addEventListener('pointerdown', () => prefetch(a.href), { passive: true });
+    a.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      if (sw.dataset.side === a.dataset.switch && a.getAttribute('aria-current')) return;
+      const moves = sw.dataset.side !== a.dataset.switch;
+      sw.dataset.side = a.dataset.switch;
+      if (!moves || reduced()) return;
+      e.preventDefault();
+      sw.dataset.moving = '';
+      const time = parseFloat(getComputedStyle(sw).getPropertyValue('--switch-time')) || 320;
+      window.setTimeout(() => window.location.assign(a.href), time - 40);
+    });
+  });
+  // Back from the page cache: put the thumb where the current page is.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || !sw) return;
+    delete sw.dataset.moving;
+    if (initial === undefined) delete sw.dataset.side;
+    else sw.dataset.side = initial;
   });
 
   // Supabase keeps the session in localStorage as sb-<project>-auth-token.

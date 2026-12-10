@@ -23,19 +23,28 @@ interface Props {
   image?: string;
   /** structured data (schema.org), printed as JSON-LD */
   jsonLd?: Record<string, unknown>;
+  /**
+   * The first section runs edge to edge under the floating glass bar (full-screen photo or a
+   * coloured scene). Without it the content starts below the bar.
+   */
+  bleed?: boolean;
+  /** page colour theme: "porsuk" paints the whole page in the brand green */
+  theme?: 'porsuk';
 }
 const {
   title,
   description = 'Stüdyo: Eskişehir merkezli bağımsız venture studio ve topluluk.',
   image = '/og.png',
   jsonLd,
+  bleed = false,
+  theme,
 } = Astro.props;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
 ---
 
 <!doctype html>
-<html lang="tr">
+<html lang="tr" class:list={[theme && `theme-${theme}`]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,7 +90,7 @@ const fullTitle = title === 'Stüdyo' ? title : `${title} · Stüdyo`;
       İçeriğe geç
     </a>
     <SiteHeader />
-    <main id="icerik" class="flex-1">
+    <main id="icerik" class:list={['flex-1', { 'main--below-bar': !bleed }]}>
       <slot />
     </main>
     <SiteFooter />
