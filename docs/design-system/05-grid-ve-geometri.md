@@ -32,7 +32,7 @@ Asimetrik düzen, güçlü sol hizalama ve kontrollü kadraj dışına taşan gr
 | `radius-lg` | 12 px | Modal, panel |
 | `radius-full` | 9999 px | Avatar, durum noktası, yuvarlak profil düğmesi |
 
-El izi organik; arayüz geometrisi sade ve işlevsel. Kapsül buton, gradient ve glow yok. Cam efekti yalnız aşağıdaki "Cam yüzey" kurallarıyla: açık buzlu cam, liquid glass mercek ve parıltısı yok.
+El izi organik; arayüz geometrisi sade ve işlevsel. Kapsül buton, gradient ve glow yok. Cam efekti yalnız aşağıdaki "Cam yüzey" kurallarıyla: berrak liquid glass, ışık yalnız 1 px kenar çizgisi.
 
 ## Gölge
 
@@ -49,26 +49,25 @@ Fotoğraflar çerçevesiz ve köşesizdir; sayfa başı görselleri ekran kenar�
 
 ## Cam yüzey
 
-Açık buzlu cam (frosted glass, Çağan 10/12/2026): düz, açık renkli, arkasını renkleriyle gösteren bir panel. Önceki füme (koyu) cam siteyi fazla karartınca açık temaya dönüldü; yalnız buzlu dokusu korunur. Arkasındaki görüntü devam eder ve renkleriyle içeri yansır (liquid glass hissi, Çağan 10/12/2026 gece), ayrıntısı erir; renkler canlı, yumuşak alanlara döner, arkadaki büyük yazı seçilir ama okunmaz. Paneldeki yazı ve bağlantılar keskin ve koyudur (`ink`). Liquid glass'a özgü mercek kırılması, parlak kontur, kabarık kenar, hareketli yansıma ve gölge yok.
+Liquid glass (Çağan 11/12/2026, iOS kontrol merkezi referansı): berrak, ışıklı kenarlı cam. Arkasındaki görüntü renkleriyle camın içinden görünür; ayrıntısı yumuşakça bulanıklaşır. İnce açık kenar ve üst kenarda ışık çizgisi camı belli eder. Önceki füme ve mat buzlu cam denemeleri bu kuralla değişti.
 
-Nerede: footer (görselin alt kısmıyla örtüşen, neredeyse tam genişlikte panel); üstte yüzen logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; harita kontrolleri; fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki karşılama ve slogan panelleri. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir; içerik camın altından geçer.
+Nerede: footer (görselin alt kısmıyla örtüşen, neredeyse tam genişlikte panel); üstte yüzen logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; harita kontrolleri; fotoğraf üstündeki açıklama ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki karşılama ve slogan panelleri. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir; içerik camın altından geçer.
 
-| Özellik | Değer |
-|---|---|
-| Dolgu | `neutral-0` (beyaz). Footer paneli %45, fotoğraf üstündeki yazılı paneller %50, küçük parçalar (üst bar, açıklama yazıları, harita kontrolleri) %52 |
-| Bulanıklık | `backdrop-filter: blur(12px) saturate(180%) brightness(108%)`; arkadaki renk canlanır ve hafif aydınlanır, yazıya dokunmaz |
-| Kenar ve gölge | 1 px ince çizgi (`ink` %10) ki beyaz sayfada da seçilsin; gölge ve parıltı yok |
-| Köşe | Footer paneli yuvarlak (`radius-lg`), 12 px kenar boşluğuyla neredeyse tam genişlik. Balon ve anahtar `radius-lg`, seçili parça `radius-md`, tek ikonlu düğme `radius-full` |
-| Metin | `ink` (`neutral-900`), ikincil yazı `neutral-800`. En koyu sayfa yeşili (`porsuk-900`) üstünde bile koyu yazı 4.5:1 üstü; logo el izi vermilyon. Birincil düğme marka rengi (`porsuk-500`), yazısı beyaz |
-| Seçili parça | Açık marka dolgu (`porsuk-100`), koyu yazı, kalın; anahtar telefon anahtarı gibi kayar (320 ms, yumuşak iniş, hafif esneme), sayfa parça yerine oturunca açılır |
-| Açıklama yazısı | 12/16 px, 4×10 px iç boşluk, `radius-sm` |
+| Özellik | Açık ton (beyaz sayfalar) | Koyu ton (fotoğraf ve yeşil sayfalar) |
+|---|---|---|
+| Dolgu | `neutral-0` %30 | `neutral-0` %14 |
+| Arka plan filtresi | `blur(14px) saturate(180%) brightness(115%)` | `blur(14px) saturate(180%) brightness(70%)` |
+| Kenar | 1 px `neutral-0` %60, dışta `ink` %8 ince çizgi | 1 px `neutral-0` %38 |
+| Işık | Üst kenarda 1 px iç ışık çizgisi `neutral-0` %75, altta %20; hafif yumuşak gölge | Üst kenarda 1 px iç ışık çizgisi `neutral-0` %55 |
+| Metin | `ink`, ikincil `neutral-800` | Beyaz, ikincil beyaz %85 |
+| Seçili parça | `porsuk-100` %85 | Beyaz %30 |
 
-- Footer'ın arkasında kendi manzara görseli (`footer-manzara`) panelin arkasına kadar uzanır; üst bandı net görünür. Görsel yokken ArtSlot yer tutucusu görünür.
-- Son ayar gerçek görsel üzerinde yapılır: renk değişimi fark edilmeli, ayrıntı erimeli, en küçük bağlantı ilk bakışta okunmalı. Koyu ya da çok hareketli bir görselde dolgu artırılır, azaltılmaz.
-- Gradient, glow, parıltı ve kapsül yok; tam daire yalnız tek ikonlu düğmede.
-- `backdrop-filter` desteklenmiyorsa ya da ziyaretçi `prefers-reduced-transparency: reduce` istiyorsa dolgu opak beyaz olur.
-- `prefers-reduced-motion` altında anahtar kaymaz, sayfa hemen açılır. Sayfa geçişi tarayıcının kendi view transition'ı (`motion-fast`), cam parçalar yerinde kalır.
-- Sayfa teması ne olursa olsun cam açık, yazısı koyudur.
+- Koyu ton: footer paneli, karşılama paneli, Girişimler açılış camı (`glass--dark`); üst bar fotoğraf, footer ya da koyu bölüm altındayken ve yeşil (`theme-porsuk`) sayfalarda. Üst bar tonu kaydırmayla kendiliğinden değişir (`data-glass-dark` bölgeleri).
+- Okunurluk: koyu tonda beyaz yazı, açık tonda koyu yazı 4.5:1 üstünde kalır. Çok açık bir fotoğrafın üstüne koyu tonlu yazı paneli konmaz; görsel seçilirken panelin altına gelen bölge orta ya da koyu tonlu olmalı.
+- Köşe: footer paneli ve balonlar `radius-lg`, seçili parça `radius-md`, tek ikonlu düğme `radius-full`. Footer 12 px kenar boşluklu.
+- Gradient, glow ve kapsül buton yok; ışık yalnız 1 px kenar çizgisi.
+- `backdrop-filter` desteklenmiyorsa ya da ziyaretçi `prefers-reduced-transparency: reduce` istiyorsa dolgu opaktır (açık tonda beyaz, koyu tonda `porsuk-800`).
+- `prefers-reduced-motion` altında anahtar kaymaz, sayfa hemen açılır.
 
 ## Katman sırası
 

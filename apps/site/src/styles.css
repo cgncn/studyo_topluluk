@@ -103,33 +103,42 @@
 }
 
 /*
- * Frosted glass (design system 05, "Cam yüzey", 10/12/2026). A flat, matte, light panel:
- * whatever passes beneath keeps its colour fields but loses its detail (blur only, no lens,
- * no bright edge, no shine, no shadow), and the text on it is the deep-water ink, sharp. The
- * footer panel uses a 45% white fill, text panels over photos 50%, and small pieces (the bar,
- * captions, map controls) 52%. The backdrop is blurred 12px and its colour lifted
- * (saturate 180%, brightness 108%) so the picture behind shows through in colour; dark text
- * stays above 4.5:1 over the darkest page green. Where
- * backdrop-filter is missing, or the visitor asks for less transparency, the fill is opaque.
+ * Liquid glass (design system 05, "Cam yüzey", Çağan 11/12/2026, iOS control centre reference).
+ * A clear pane: the picture behind runs on in colour, softly blurred and a little brighter;
+ * a thin light edge and a highlight along the top catch the light. Two tones:
+ * - light (default, on white pages): 30% white, brightness 115%, deep-water ink text;
+ * - dark (over photos and the green pages): 14% white, brightness 70%, white text.
+ * The dark tone is used by .glass--dark, by every glass piece of the bar while a photo or the
+ * green theme is under it (SiteHeader sets data-over="dark"), and on .theme-porsuk pages.
+ * Text stays above 4.5:1: white over the dimmed backdrop, ink over the brightened one.
+ * Where backdrop-filter is missing, or the visitor asks for less transparency, the fill is opaque.
  */
 :root {
   --bar-h: 72px;
-  --glass-alpha: 50%;
+  --glass-alpha: 30%;
+  --glass-thumb: color-mix(in srgb, var(--st-porsuk-100) 85%, transparent);
+  --glass-tint: var(--st-neutral-0);
   --glass-solid: var(--st-neutral-0);
   --glass-ink: var(--st-neutral-900);
   --glass-ink-muted: var(--st-neutral-800);
-  --glass-edge: color-mix(in srgb, var(--st-neutral-900) 10%, transparent);
-  --glass-blur: blur(12px) saturate(180%) brightness(108%);
-  --glass-shadow: none;
+  --glass-edge: color-mix(in srgb, var(--st-neutral-0) 60%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--st-neutral-0) 75%, transparent);
+  --glass-outline: color-mix(in srgb, var(--st-neutral-900) 8%, transparent);
+  --glass-blur: blur(14px) saturate(180%) brightness(115%);
+  --glass-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 color-mix(in srgb, var(--st-neutral-0) 20%, transparent),
+    0 0 0 1px var(--glass-outline),
+    0 8px 24px color-mix(in srgb, var(--st-neutral-900) 8%, transparent);
   scroll-padding-top: calc(var(--bar-h) + 16px);
 }
 .glass {
-  --glass-fill: color-mix(in srgb, var(--st-neutral-0) var(--glass-alpha), transparent);
+  --glass-fill: color-mix(in srgb, var(--glass-tint) var(--glass-alpha), transparent);
   background-color: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--glass-ink);
-  /* Text and controls inside read on the light glass, whatever the page theme. */
+  /* Text and controls inside read on the glass, whatever the page theme. */
   --color-ink: var(--glass-ink);
   --color-ink-muted: var(--glass-ink-muted);
   --color-ink-inverse: var(--glass-ink);
@@ -147,16 +156,29 @@
   --st-on-brand: var(--st-neutral-0);
   --st-focus-ring: var(--st-porsuk-500);
   border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.glass--dark,
+.site-header[data-over='dark'] .glass,
+.theme-porsuk .site-header .glass {
+  --glass-alpha: 14%;
+  --glass-thumb: color-mix(in srgb, var(--st-neutral-0) 30%, transparent);
+  --glass-ink: var(--st-neutral-0);
+  --glass-ink-muted: color-mix(in srgb, var(--st-neutral-0) 85%, transparent);
+  --glass-edge: color-mix(in srgb, var(--st-neutral-0) 38%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--st-neutral-0) 55%, transparent);
+  --glass-outline: transparent;
+  --glass-blur: blur(14px) saturate(180%) brightness(70%);
+  --glass-solid: var(--st-porsuk-800);
 }
 .glass a:not([class*='bg-']) {
   color: inherit;
 }
-/* Small pieces that may float over a white page. */
-.glass-logo,
-.glass-switch,
-.glass-profile,
-.glass-caption {
-  --glass-alpha: 52%;
+.glass,
+.glass .glass-switch__item {
+  transition:
+    color 200ms ease-out,
+    background-color 200ms ease-out;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
@@ -199,7 +221,6 @@
   height: clamp(96px, 16vw, 200px);
 }
 .site-footer__panel {
-  --glass-alpha: 45%;
   margin: 0 12px 12px;
   border-radius: var(--radius-lg);
 }
@@ -286,7 +307,8 @@
   left: 4px;
   width: calc(50% - 4px);
   border-radius: var(--radius-md);
-  background-color: var(--st-porsuk-100);
+  background-color: var(--glass-thumb);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   display: none;
 }
 .glass-switch[data-side] .glass-switch__thumb {
