@@ -29,6 +29,27 @@
 .leaflet-container a {
   color: var(--color-brand);
 }
+/* Leaflet paints tooltips and popups white with fixed dark text; follow the theme instead so
+   venture names stay readable in the dark theme. */
+.leaflet-container .leaflet-tooltip,
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background-color: var(--color-surface-raised);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+.leaflet-container .leaflet-tooltip-top::before {
+  border-top-color: var(--color-surface-raised);
+}
+.leaflet-container .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--color-surface-raised);
+}
+.leaflet-container .leaflet-tooltip-left::before {
+  border-left-color: var(--color-surface-raised);
+}
+.leaflet-container .leaflet-tooltip-right::before {
+  border-right-color: var(--color-surface-raised);
+}
 
 /* Top bar (task 4B.1): thinner and semi-transparent once the page scrolls. Motion tokens only;
    they are 0 ms under prefers-reduced-motion. */

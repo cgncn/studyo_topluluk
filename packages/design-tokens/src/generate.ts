@@ -75,6 +75,10 @@ export const SEMANTIC_COLORS = [
   'info',
   'info-bg',
   'chart-base',
+  'cat-red',
+  'cat-yellow',
+  'cat-blue',
+  'cat-green',
 ] as const;
 
 /** Spacing steps exposed to Tailwind. */
