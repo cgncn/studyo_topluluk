@@ -988,6 +988,7 @@ Karar (10/12/2026): aşağıdakiler 10/12/2026 incelemesinde denenmedi; son aşa
 - [ ] Canlıda formları gönderip dene (başvuru, harita kaydı, üyelik; açıldıysa fikir ve kurucu formları).
 - [ ] Production'da yönetim paneline giriş yapıp ekranları dene.
 - [ ] İki depoda testleri ve Lighthouse'u yeniden çalıştır.
+- [ ] Google Search Console'a siteyi ve site haritasını (`/sitemap.xml`) ekle (Çağan; alan adı alındıktan sonra).
 
 ## Kurulum ve deploy
 

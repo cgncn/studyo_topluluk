@@ -4,7 +4,7 @@
 
 - Her sayfada sekme simgesi (`/favicon.png`), telefon simgesi (`/apple-touch-icon.png`) ve varsayılan paylaşım görseli (`/og.png`); hepsi derlemede `packages/ui` el izinden ve `brand` token'ından üretilir (`lib/og.ts`). Girişim sayfaları kendi görselini korur.
 - `/sitemap.xml` derlemede üretilen sayfalardan yazılır (giriş, profil, başvuru durumu ve 404 hariç); `/robots.txt` onu gösterir. Testler `apps/site/tests/seo.test.ts`.
-- **Çağan:** canlıda canonical adresi `studyo-topluluk-site.pages.dev` (açılmayan adres). Cloudflare Pages > studyo-topluluk > ortam değişkenlerinde `PUBLIC_SITE_URL` değeri `https://studyo-topluluk.pages.dev` olmalı, ardından yeniden derleme. Site haritası ve takvim de aynı değeri kullanır.
+- Canlıda canonical adresi bir süre açılmayan `studyo-topluluk-site.pages.dev` idi; 10/12/2026'da Cloudflare Pages'teki `PUBLIC_SITE_URL` `https://studyo-topluluk.pages.dev` yapıldı ve canlıda doğrulandı. Alan adı alınınca bu değer de değişecek.
 
 ## Hata sınırı (10/12/2026)
 
