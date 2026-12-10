@@ -49,17 +49,17 @@ Fotoğraflar çerçevesiz ve köşesizdir; sayfa başı görselleri ekran kenar�
 
 ## Cam yüzey
 
-Açık buzlu cam (frosted glass, Çağan 10/12/2026): düz, mat, açık renkli bir panel. Önceki füme (koyu) cam siteyi fazla karartınca açık temaya dönüldü; yalnız buzlu dokusu korunur. Arkasındaki görüntü devam eder ama ayrıntısı erir; renkler yumuşak alanlara döner, arkadaki büyük yazı seçilir ama okunmaz. Paneldeki yazı ve bağlantılar keskin ve koyudur (`ink`). Liquid glass'a özgü mercek kırılması, parlak kontur, kabarık kenar, hareketli yansıma ve gölge yok.
+Açık buzlu cam (frosted glass, Çağan 10/12/2026): düz, açık renkli, arkasını renkleriyle gösteren bir panel. Önceki füme (koyu) cam siteyi fazla karartınca açık temaya dönüldü; yalnız buzlu dokusu korunur. Arkasındaki görüntü devam eder ve renkleriyle içeri yansır (liquid glass hissi, Çağan 10/12/2026 gece), ayrıntısı erir; renkler canlı, yumuşak alanlara döner, arkadaki büyük yazı seçilir ama okunmaz. Paneldeki yazı ve bağlantılar keskin ve koyudur (`ink`). Liquid glass'a özgü mercek kırılması, parlak kontur, kabarık kenar, hareketli yansıma ve gölge yok.
 
 Nerede: footer (görselin alt kısmıyla örtüşen, neredeyse tam genişlikte panel); üstte yüzen logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; harita kontrolleri; fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki karşılama ve slogan panelleri. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir; içerik camın altından geçer.
 
 | Özellik | Değer |
 |---|---|
-| Dolgu | `neutral-0` (beyaz). Footer paneli %60, fotoğraf üstündeki yazılı paneller %64, küçük parçalar (üst bar, açıklama yazıları, harita kontrolleri) %72 |
-| Bulanıklık | `backdrop-filter: blur(18px)`; yalnız arkadaki görüntüye, yazıya değil |
+| Dolgu | `neutral-0` (beyaz). Footer paneli %45, fotoğraf üstündeki yazılı paneller %50, küçük parçalar (üst bar, açıklama yazıları, harita kontrolleri) %52 |
+| Bulanıklık | `backdrop-filter: blur(12px) saturate(180%) brightness(108%)`; arkadaki renk canlanır ve hafif aydınlanır, yazıya dokunmaz |
 | Kenar ve gölge | 1 px ince çizgi (`ink` %10) ki beyaz sayfada da seçilsin; gölge ve parıltı yok |
 | Köşe | Footer paneli yuvarlak (`radius-lg`), 12 px kenar boşluğuyla neredeyse tam genişlik. Balon ve anahtar `radius-lg`, seçili parça `radius-md`, tek ikonlu düğme `radius-full` |
-| Metin | `ink` (`neutral-900`), ikincil yazı `neutral-700`; logo el izi vermilyon. Birincil düğme marka rengi (`porsuk-500`), yazısı beyaz |
+| Metin | `ink` (`neutral-900`), ikincil yazı `neutral-800`. En koyu sayfa yeşili (`porsuk-900`) üstünde bile koyu yazı 4.5:1 üstü; logo el izi vermilyon. Birincil düğme marka rengi (`porsuk-500`), yazısı beyaz |
 | Seçili parça | Açık marka dolgu (`porsuk-100`), koyu yazı, kalın; anahtar telefon anahtarı gibi kayar (320 ms, yumuşak iniş, hafif esneme), sayfa parça yerine oturunca açılır |
 | Açıklama yazısı | 12/16 px, 4×10 px iç boşluk, `radius-sm` |
 

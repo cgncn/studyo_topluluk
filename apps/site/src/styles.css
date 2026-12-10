@@ -38,7 +38,7 @@
 }
 .st-map .leaflet-control-attribution,
 .st-map .leaflet-bar a {
-  background-color: color-mix(in srgb, var(--st-neutral-0) 72%, transparent);
+  background-color: color-mix(in srgb, var(--st-neutral-0) 52%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--glass-ink);
@@ -106,18 +106,20 @@
  * Frosted glass (design system 05, "Cam yüzey", 10/12/2026). A flat, matte, light panel:
  * whatever passes beneath keeps its colour fields but loses its detail (blur only, no lens,
  * no bright edge, no shine, no shadow), and the text on it is the deep-water ink, sharp. The
- * footer panel uses a 60% white fill, text panels over photos 64%, and small pieces (the bar,
- * captions, map controls) 72%: dark text stays above 4.5:1 even over pure black. Where
+ * footer panel uses a 45% white fill, text panels over photos 50%, and small pieces (the bar,
+ * captions, map controls) 52%. The backdrop is blurred 12px and its colour lifted
+ * (saturate 180%, brightness 108%) so the picture behind shows through in colour; dark text
+ * stays above 4.5:1 over the darkest page green. Where
  * backdrop-filter is missing, or the visitor asks for less transparency, the fill is opaque.
  */
 :root {
   --bar-h: 72px;
-  --glass-alpha: 64%;
+  --glass-alpha: 50%;
   --glass-solid: var(--st-neutral-0);
   --glass-ink: var(--st-neutral-900);
-  --glass-ink-muted: var(--st-neutral-700);
+  --glass-ink-muted: var(--st-neutral-800);
   --glass-edge: color-mix(in srgb, var(--st-neutral-900) 10%, transparent);
-  --glass-blur: blur(18px);
+  --glass-blur: blur(12px) saturate(180%) brightness(108%);
   --glass-shadow: none;
   scroll-padding-top: calc(var(--bar-h) + 16px);
 }
@@ -154,7 +156,7 @@
 .glass-switch,
 .glass-profile,
 .glass-caption {
-  --glass-alpha: 72%;
+  --glass-alpha: 52%;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
@@ -197,7 +199,7 @@
   height: clamp(96px, 16vw, 200px);
 }
 .site-footer__panel {
-  --glass-alpha: 60%;
+  --glass-alpha: 45%;
   margin: 0 12px 12px;
   border-radius: var(--radius-lg);
 }
