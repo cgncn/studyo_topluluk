@@ -12,6 +12,7 @@ import { HERO } from '../lib/content';
 
 <section
   aria-labelledby="hero-title"
+  data-glass-dark
   class="hero relative isolate overflow-hidden bg-surface-inverse"
 >
   <div class="absolute inset-0 -z-10">
@@ -25,7 +26,7 @@ import { HERO } from '../lib/content';
     />
   </div>
   <div class="hero__inner mx-auto flex max-w-[1440px] items-end px-16 pb-24 tablet:px-40 tablet:pb-40 desktop:px-64 desktop:pb-64">
-    <div class="glass hero__panel grid gap-20 p-24 tablet:p-32">
+    <div class="glass glass--dark hero__panel grid gap-20 p-24 tablet:p-32">
       <h1 id="hero-title" class="m-0 font-display text-display-xl">
         {HERO.title}
       </h1>

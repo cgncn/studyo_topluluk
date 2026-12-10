@@ -18,7 +18,7 @@ import { VENTURES_INTRO } from '../lib/content';
 const { slogan, slides } = VENTURES_INTRO;
 ---
 
-<section class="intro" data-intro aria-labelledby="intro-slogan">
+<section class="intro" data-intro data-glass-dark aria-labelledby="intro-slogan">
   <div class="intro__media">
     {slides.map((s, i) => (
       <div class="intro__slide" data-slide={i}>
@@ -26,7 +26,7 @@ const { slogan, slides } = VENTURES_INTRO;
       </div>
     ))}
   </div>
-  <div class="intro__glass glass" aria-hidden="true"></div>
+  <div class="intro__glass glass glass--dark" aria-hidden="true"></div>
   <h1 id="intro-slogan" class="intro__slogan font-display text-display-l">
     {slogan.map((line) => (
       <span class="block">{line}</span>
@@ -161,7 +161,7 @@ const { slogan, slides } = VENTURES_INTRO;
     max-width: calc(100% - 2 * var(--side) - 48px);
     margin: 0;
     text-align: center;
-    color: var(--glass-ink);
+    color: var(--st-neutral-0);
   }
 
   /* Starting state, set by the inline script only when motion is allowed. */
