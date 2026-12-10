@@ -5,6 +5,7 @@ import { browserClient } from '../lib/browser';
 import { FOUNDING_ERRORS, TIME_OPTIONS, ideaSchema } from '../lib/founding';
 import { Input, SelectField, TextArea, dbMessage } from './fields';
 import { Consents, Gate, firstErrors, useFormsOpen, useSession } from './founding';
+import { withErrorBoundary } from './ErrorBoundary';
 
 interface Props {
   note: string;
@@ -12,7 +13,7 @@ interface Props {
 }
 
 /** Kuruluş, tab 2: a signed-in member sends an idea; only the Stüdyo team sees it. */
-export default function FikirForm({ note, submit: submitLabel }: Props) {
+function FikirForm({ note, submit: submitLabel }: Props) {
   const session = useSession();
   const open = useFormsOpen();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -126,3 +127,5 @@ export default function FikirForm({ note, submit: submitLabel }: Props) {
     </form>
   );
 }
+
+export default withErrorBoundary(FikirForm);
