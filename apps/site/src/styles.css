@@ -24,7 +24,7 @@
 
 /*
  * The map in the site's own colours: OpenStreetMap tiles turned grey and tinted Porsuk, light on
- * light pages and dark on the Porsuk theme; controls, attribution and legend on smoked glass.
+ * light pages and dark on the Porsuk theme; controls, attribution and legend on frosted glass.
  */
 .st-map {
   background-color: var(--color-surface-tint);
@@ -38,7 +38,7 @@
 }
 .st-map .leaflet-control-attribution,
 .st-map .leaflet-bar a {
-  background-color: color-mix(in srgb, var(--st-smoke-900) 64%, transparent);
+  background-color: color-mix(in srgb, var(--st-neutral-0) 72%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--glass-ink);
@@ -103,41 +103,48 @@
 }
 
 /*
- * Smoked frosted glass (design system 05, "Cam yüzey", 10/12/2026). A flat, matte smoke panel:
+ * Frosted glass (design system 05, "Cam yüzey", 10/12/2026). A flat, matte, light panel:
  * whatever passes beneath keeps its colour fields but loses its detail (blur only, no lens,
- * no bright edge, no shine, no shadow), and the text on it is white and sharp. The footer
- * panel, over its own landscape, uses a 45% smoke; panels with text over photos use 60%, and
- * small pieces that can sit on a white page (the bar, captions, map controls) use 64%, which
- * keeps white text above 4.5:1 even over pure white. Where backdrop-filter is
- * missing, or the visitor asks for less transparency, the fill turns opaque.
+ * no bright edge, no shine, no shadow), and the text on it is the deep-water ink, sharp. The
+ * footer panel uses a 60% white fill, text panels over photos 64%, and small pieces (the bar,
+ * captions, map controls) 72%: dark text stays above 4.5:1 even over pure black. Where
+ * backdrop-filter is missing, or the visitor asks for less transparency, the fill is opaque.
  */
 :root {
   --bar-h: 72px;
-  --glass-alpha: 60%;
-  --glass-fill: color-mix(in srgb, var(--st-smoke-900) var(--glass-alpha), transparent);
-  --glass-solid: var(--st-smoke-900);
-  --glass-ink: var(--st-neutral-0);
-  --glass-ink-muted: var(--st-neutral-200);
-  --glass-edge: color-mix(in srgb, var(--st-neutral-0) 16%, transparent);
+  --glass-alpha: 64%;
+  --glass-solid: var(--st-neutral-0);
+  --glass-ink: var(--st-neutral-900);
+  --glass-ink-muted: var(--st-neutral-700);
+  --glass-edge: color-mix(in srgb, var(--st-neutral-900) 10%, transparent);
   --glass-blur: blur(18px);
   --glass-shadow: none;
   scroll-padding-top: calc(var(--bar-h) + 16px);
 }
 .glass {
-  --glass-fill: color-mix(in srgb, var(--st-smoke-900) var(--glass-alpha), transparent);
+  --glass-fill: color-mix(in srgb, var(--st-neutral-0) var(--glass-alpha), transparent);
   background-color: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--glass-ink);
-  /* Text and controls inside read on smoke, whatever the page theme. */
+  /* Text and controls inside read on the light glass, whatever the page theme. */
   --color-ink: var(--glass-ink);
   --color-ink-muted: var(--glass-ink-muted);
   --color-ink-inverse: var(--glass-ink);
   --color-line: var(--glass-edge);
-  --color-brand: var(--st-neutral-0);
-  --color-brand-hover: var(--st-neutral-100);
-  --color-on-brand: var(--st-neutral-900);
-  --color-focus-ring: var(--st-neutral-0);
+  --color-brand: var(--st-porsuk-500);
+  --color-brand-hover: var(--st-porsuk-600);
+  --color-on-brand: var(--st-neutral-0);
+  --color-focus-ring: var(--st-porsuk-500);
+  --st-ink: var(--glass-ink);
+  --st-ink-muted: var(--glass-ink-muted);
+  --st-ink-inverse: var(--glass-ink);
+  --st-line: var(--glass-edge);
+  --st-brand: var(--st-porsuk-500);
+  --st-brand-hover: var(--st-porsuk-600);
+  --st-on-brand: var(--st-neutral-0);
+  --st-focus-ring: var(--st-porsuk-500);
+  border: 1px solid var(--glass-edge);
 }
 .glass a:not([class*='bg-']) {
   color: inherit;
@@ -147,7 +154,7 @@
 .glass-switch,
 .glass-profile,
 .glass-caption {
-  --glass-alpha: 64%;
+  --glass-alpha: 72%;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
@@ -179,22 +186,20 @@
 }
 
 /*
- * Footer: a nearly full-width, square-cornered smoke panel over the lower part of a landscape.
+ * Footer: a nearly full-width frosted panel over the lower part of a landscape.
  * The photo runs on behind the panel; the panel's top edge is where it turns from sharp to
- * frosted. The placeholder under it stays dark so the white text keeps its contrast.
+ * frosted. Rounded corners, like the other glass pieces.
  */
 .site-footer {
-  --color-surface-tint: var(--st-porsuk-700);
-  --color-brand: var(--st-porsuk-200);
-  background-color: var(--st-smoke-900);
+  background-color: var(--st-porsuk-50);
 }
 .site-footer__sharp {
   height: clamp(96px, 16vw, 200px);
 }
 .site-footer__panel {
-  --glass-alpha: 45%;
-  margin: 0 8px 8px;
-  border-radius: var(--radius-xs);
+  --glass-alpha: 60%;
+  margin: 0 12px 12px;
+  border-radius: var(--radius-lg);
 }
 
 /* The bar floats over the page: no strip behind it, the content passes under the glass. */
@@ -270,7 +275,6 @@
 .glass-switch[data-side='0'] [data-switch='0'],
 .glass-switch[data-side='1'] [data-switch='1'] {
   font-weight: 600;
-  color: var(--st-neutral-900);
   transition: color var(--switch-time) var(--switch-ease);
 }
 .glass-switch__thumb {
@@ -280,7 +284,7 @@
   left: 4px;
   width: calc(50% - 4px);
   border-radius: var(--radius-md);
-  background-color: var(--st-neutral-0);
+  background-color: var(--st-porsuk-100);
   display: none;
 }
 .glass-switch[data-side] .glass-switch__thumb {

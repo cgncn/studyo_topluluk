@@ -1,6 +1,6 @@
 # Site görselleri
 
-Taslak: 12/07/2026 (2. sürüm, "Bir iz bırak" yönü). Sonnet bu listeye göre yer tutucuları koyar; Çağan görselleri buldukça `apps/site/src/assets/gorseller/` altına aşağıdaki dosya adlarıyla eklenir.
+Taslak: 12/07/2026 (2. sürüm, "Bir iz bırak" yönü); 12/10/2026 güncel liste: `/mnt/project-files/site-yeniden-tasarim/gorsel-video-listesi.xlsx`. Sonnet bu listeye göre yer tutucuları koyar; Çağan görselleri buldukça `apps/site/src/assets/gorseller/` altına aşağıdaki dosya adlarıyla eklenir.
 
 ## Genel kurallar
 
@@ -45,15 +45,15 @@ Başarılı girişimcilerin el izi: el boyaya bandırılır, kâğıda basılır
 | Dosya adı | Sayfa ve bölüm | Oran | En az çözünürlük | Ne tür görsel |
 | --- | --- | --- | --- | --- |
 | `hero-eskisehir` | Ana sayfa, karşılama (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Eskişehir'den geniş, sade, koyu alanlı bir kare; üzerine "Bir iz bırak." gelecek. Bunun yerine el izi logosu üzerinde sade zemin de olabilir |
-| `sayfa-girisimler` | Girişimler sayfa başı | 21:9 | 3200 × 1371 | Çalışan bir ekip ya da ürün yakın planı |
+| `sayfa-girisimler` | Girişimler sayfa başı | 21:9 | 3200 × 1371 | Şu an kullanılmıyor (yedek). Çalışan bir ekip ya da ürün yakın planı |
 | `girisimler-atolye` | Girişimler açılışı, kare 1: mekân (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir atölyenin geniş planı; sol orta bölge sade olsun, cam slogan balonu oraya gelir |
 | `girisimler-eller` | Girişimler açılışı, kare 2: insan (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir prototip üzerinde çalışan eller, yakın plan |
 | `girisimler-ekip` | Girişimler açılışı, kare 3: ürün (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Ekip ve yaptıkları iş aynı fotoğrafta; açılış bu karede durur ve üst orta kısmı cam balonun arkasında kalır, alt kısmı görünür |
 | `girisimler-harita` | Girişimler, girişim haritası bölümü | 21:9 masaüstü, 4:5 mobil kırpım | 3200 × 1371 | Eskişehir'in üretim ya da girişim ortamından bir kare; altına cam kutuda "Girişimini haritaya ekle" gelir |
-| `footer-manzara` | Her sayfa, footer arkası | 21:9 | 3200 × 1371 | Eskişehir manzarası (gökyüzü, su, yeşil); üst bandı net görünür, altı füme buzlu cam panelin arkasında renk alanlarına döner |
+| `footer-manzara` | Her sayfa, footer arkası | 21:9 | 3200 × 1371 | Eskişehir manzarası (gökyüzü, su, yeşil); üst bandı net görünür, altı açık buzlu cam panelin arkasında renk alanlarına döner; orta tonlu bir kare en iyisi |
 | `sayfa-etkinlikler` | Etkinlikler sayfa başı | 21:9 | 3200 × 1371 | Etkinlik ya da yarışma anı |
 | `sayfa-yazilar` | Yazılar sayfa başı | 21:9 | 3200 × 1371 | Defter, masa, okuma anı |
-| `sayfa-kurulus` | Kuruluş sayfa başı | 21:9 | 3200 × 1371 | Birlikte bir taslağa bakan iki kişi; eller, kâğıt |
+| `sayfa-kurulus` | Kuruluş sayfa başı | 21:9 | 3200 × 1371 | Şu an kullanılmıyor (Kuruluş, Girişimler içine taşındı). Birlikte bir taslağa bakan iki kişi; eller, kâğıt |
 | `yazi-nasil-kuruyoruz` | Yazı kapağı | 3:2 | 2400 × 1600 | Masa başında birlikte çalışan bir ekip |
 | `yazi-neden-eskisehir` | Yazı kapağı | 21:9 | 3840 × 1646 | Hacı Ali Bey ve MKP çevresi ya da tramvay hattı, panoramik |
 | `girisim-<ad>-kapak` | Vitrin kartı ve girişim sayfası kapağı | 3:2 | 2400 × 1600 | Girişimin ürünü, ekibi ya da çalışma ortamı; girişimin kendisi gönderir |
