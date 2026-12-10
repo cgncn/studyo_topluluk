@@ -25,6 +25,19 @@ v2.0 paleti: **Porsuk + derin su + beyaz + vermilyon iz**. Seçim tarihi 12/06/2
 - Durum renkleri (`success`, `warning`, `error`, `info`) yalnız durum için; her zaman ikon ve kelimeyle.
 - `error` (#B42318) ile `mark` (#E4472B) karışmasın diye hata her zaman ikon + metin taşır ve `error-bg` zemininde durur.
 
+## Kategori renkleri
+
+Yönetim panelinde etkinlik türü gibi kategorileri ayırmak için küçük işaretler (satır başındaki daire, takvim şeridinin sol kenarı) kullanılır. İşaret tek başına bilgi taşımaz; yanında her zaman türün adı yazar. Metin, buton ve zemin rengi olarak kullanılmaz.
+
+| Token | Açık tema | Koyu tema | Kullanım |
+| --- | --- | --- | --- |
+| `cat-red` | #EF7B7B | #EF7B7B | Açık kırmızı |
+| `cat-yellow` | #F2C12E | #F2C12E | Sarı; açık zeminde `line` kenarlıkla |
+| `cat-blue` | #355D7A | #8EB8D8 | Mavi |
+| `cat-green` | #28634C | #7CCB9F | Yeşil |
+
+Etkinlik türlerinde `brand` ve `mark` de kategori işareti olarak kullanılır. Yıllık zirve `mark` (iz turuncusu) ile gösterilir; bu, `mark` kuralına kullanıcı kararıyla (12/10/2026) eklenen tek istisnadır.
+
 ## Ölçekler
 
 Porsuk: 50 #E3EBEB · 100 #C3D6D6 · 200 #93B9B9 · 300 #649C9D · 400 #387F80 · 500 #0E6466 · 600 #035556 · 700 #004445 · 800 #043233 · 900 #072021
