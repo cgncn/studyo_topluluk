@@ -219,11 +219,11 @@ yonetim/
 
 Şema, plan dokümanındaki veri modelinin genişletilmiş halidir. Tablo adları İngilizce, arayüzdeki karşılıkları Türkçedir. Her tabloda `id uuid`, `created_at`, `updated_at` ve `created_by` vardır; aşağıda yazılmaz.
 
-**Roller.** Yönetim projesinde: admin Stüdyo yöneticisi, team Stüdyo ekip üyesi (şimdilik kimseye verilmez). Topluluk projesinde: admin site yöneticisi, startup Stüdyo üyesi ya da onaylı bağımsız girişimin kullanıcısı, member kayıtlı üye, anon ziyaretçi. Rol her projede kendi profiles.role alanında tutulur, yalnızca admin değiştirir.
+**Roller.** Yönetim projesinde: admin Stüdyo yöneticisi, team Stüdyo ekip üyesi (şimdilik kimseye verilmez), contributor gönüllü analist, proje yöneticisi ve EIR (yalnızca kendi ekibinin işi, Aşama 5B). Topluluk projesinde: admin site yöneticisi, startup Stüdyo üyesi ya da onaylı bağımsız girişimin kullanıcısı, member kayıtlı üye, anon ziyaretçi. Rol her projede kendi profiles.role alanında tutulur, yalnızca admin değiştirir.
 
 **Tabloların dağılımı.** Aşağıdaki tablo tüm tabloları tek listede verir; hangisinin hangi projede durduğu şöyledir:
 
-- Yönetim: organizations (tüm kurumlar), people, interactions, relationship\_deals, tasks, documents, events, event\_participations, projects, applications (çekilen kopya ve değerlendirme), studio\_roadmap\_steps, opportunities, referrals, completed\_investments, news, reminders, publish\_log, audit\_log; ayrıca sync\_log, site\_stats (çekilen üye ve talep sayıları) ve startup\_progress (çekilen girişim özeti).
+- Yönetim: organizations (tüm kurumlar), people, interactions, relationship\_deals, tasks, documents, events, event\_participations, projects, applications (çekilen kopya ve değerlendirme), studio\_roadmap\_steps, opportunities, referrals, completed\_investments, finance\_accounts, finance\_transactions, finance\_recurring, finance\_schedule, contributors, cohorts, teams, team\_members, task\_comments, sprints, holidays, standups, dossier\_templates, dossier\_items, sprint\_interviews, idea\_opportunity\_links, gate\_reviews, scorecards, observations, peer\_reviews, eir\_cycles, eir\_candidates, eir\_matches, eir\_milestones, eir\_reviews, news, reminders, publish\_log, audit\_log; ayrıca sync\_log, site\_stats (çekilen üye ve talep sayıları) ve startup\_progress (çekilen girişim özeti).
 - Topluluk: profiles, startups, applications (form girişleri), startup\_milestones, kpi\_definitions, kpi\_measurements, achievements, referrals (girişime giden kopya ve girişimin yanıtı), support\_requests, request\_applications, request\_comments, request\_saves, content\_reports, job\_posts, job\_applications, reminders, audit\_log; ayrıca Yönetim'den gelen pub\_projects, pub\_events, pub\_news, pub\_startups, pub\_investment\_totals, pub\_investments.
 - Topluluk'ta organizations yoktur; yerine startups tablosu vardır: name, sector, website, contact\_email, studio\_member, membership, panel\_enabled, yonetim\_org\_id. Topluluk tablolarında organization\_id ve project\_id yerine startup\_id kullanılır.
 - pub\_ tablolarına yalnızca sync-in yazar; hiçbir kullanıcı rolü yazamaz.
@@ -246,7 +246,7 @@ yonetim/
 | kpi\_definitions | KPI tanımı | project\_id veya boş, key, name, unit, frequency | admin, team; okur startup |
 | kpi\_measurements | KPI ölçümü | kpi\_definition\_id, project\_id, period, target, actual | admin, team; kendi girişimi startup yazar |
 | achievements | Başarı | project\_id, date, type, title, url, startup\_approved | admin, team, startup; onaylılar public |
-| opportunities | Fırsat | title, type, organizer, country, sectors, stages, deadline\_at, event\_at, support, fee, official\_url, last\_checked\_at | admin, team |
+| opportunities | Fırsat | title, type, organizer, country, sectors, stages, deadline\_at, event\_at, support, fee, official\_url, last\_checked\_at, kind (firsat, destek), beneficiary, application\_mode, calendar\_note ve Görev 5.7'deki destek alanları | admin, team |
 | referrals | Yönlendirme | opportunity\_id, project\_id, status, result\_note | admin, team; kendi kayıtlarını startup okur ve durumunu günceller |
 | support\_requests | Destek talebi | project\_id, title, body, area, urgency, status | Okuma herkes; yazma kendi girişimi startup |
 | request\_applications | Talebe başvuru | request\_id, applicant\_id, message, contact\_email, status | Yazma member; okuma başvuran ve talebin girişimi |
@@ -257,6 +257,17 @@ yonetim/
 | job\_applications | İlan başvurusu | job\_post\_id, applicant\_id, message, cv\_path, status | Başvuran ve ilanın girişimi |
 | completed\_investments | Tamamlanan yatırım | organization\_id, closed\_on, round\_type, total\_amount, consent\_document\_path | admin; sitede yalnızca kümülatif toplam tutar ve yatırım sayısı, onaylı şirketler tutarsız listelenir; yatırımcı alanı yok |
 | reminders | Hatırlatma kuyruğu | kind, entity\_type, entity\_id, recipient\_id, send\_at, sent\_at | Yalnızca sistem |
+| finance\_accounts | Finans hesabı | name, type (kasa, banka, ödeme kuruluşu), currency, iban\_last4, opening\_balance, opening\_date, is\_active | Yalnızca admin, aal2; Topluluk'a hiç gitmez |
+| finance\_transactions | Para hareketi | account\_id, direction (in, out, transfer), occurred\_on, amount, currency, fx\_rate, amount\_try, source\_type (sermaye, hibe, sponsor, etkinlik geliri, hizmet geliri, bağış, kredi, diğer), category, channel (havale, kart, nakit, ödeme linki), counterparty\_org\_id, counterparty\_person\_id, project\_id, event\_id, transfer\_pair\_id, document\_path, invoice\_no, description, voided\_at, void\_reason | Yalnızca admin, aal2 |
+| finance\_recurring | Abonelik ve düzenli ödeme | name, vendor, amount, currency, period (monthly, quarterly, yearly), next\_due\_on, payment\_method, auto\_renew, cancel\_url, account\_id, status | Yalnızca admin, aal2 |
+| finance\_schedule | Planlı ödeme ve beklenen tahsilat | direction (in, out), description, amount, currency, due\_on, counterparty\_org\_id, counterparty\_person\_id, source\_type, status (pending, done, cancelled), transaction\_id | Yalnızca admin, aal2 |
+| contributors | Gönüllü, EIR, çekirdek ekip | person\_id, profile\_id, kind (volunteer, eir, core), source, founder\_application\_id, agreement\_signed\_at, kvkk\_consent\_at, weekly\_hours, status, work\_tags | admin; kendi satırını contributor okur |
+| cohorts, teams, team\_members | Dönem, ekip, ekip üyeliği | cohorts: name, starts\_on, ends\_on, status; teams: name, cohort\_id, status; team\_members: team\_id, contributor\_id, role, starts\_on, ends\_on, planned\_weekly\_hours | admin; üyesi olduğu ekibi contributor okur |
+| sprints, holidays, standups | Projelendirme sprinti, tatil, günlük not | library\_idea\_id, team\_id, cohort\_id, start\_on, status, outcome, reopen\_condition, reopen\_check\_on, decided\_on; holidays: date, name; standups: sprint\_id, held\_on, note | admin; kendi ekibinin sprintini contributor okur, standups yazar |
+| dossier\_templates, dossier\_items, sprint\_interviews, idea\_opportunity\_links | Proje dosyası, görüşme, destek eşlemesi | template\_key, document\_id, owner\_contributor\_id, due\_on, status, submitted\_at; held\_on, interviewee\_role, note\_document\_id; library\_idea\_id, opportunity\_id | admin; kendi ekibininkini contributor okur ve yazar |
+| gate\_reviews, scorecards | Kapı kararı, puan kartı | gate, held\_on, decision, rationale, decider\_ids; 6 kriter 1-5 ve gerekçeleri, toplam | admin; contributor yalnızca kararın sonucunu okur |
+| observations, peer\_reviews | Gözlem kaydı, akran değerlendirmesi | context\_type, context\_id, gate, observer\_id, subject\_contributor\_id, 3 kriter ve örnekleri, work\_tags; team\_contribution, would\_cofound, reason | Yalnızca admin; contributor kendi akran formunu gönderene kadar yazar |
+| eir\_cycles, eir\_candidates, eir\_matches, eir\_milestones, eir\_reviews | EIR programı | dönem ve rubrik; aday aşaması ve puanları; eşleşme durumu; kilometre taşları; aylık değerlendirme ve bitiş kararı | admin; EIR kendi eşleşmesini, kilometre taşlarını ve görevlerini okur |
 | publish\_log | Yayın kaydı | triggered\_by, triggered\_at, status | admin |
 | news | Haber ve duyuru | title, slug, body\_markdown, cover\_path, published\_at, publish | admin yazar; yayınlananlar public |
 | audit\_log | Denetim kaydı | actor\_id, action, entity\_type, entity\_id, before, after, at | Trigger'lar yazar; yalnızca admin okur; kimse değiştiremez veya silemez |
@@ -314,9 +325,12 @@ Tasarım dili Stüdyo Tasarım Sistemi v2.0 ile belirlendi; aşamalar sırayla b
 | Başvurular | Yönetim | Girişim başvuruları, harita kayıt talepleri, bağımsız girişim başvuruları: puanlama, durum, yanıt | 6.1, 6.7 |
 | İçerik | Yönetim | Haber yazma, etkinlik ve yarışma yönetimi, rapor yükleme, tamamlanan yatırımlar, sayaçların önizlemesi, "Yayınla" | 4.6, 5.2, 6.6, 6.8 |
 | Moderasyon | Topluluk | Bildirilen talep, yorum, ilan ve profilleri görme, kaldırma, kullanıcıyı askıya alma | 6.5, 6.8 |
-| Takip | Yönetim | Fırsatlar ve yönlendirmeler, girişim yol haritaları özeti, KPI'lar | 5.4, 6.3, 6.4 |
+| Takip | Yönetim | Fırsatlar ve yönlendirmeler, girişim yol haritaları özeti, KPI'lar | 5.4, 5.7, 6.3, 6.4 |
 | Senkron | Yönetim | Son yayınlar ve saatlik çekmeler, hata uyarısı, elle yeniden çekme | 2.4 |
 | Sistem | İkisi | Hatırlatma kuyruğu ve gönderim durumu, günlük e-posta kotası, şablonlar: kilometre taşı, KPI, e-posta, sektör listesi | 4.6, 5.5, 6.8 |
+| Finans | Yönetim | Hesaplar, giren ve çıkan her paranın kaynağı ve kanalı, dekont ve fatura, banka CSV içe aktarma, abonelik ve düzenli ödemeler, planlı ödeme ve beklenen tahsilat hatırlatmaları, finans özeti | 5.6 |
+| Projelendirme ve ekipler | Yönetim | Dönem, ekip ve rol atama; görev panosu, zaman çizelgesi, iş yükü; sprint, kapı kararları, puan kartı, proje dosyası; gözlem kaydı ve dönem sonu özetleri; gönüllü hesaplarını davet ve askıya alma | 5B.1-5B.5, 5B.7 |
+| EIR | Yönetim | EIR dönemi, aday seçimi ve rubrik, fikir eşleştirme, kilometre taşları, aylık değerlendirme, bitiş kararı | 5B.6 |
 
 RLS'te admin politikaları oturumun ikinci adımı tamamladığını (`aal2`) da kontrol eder; [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa) bunu JWT'deki `aal` alanıyla destekler.
 
@@ -739,6 +753,147 @@ reminders tablosunu ekle. supabase/functions/hatirlatma adlı Edge Function yaz:
 
 Kabul kriterleri: aynı hatırlatma iki kez gitmiyor; yerel testte e-posta yerine log yazılıyor.
 
+**Görev 5.6: Finans**
+
+```text
+finance_accounts, finance_transactions, finance_recurring ve finance_schedule tablolarını migration ve RLS testleriyle ekle (şema docs/building-plan.md'de). Finans tablolarını yalnızca admin, aal2 oturumla okur ve yazar; team dahil başka hiçbir rol erişemez. Hiçbir finans verisi Yayınla'ya, pub_ tablolarına veya Topluluk'a gitmez. Her tabloya audit_log trigger'ı bağla. Tutarlar numeric(14,2); para birimi TRY, USD veya EUR; yabancı para hareketinde fx_rate ve amount_try zorunlu, kur elle girilir. Hareket silinmez, yalnızca iptal edilir (voided_at, void_reason); iptal edilenler toplamlara girmez.
+Panelde Finans bölümü yap:
+1) Özet: hesap bakiyeleri (başlangıç bakiyesi + gerçekleşen hareketler), son 12 ayın aylık giriş ve çıkış grafiği, girişlerin kaynak türüne göre dağılımı, önümüzdeki 30 günün ödemeleri ve beklenen tahsilatları, son 3 ayın ortalama aylık net harcaması ve mevcut bakiyenin kaç ay yettiği.
+2) Hareketler: tarih, hesap, yön, kaynak türü, kategori, karşı taraf, proje ve etkinlik filtreli liste; yeni hareket formu; karşı taraf CRM'deki kurum veya kişi olarak seçilir. Dekont ve fatura finance-documents adlı özel kovaya yüklenir, yalnızca süreli imzalı bağlantıyla açılır. Hesaplar arası transfer tek işlemde transfer_pair_id ile bağlı iki hareket üretir ve özetlerde gelir ya da gider sayılmaz. Banka ekstresi CSV içe aktarma: sütun eşleştirme, eklenecek ve atlanacak satırların önizlemesi, aynı hesap, tarih, tutar ve açıklamalı satırı ikinci kez eklememe. Liste CSV olarak dışa aktarılır.
+3) Abonelikler ve düzenli ödemeler: ad, sağlayıcı, tutar, para birimi, dönem (aylık, 3 aylık, yıllık), sonraki ödeme tarihi, ödeme yöntemi, otomatik yenileme, iptal bağlantısı, durum (aktif, durduruldu, iptal). "Ödendi" işaretlenince hareket oluşur ve sonraki ödeme tarihi bir dönem ileri alınır. Aylık ve yıllık toplam abonelik maliyeti görünsün.
+4) Planlı ödemeler ve beklenen tahsilatlar: yön, açıklama, tutar, vade, karşı taraf, kaynak türü (hibe dilimi, sponsor taahhüdü, fatura vb.), durum (bekliyor, gerçekleşti, iptal). Gerçekleşince ilgili harekete bağlanır; vadesi geçenler kırmızı rozetle gösterilir.
+Hatırlatmalar Görev 5.5'teki reminders altyapısını kullanır: abonelik ve planlı ödemede vadeden 7 gün ve 1 gün önce, beklenen tahsilatta vade geçince e-posta. Bugün ekranına "Yaklaşan ödemeler" kartı ekle. Arayüzde tarihler DD/MM/YYYY, tutarlar tr-TR biçiminde ve para birimiyle.
+```
+
+Kabul kriterleri: admin olmayan ya da aal2 olmayan oturum finans tablolarından satır okuyamıyor (RLS testi); aynı CSV iki kez yüklenince hareket sayısı artmıyor; transfer özetteki gelir ve gideri değiştirmiyor; abonelik "ödendi" işaretlenince tek hareket oluşuyor ve sonraki tarih bir dönem ilerliyor; finans tablolarından hiçbir alan sync-out yüküne girmiyor.
+
+**Görev 5.7: Destek programlarını fırsat takibine aktarma**
+
+```text
+docs/destek-programlari.xlsx dosyasındaki 33 kamu destek programını opportunities tablosuna aktar. Önce migration: opportunities'e şu alanları ekle: kind (firsat, destek; varsayılan firsat), beneficiary (studio, startup, both), application_mode (cagri, surekli, kapali_bekleniyor), calendar_note, amount_text, equity_or_repayment, support_rate, eligibility, studio_use, duration_text, source_sheet. type alanına "kamu destegi" ve "AB programi" değerlerini ekle. Mevcut RLS ve audit_log trigger'ları yeni alanlara da uygulanır.
+
+Script (scripts/import-destek.ts, tekrar çalıştırılabilir): üç sayfayı okur: Türkiye Destekleri, Eskişehir Yerel, AB Programları. Başlıklar 5. satırda, veri B sütunundan başlar. Eşleme: Kurum → organizer, Program → title, Destek Türü → support, Tutar / Üst Limit → amount_text, Hisse veya Geri Ödeme → equity_or_repayment, Destek Oranı → support_rate, Kim Başvurabilir → eligibility, Stüdyo A.Ş. Nasıl Kullanır → studio_use, Başvuru Takvimi → calendar_note, Süre → duration_text, Kaynak hücresinin köprü adresi → official_url (hücre metni değil). country: ilk iki sayfa TR, AB sayfası EU. last_checked_at = sayfadaki "Son güncelleme" tarihi. Aynı official_url + title ikinci kez eklenmez; değişen alanlar güncellenir.
+
+Tarihler: Excel'deki tarihler ay/gün/yıl biçimindedir (12/08/2026 = 8 Aralık 2026). Script deadline_at'i kendisi yazmaz; her satır için calendar_note'tan "önerilen son tarih" (bugünden sonraki son başvuru tarihi) ve application_mode önerisi üretir: "Sürekli" geçen satır surekli, "kapandı" ya da "açıklanmadı" geçen satır kapali_bekleniyor. Panelde "İçe aktarma önizlemesi" ekranında admin her öneriyi onaylar ya da düzeltir; onaylanmayan satırda deadline_at boş kalır.
+
+Fırsatlar ekranına "Destekler" sekmesi ekle: kurum, program, kimin için, başvuru biçimi, son tarih, tutar sütunları; kimin için ve başvuru biçimi filtreleri. kapali_bekleniyor satırında "yeni çağrı bekleniyor" rozeti olsun ve 90 günde bir "çağrı açıldı mı?" görevi (tasks) üretilsin. beneficiary studio ya da both ise kartta studio_use alanı "Stüdyo için" kutusunda görünsün.
+
+Hatırlatmalar Görev 5.5 altyapısıyla: deadline_at olan destekte 30, 14, 7 ve 1 gün önce e-posta. Bugün ekranına "Yaklaşan son tarihler" kartı: önümüzdeki 30 gün, fırsat ve destek birlikte. surekli ve kapali_bekleniyor satırları son tarih hatırlatması üretmez. Projelendirmede Analist 4 "Destek ve finansman eşlemesi" belgesinde bu listeden seçer (Görev 5B.4). Destek kayıtları Topluluk'a gitmez; girişime yalnızca 5.4 yönlendirmesiyle ulaşır.
+```
+
+Kabul kriterleri: 33 satırın hepsi köprü adresleriyle geliyor ve script ikinci kez 0 ekliyor; deadline\_at yalnızca admin onayıyla doluyor; "12/08/2026" 8 Aralık 2026 olarak okunuyor; sürekli destek için son tarih e-postası üretilmiyor.
+
+### Aşama 5B: Proje yönetimi, projelendirme ve EIR, yonetim deposu
+
+KARAR (Çağan, 12/09/2026): Yönetim'e proje yönetimi yazılımı benzeri bir çalışma alanı (ekipler, görevler, pano, zaman çizelgesi, iş yükü), Projelendirme Playbook'unun ekranları ve EIR (Entrepreneur in Residence) programı yönetimi eklenir. Süreç kuralları Stüdyo Ana Döküman'ın [Projelendirme Playbook](https://claude.ai/artifact/Hd8t5S1ccG95x6xfJyNjKT#4fa11b1d-9b90) sekmesindedir; Sonnet aynı metni docs/projelendirme-playbook.md dosyasından okur. Aşamalar 4B.11'deki library\_stage ile aynıdır; yeni aşama eklenmez.
+
+**Sitede ne görünür.** Bu aşamanın hiçbir tablosu Topluluk'a gitmez ve sitede yeni sayfa yoktur. Siteye dokunan yalnızca mevcut akışlardır: Ekip aranıyor aşamasındaki fikir 4B.11 ile Açık projeler'e gider; gönüllü ve EIR adayları 4B.7'deki "Kurucu olmak için başvur" formundan saatlik çekmeyle gelir. EIR için halka açık çağrı sayfası bu aşamada yoktur.
+
+**Kim girer.** Yönetim'e yeni `contributor` rolü eklenir: gönüllü analist, proje yöneticisi ve EIR. contributor yalnızca üyesi olduğu ekibin sprintini, fikir sayfasını, belgelerini ve görevlerini görür. CRM, finans, fırsatlar, başka ekipler, gözlem kayıtları ve akran değerlendirmeleri ona hiçbir uçtan görünmez. Her contributor TOTP ile iki adımlı giriş yapar ve tüm politikalar aal2 ister. Hesap admin davetiyle açılır, dönem bitince askıya alınır. Gönüllü sözleşmesi ve KVKK metni gelene kadar davet bir ayarla kapalı durur.
+
+**Kurmak mı, entegre etmek mi.** Linear ve Asana emsal alınır, entegre edilmez. 1) Gözlem kaydının otomatik ölçüleri (zamanında teslim, görüşme sayısı) görev ve belgelerin Yönetim veritabanında durmasını gerektirir; dış araç ikinci bir doğruluk kaynağı olur. 2) Gözlem kayıtları kişisel veridir; Frankfurt'taki Supabase, audit\_log ve aal2 dışına çıkmamalıdır. 3) [Linear](https://linear.app/pricing) ücretsiz planı 250 iş ve 2 takımla sınırlı, ücretli planı kullanıcı başı aylık 10$; [Asana Personal](https://help.asana.com/s/article/asana-personal-plan-details?language=en_US) projede en fazla 2 kişiye izin verir ve zaman çizelgesi içermez. Gönüllü sayısı arttıkça kullanıcı başı maliyet büyür. Alınan desenler: Linear'dan sade pano ve döngü mantığı, Asana'dan zaman çizelgesi ve iş yükü görünümü. Yazılım pilotlarında ekip kendi GitHub deposunu kullanır; Yönetim'de yalnızca repo bağlantısı durur.
+
+**Görev 5B.1: Kişiler, roller, dönemler ve ekipler**
+
+```text
+Migration, RLS ve pgTAP ile ekle. profiles.role'a contributor değerini ekle; Görev 3.7'deki MFA akışı bu rol için de zorunlu, tüm contributor politikaları aal2 ister. contributors: person_id (CRM people), profile_id (Yönetim hesabı, boş olabilir), kind (volunteer, eir, core), source (ogrenci_toplulugu, kurucu_basvurusu, davet, diger), founder_application_id (4B.7'den çekilen başvuru), agreement_signed_at, kvkk_consent_at, weekly_hours, status (aday, aktif, ara_verdi, ayrildi), work_tags (kesif, bilim_teknik, operasyon, satis, urun_yapimi, strateji). cohorts (Dönem): name, starts_on, ends_on (varsayılan 12 hafta), status (planned, active, closed). teams: name, cohort_id, status. team_members: team_id, contributor_id, role (pm, analyst_customer, analyst_market, analyst_technical, analyst_eskisehir_finance, eir, mentor), starts_on, ends_on, planned_weekly_hours.
+
+Yönetim'de "Ekipler" ekranı: dönem seçici; her ekip kartında üyeler, roller, haftalık saatler ve şu anki sprint; sürükle bırakla üyeyi ekibe ya da role ata. Rotasyon uyarıları (engellemez): kişi aynı dönemde aynı rolü ikinci kez alıyorsa, aynı proje yöneticisiyle ikinci kez çalışıyorsa. Üç analistli ekipte Pazar ve Eskişehir-finansman rolü aynı kişiye verilebilir. pm rolü yalnızca en az bir sprintte analistlik yapmış ya da kind = core olan kişiye verilir; bunu veritabanında da engelle.
+
+Kütüphane > Kurucu adayları sekmesine (4B.7) "Gönüllü olarak ekle" ve "EIR adayı olarak ekle" düğmeleri: contributors kaydı açar, kişiyi CRM'de bulur ya da oluşturur. Davet e-postası admin'in tek tıkıyla gider; gönüllü davet ayarı kapalıysa düğme pasif ve nedeni yazılı. Dönem kapanınca o dönemde aktif ekibi olmayan contributor hesapları askıya alınır. Kişi kartında kişinin dönemleri, ekipleri ve rolleri görünür.
+
+RLS: contributor yalnızca kendi contributors satırını, üyesi olduğu teams ve team_members satırlarını okur; hiçbir yönetim alanına yazamaz. Her tabloya audit_log trigger'ı bağla.
+```
+
+Kabul kriterleri: contributor oturumu people, organizations, finance\_\*, opportunities ve observations tablolarından satır okuyamıyor (pgTAP); aal1 contributor oturumu hiçbir satır okuyamıyor; pm kuralına uymayan atama veritabanında reddediliyor.
+
+**Görev 5B.2: Görev panosu, zaman çizelgesi ve iş yükü**
+
+```text
+Görev 5.3'teki tasks tablosunu genişlet: status (backlog, todo, in_progress, review, done, cancelled), priority (0-3), estimate_hours, start_on, completed_at, parent_task_id, sort_order, labels, team_id, sprint_id (5B.3). Mevcut görevler kaybolmadan yeni durumlara taşınsın. task_comments: task_id, author_id, body.
+
+Yönetim'de "Çalışma" bölümü, beş görünüm:
+1) Pano: packages/ui KanbanBoard; sütunlar durum, şeritler kişi ya da ekip; ekip, sprint, kişi, etiket ve "gecikenler" filtresi. Kart sürüklenince durum kaydedilir.
+2) Liste: sıralama ve toplu düzenleme (durum, kişi, tarih).
+3) Zaman çizelgesi: Görev 3.9'daki bileşen; görevler start_on ile due_at arası çubuk, sprint kapıları dikey işaret, bugün çizgisi. Bağımlılık okları yok.
+4) İş yükü: kişi × hafta ızgarası; hücre = o haftaya düşen açık görevlerin estimate_hours toplamı / planned_weekly_hours. %80-100 turuncu, %100 üstü kırmızı; tıklayınca görevler açılır. Tahmini olmayan görev sayısı ayrıca gösterilir.
+5) Benim işlerim: contributor girişte yalnızca bunu ve kendi ekibinin panosunu görür.
+
+Görev done olunca completed_at yazılır; due_at'ten sonra biten görev geç teslim sayılır (5B.5 kullanır). contributor yalnızca kendi ekibinin görevlerini okur; yalnızca kendine atanmış görevin durumunu değiştirir ve yorum yazar. Görev oluşturma ve atama pm ve admin'dedir. Kişiye görev atanınca ve due_at'ten 1 gün önce Görev 5.5 ile e-posta; günlük kota kuralı geçerli. Tarihler DD/MM/YYYY.
+```
+
+Kabul kriterleri: contributor başka ekibin görevini göremiyor ve kendine atanmamış görevin durumunu değiştiremiyor; iş yükü hücresi elle hesaplanan toplamla aynı; 5.3'ten gelen görev sayısı migration sonrası değişmiyor.
+
+**Görev 5B.3: Projelendirme sprinti ve 15 iş günlük takvim**
+
+```text
+Migration, RLS ve pgTAP ile ekle. sprints: library_idea_id, team_id, cohort_id, start_on, status (planned, active, completed, stopped), outcome (projelendirildi, bekletildi, durduruldu), reopen_condition, reopen_check_on, decided_on. holidays: date, name; admin resmi tatilleri girer. İş günü Pazartesi-Cuma, holidays atlanır; iş günü hesabı tek bir SQL fonksiyonunda olsun. library_ideas'a hold_status (none, bekletildi, durduruldu) ekle; library_stage'e yeni değer ekleme.
+
+Sprint başlatılınca docs/projelendirme-playbook.md'deki 15 iş günlük takvim görevlere dönüşür: her satır bir görev, sahibi o işin rolündeki ekip üyesi, due_at iş günüyle hesaplanır. Kapı 1 (gün 5), Kapı 2 (gün 10) ve Kapı 3 (gün 15) tarihleri hesaplanır, zaman çizelgesinde işaretlenir. Fikir Araştırılıyor aşamasına geçer. Aşama geçişleri: Kapı 1 durdur kararı sprinti bitirir ve hold_status = durduruldu; Kapı 2 geçince Gereksinimler netleşti; gün 11'de Ekip aranıyor önerilir, sitede yayın (publish) yine admin onayıyla; Kapı 3 kararı outcome ve hold_status'u yazar, Projelendirildi aşaması yalnızca 5B.4'teki karar ve 4B.11 kontrol listesi tamamsa açılır.
+
+Kurallar: bir fikirde aynı anda tek aktif sprint; sprint uzatılamaz, gün 15 geçince sprint "Kapı 3 gecikti" rozeti alır ve Kapı 3 kaydı girilene kadar Bugün ekranında kırmızı görünür. Bekletildi kararında reopen_condition zorunlu, reopen_check_on = karar tarihi + 6 ay; o gün Görev 5.5 ile admin'e "yeniden açma koşulu oluştu mu?" e-postası ve görev.
+
+Fikir sayfasına (4B.11) "Sprint" sekmesi: gün sayacı (Gün 7/15), sıradaki kapı ve tarihi, ekip ve rolleri, takvim, günlük 15 dakikalık toplantı notları (standups: sprint_id, held_on, note; ekip üyeleri yazar). Ekipler ekranında ekip kartı aktif sprintin gün sayacını gösterir.
+```
+
+Kabul kriterleri: iş günü hesabı hafta sonunu ve holidays kayıtlarını atlıyor; aynı fikre ikinci aktif sprint reddediliyor; Kapı 2 kaydı olmadan Gereksinimler netleşti ve sonraki aşamalara geçiş reddediliyor; Bekletildi kararı reopen\_condition olmadan kaydedilemiyor.
+
+**Görev 5B.4: Proje dosyası, karar kapıları ve puan kartı**
+
+```text
+Migration, RLS ve pgTAP ile ekle. dossier_templates: key, title, description, owner_role, due_day, body_markdown; seed olarak Playbook'taki 9 belge: Fikir kartı (pm, gün 0), Problem ve müşteri notu (analyst_customer, 9), Pazar ve rakip tablosu (analyst_market, 9), Teknik fizibilite notu (analyst_technical, 9), Eskişehir uyarlaması (analyst_eskisehir_finance, 10), İş modeli ve bütçe (analyst_eskisehir_finance, 10), Destek ve finansman eşlemesi (analyst_eskisehir_finance, 13), Pilot kapsamı ve 90 günlük plan (analyst_technical + pm, 13), Kurucu ekip profili (pm, 13). Şablon gövdeleri Playbook'taki "İçerik" sütunundan başlık iskeleti olarak yazılır; metin uydurma. dossier_items: sprint_id, template_key, document_id (5.3 documents), owner_contributor_id, due_on, status (bos, taslak, tamam), submitted_at. Sprint başlayınca 9 kayıt açılır; belge Markdown editörde şablondan yazılır ya da documents kovasına yüklenir.
+
+sprint_interviews: sprint_id, contributor_id, held_on, interviewee_role, person_id ve organization_id (isteğe bağlı), note_document_id. idea_opportunity_links: library_idea_id, opportunity_id, note; Destek ve finansman eşlemesi belgesinde fırsat ve destek listesinden (5.4, 5.7) seçim buraya yazılır.
+
+Kapılar: gate_reviews: sprint_id, gate (1, 2, 3), held_on, decision, rationale, decider_ids. Karar verenler en az iki kişidir ve en az biri ekip dışındandır; o sprintin pm'i karar veren olamaz (veritabanı kısıtı). Kapı 1: devam ya da durdur. Kapı 2 "geçti" yalnızca en az 3 sprint_interviews, fikrin gereksinimlerinde en az bir Eskişehir ortak kurumu ve İş modeli ve bütçe belgesi taslak ya da tamam ise kaydedilir. Kapı 3: sprint başına tek ortak puan kartı, scorecards: problem_severity, market_willingness, eskisehir_advantage, technical_feasibility, founder_availability, capital_to_revenue; her biri 1-5 ve her kriterde gerekçe zorunlu. Toplam otomatik. Karar önerisi: toplam 22 ve üstü ve hiçbir kriter 1 değil → Projelendirildi; 15-21 → Bekletildi; 15'in altı ya da problem_severity = 1 → Durduruldu. Karar verenler öneriden farklı karar verirse gerekçe zorunlu. Ekranda her kriterin 1 puan ve 5 puan tanımı ipucu olarak docs/projelendirme-playbook.md'den gelir. Projelendirildi kararında 4B.11 kontrol listesi tamamsa tek tıkla projects kaydı açılır; değilse eksikler listelenir. Durduruldu fikrin dosyası silinmez, kütüphanede gerekçesiyle kalır.
+
+Fikir sayfasının Sprint sekmesine "Proje dosyası" listesi (9 belge, sahibi, son gün, durum, gecikme rozeti) ve "Kapılar" bölümü ekle. Karar sunumu ayrı belge olarak yüklenebilir.
+```
+
+Kabul kriterleri: pm kendi sprintine karar veren olarak eklenemiyor; puan kartı önerisi 22, 21, 15 ve 14 sınırlarında doğru; Kapı 2 şartları eksikken "geçti" kaydı reddediliyor; Durduruldu fikrin belgeleri yerinde kalıyor.
+
+**Görev 5B.5: Kurucu gözlem kaydı ve akran değerlendirmesi**
+
+```text
+Migration, RLS ve pgTAP ile ekle. observations: context_type (sprint, eir), context_id, gate (1, 2, 3 ya da boş), observer_id, subject_contributor_id, learning_speed, decision_under_uncertainty, commercial_sense (her biri 1-5) ve her puan için zorunlu somut örnek metni, work_tags. peer_reviews: sprint_id, reviewer_contributor_id, subject_contributor_id, team_contribution (1-5) ve örnek metni, would_cofound (evet, hayır), reason (bir cümle, zorunlu).
+
+Kapı kaydı girilince sprintin pm'ine ekipteki her analist için gözlem formu görevi açılır, son günü kapıdan 2 iş günü sonra. Sprint bitince her analiste ekip arkadaşları için akran formu görevi açılır. Otomatik ölçüler formda sorulmaz, hesaplanır: on_time_rate (kişinin dossier_items ve görevlerinde son günden önce tamamlanma oranı), interview_count (sprint_interviews sayısı).
+
+Gizlilik: observations ve peer_reviews'u yalnızca admin (ileride team) okur. contributor yalnızca kendi yazdığı peer_review'u gönderene kadar düzenler; gönderdikten sonra onu da okuyamaz. Kişi sayfasında yalnızca admin'in gördüğü "Gözlem özeti": sprint sayısı, farklı pm sayısı, kriter ortalamaları ve sprintlere göre seyri, on_time_rate, interview_count, etiket dağılımı, "şirket kurar mısın" evet oranı, örnek metinler. Dönem sonunda admin "Özetleri aç" deyince her contributor kendi özetini görür: yalnızca ortalamalar ve pm örnek metinleri; akran gerekçeleri ve kimlikler görünmez.
+
+Kurucu adaylığı kuralı: en az 3 sprintte ve 2 farklı pm'den gözlem kaydı olmayan kişi için "Kurucu adayı olarak işaretle" ve "EIR'e öner" reddedilir; düğme pasif, nedeni yazılı; bunu veritabanında da engelle. kind = eir ve source = davet olan dış adaylar bu kurala tabi değildir (5B.6). contributors.kvkk_consent_at boşsa kişi için gözlem kaydı açılmaz. Saklama süresi ayarı settings tablosunda boş durur ve otomatik silme kapalıdır; süre hukukçuyla belirlenecek. Algoritma, eşleştirme motoru ve psikometrik test yok.
+```
+
+Kabul kriterleri: contributor observations satırlarını ve başkasının peer\_reviews satırlarını hiçbir uçtan okuyamıyor (pgTAP); örnek metni boş gözlem kaydedilemiyor; 3 sprint ve 2 pm şartı sağlanmadan kurucu adayı işareti veritabanında reddediliyor; açılan özet akran kimliği içermiyor.
+
+**Görev 5B.6: EIR programı**
+
+```text
+Migration, RLS ve pgTAP ile ekle. EIR, Stüdyo'nun bir fikre kurucu olarak yerleştirdiği girişimcidir; programda kütüphanedeki bir fikirle eşleşir, kilometre taşlarıyla ilerler ve başarılı olursa şirketin kurucusu olur.
+
+eir_cycles (EIR dönemi): name, starts_on, ends_on, seats, status (planning, selecting, active, closed), rubric (jsonb). Varsayılan rubrik, admin düzenler: gözlem özeti (gönüllü rotasyonundan gelen aday için zorunlu), daha önce ürün ya da şirket kurma veya yürütme deneyimi, kütüphanedeki bir fikirle alan uyumu, ayırabileceği zaman, referans görüşmesi; her kriter 1-5 ve not.
+
+eir_candidates: contributor_id (kind = eir), cycle_id, source (gonullu_rotasyonu, kurucu_basvurusu, davet), stage (aday, on_gorusme, degerlendirme, secildi, reddedildi, cekildi), scores, decision_note. Seçim ekranı: aşamalara göre pano; aday sayfasında başvuru, CV (süreli imzalı bağlantı), portföy, gözlem özeti (5B.5), rubrik puanları ve karar. Gönüllü rotasyonundan gelen aday 5B.5'teki 3 sprint ve 2 pm şartını sağlamadan secildi olamaz.
+
+eir_matches: candidate_id, library_idea_id ya da project_id, status (onerildi, tanisma, deneme, eslesti, sonlandi), rationale. Yalnızca secildi aşamasındaki aday eşleştirilir; bir EIR'in aynı anda tek eslesti, en fazla 2 deneme kaydı olur. Eşleştirme ekranı: solda seçilmiş EIR'ler (etiketler, beceriler, ilgi duyduğu sektörler), sağda Ekip aranıyor ve Projelendirildi aşamasındaki fikirler (Kurucu ekip profili belgesi); otomatik puan ya da öneri yok, karar admin'de.
+
+eir_milestones: match_id, template_key, title, due_on, done_criteria, done_at, evidence_url. Varsayılan şablon, admin düzenler: hedeflerin yazılması, müşteri doğrulaması, pilot ya da MVP, kurucu ekibin tamamlanması, şirket kuruluşu ve hissedarlık sözleşmesi, ilk gelir ya da destek başvurusu. eir_reviews: match_id, period (aylık), reviewer_id, kilometre taşı ilerlemesi, riskler, sonraki ayın hedefi; her değerlendirme 5B.5 formuyla context_type = eir olan bir observations kaydı da açar. Bitiş kararı: kurucu_oldu, uzatildi, ayrildi; gerekçe zorunlu. kurucu_oldu kararı projects ve organizations kaydı açar, bitmemiş kilometre taşlarını Görev 6.3'teki girişim kilometre taşlarına aktarır.
+
+EIR'in görevleri 5B.2 panosunda durur. EIR kendi eşleşmesini, kilometre taşlarını ve görevlerini görür; eir_candidates puanlarını, eir_reviews ve observations satırlarını göremez. Hisse, hak ediş ve ücret alanı yok; sözleşme documents'a belge olarak bağlanır, metni hukukçudadır. Hiçbir EIR verisi Topluluk'a gitmez; EIR şirket kurunca girişim Görev 6.2 ve 6.8 akışıyla girişim paneline girer.
+```
+
+Kabul kriterleri: secildi olmayan adayla eşleşme açılamıyor; aynı EIR'e ikinci eslesti kaydı reddediliyor; kurucu\_oldu kararı projects kaydını ve kilometre taşlarını oluşturuyor; EIR oturumu eir\_reviews ve observations okuyamıyor.
+
+**Görev 5B.7: Program özeti ve yedek**
+
+```text
+Yönetim'de "Projelendirme" özet ekranı: aktif dönem; ekipler ve doluluk; aktif sprintler (gün sayacı, sıradaki kapı, gecikmiş belge sayısı); son 12 ayın kapı sonuçları dağılımı (Projelendirildi, Bekletildi, Durduruldu); iş yükü %100'ü aşan kişiler; EIR'ler ve kilometre taşı ilerlemesi; yeniden açma kontrolü yaklaşan bekletilmiş fikirler. Veriler tek RPC ile gelsin; grafiklerde tablo alternatifi olsun. Bugün ekranına (3.8) "Projelendirme" kartı ekle: bu hafta olan kapılar ve geciken belgeler. Görev 3.6 CSV yedeğine bu aşamanın tüm tablolarını ekle; observations ve peer_reviews yedeği yalnızca admin ve aal2 ile indirilir.
+```
+
+Kabul kriterleri: özet ekranı tek istekle açılıyor; özet sayıları tablolardan elle sayılanla aynı; contributor özet ekranını göremiyor.
+
+**Aşama 5B önkoşulları ve kapısı:** yonetim deposunda docs/projelendirme-playbook.md (Ana Döküman Playbook sekmesinin dışa aktarımı) ve docs/destek-programlari.xlsx bulunur. Gönüllü sözleşmesi ve KVKK metni gelmeden contributor daveti kapalı kalır; ekranlar admin hesabıyla kurulup denenir. Önerilen sıra: 5.7, 5B.1, 5B.2, 5B.3, 5B.4, 5B.5, 5B.6, 5B.7. Kapı: bilet platformu pilot sprinti (kütüphane no 145) çekirdek ekiple sistemde baştan sona yürütülür; Playbook'taki takvim ve eşikler bu sprintin sonucuna göre düzeltilir.
+
 ### Aşama 6: Girişim paneli ve etkileşim, topluluk deposu; 6.1 ve 6.6 iki depoda
 
 **Görev 6.1: Projeler ve başvurular**
@@ -867,6 +1022,7 @@ Supabase'in kendi e-posta servisi [yalnızca test içindir, saatte 2 e-posta ile
 - Kurum adı, depo adları ve dört alan adı
 - Açık veri lisansı
 - İleride team rolü alacak Stüdyo ekip üyeleri
+- **Aşama 5B:** gönüllü sözleşmesi, gizlilik, fikri mülkiyet ve KVKK metinleri ile gözlem kaydı saklama süresi hukukçudan; EIR sözleşmesi ve hak ediş esasları; EIR için halka açık çağrı sayfası açılıp açılmayacağı.
 
 Kararlaştırılanlar: her şey baştan Supabase üzerinde kurulur; Yönetim ve Topluluk iki ayrı Supabase projesidir; tamamlanan yatırımlar sitede kümülatif toplam olarak yazılır; aktif üye tanımı yok, siteye kayıt olmak yeterli.
 
