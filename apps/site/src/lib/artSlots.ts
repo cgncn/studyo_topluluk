@@ -58,6 +58,12 @@ export const ART_SLOTS: ArtSlotSpec[] = [
     kind: "Eskişehir'in üretim ya da girişim ortamından bir kare",
   },
   {
+    name: 'footer-manzara',
+    where: 'Her sayfanın footer arkası (füme buzlu cam panelin arkasında devam eder)',
+    ratio: '21:9',
+    kind: 'Eskişehir manzarası; üst kısmı net görünür, alt kısmı panelin arkasında erir',
+  },
+  {
     name: 'sayfa-etkinlikler',
     where: 'Etkinlikler sayfa başı',
     ratio: '21:9',

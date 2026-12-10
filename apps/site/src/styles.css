@@ -24,7 +24,7 @@
 
 /*
  * The map in the site's own colours: OpenStreetMap tiles turned grey and tinted Porsuk, light on
- * light pages and dark on the Porsuk theme; controls, attribution and legend on glass.
+ * light pages and dark on the Porsuk theme; controls, attribution and legend on smoked glass.
  */
 .st-map {
   background-color: var(--color-surface-tint);
@@ -38,7 +38,7 @@
 }
 .st-map .leaflet-control-attribution,
 .st-map .leaflet-bar a {
-  background-color: var(--glass-fill);
+  background-color: color-mix(in srgb, var(--st-smoke-900) 64%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--glass-ink);
@@ -50,9 +50,9 @@
   font-size: 11px;
 }
 .st-map .leaflet-bar {
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-md);
-  box-shadow: var(--glass-shadow);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
   overflow: hidden;
 }
 .st-map .leaflet-bar a {
@@ -103,30 +103,51 @@
 }
 
 /*
- * Liquid glass (design system 05, "Cam yüzey"). Floating controls, and short captions and image
- * credits. A translucent light fill blurred over whatever passes beneath, a 1 px edge and the
- * small shadow; no gradient and no glow. The glass is always light and its text always the
- * deep-water ink, whatever the page theme: with a 72% fill that stays above 7.9:1 even over
- * pure black. Where backdrop-filter is missing, or the visitor asks for less transparency, the
- * fill turns opaque.
+ * Smoked frosted glass (design system 05, "Cam yüzey", 10/12/2026). A flat, matte smoke panel:
+ * whatever passes beneath keeps its colour fields but loses its detail (blur only, no lens,
+ * no bright edge, no shine, no shadow), and the text on it is white and sharp. The footer
+ * panel, over its own landscape, uses a 45% smoke; panels with text over photos use 60%, and
+ * small pieces that can sit on a white page (the bar, captions, map controls) use 64%, which
+ * keeps white text above 4.5:1 even over pure white. Where backdrop-filter is
+ * missing, or the visitor asks for less transparency, the fill turns opaque.
  */
 :root {
   --bar-h: 72px;
-  --glass-fill: color-mix(in srgb, var(--st-neutral-0) 72%, transparent);
-  --glass-solid: var(--st-neutral-0);
-  --glass-ink: var(--st-neutral-900);
-  --glass-edge: color-mix(in srgb, var(--st-neutral-0) 55%, transparent);
-  --glass-blur: blur(16px) saturate(180%);
-  --glass-shadow: 0 1px 3px color-mix(in srgb, var(--st-neutral-900) 12%, transparent);
+  --glass-alpha: 60%;
+  --glass-fill: color-mix(in srgb, var(--st-smoke-900) var(--glass-alpha), transparent);
+  --glass-solid: var(--st-smoke-900);
+  --glass-ink: var(--st-neutral-0);
+  --glass-ink-muted: var(--st-neutral-200);
+  --glass-edge: color-mix(in srgb, var(--st-neutral-0) 16%, transparent);
+  --glass-blur: blur(18px);
+  --glass-shadow: none;
   scroll-padding-top: calc(var(--bar-h) + 16px);
 }
 .glass {
+  --glass-fill: color-mix(in srgb, var(--st-smoke-900) var(--glass-alpha), transparent);
   background-color: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow);
   color: var(--glass-ink);
+  /* Text and controls inside read on smoke, whatever the page theme. */
+  --color-ink: var(--glass-ink);
+  --color-ink-muted: var(--glass-ink-muted);
+  --color-ink-inverse: var(--glass-ink);
+  --color-line: var(--glass-edge);
+  --color-brand: var(--st-neutral-0);
+  --color-brand-hover: var(--st-neutral-100);
+  --color-on-brand: var(--st-neutral-900);
+  --color-focus-ring: var(--st-neutral-0);
+}
+.glass a:not([class*='bg-']) {
+  color: inherit;
+}
+/* Small pieces that may float over a white page. */
+.glass-logo,
+.glass-switch,
+.glass-profile,
+.glass-caption {
+  --glass-alpha: 64%;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
@@ -155,6 +176,25 @@
 }
 .glass-caption a {
   color: inherit;
+}
+
+/*
+ * Footer: a nearly full-width, square-cornered smoke panel over the lower part of a landscape.
+ * The photo runs on behind the panel; the panel's top edge is where it turns from sharp to
+ * frosted. The placeholder under it stays dark so the white text keeps its contrast.
+ */
+.site-footer {
+  --color-surface-tint: var(--st-porsuk-700);
+  --color-brand: var(--st-porsuk-200);
+  background-color: var(--st-smoke-900);
+}
+.site-footer__sharp {
+  height: clamp(96px, 16vw, 200px);
+}
+.site-footer__panel {
+  --glass-alpha: 45%;
+  margin: 0 8px 8px;
+  border-radius: var(--radius-xs);
 }
 
 /* The bar floats over the page: no strip behind it, the content passes under the glass. */
@@ -230,6 +270,8 @@
 .glass-switch[data-side='0'] [data-switch='0'],
 .glass-switch[data-side='1'] [data-switch='1'] {
   font-weight: 600;
+  color: var(--st-neutral-900);
+  transition: color var(--switch-time) var(--switch-ease);
 }
 .glass-switch__thumb {
   position: absolute;
@@ -238,8 +280,7 @@
   left: 4px;
   width: calc(50% - 4px);
   border-radius: var(--radius-md);
-  background-color: var(--st-porsuk-50);
-  box-shadow: var(--glass-shadow);
+  background-color: var(--st-neutral-0);
   display: none;
 }
 .glass-switch[data-side] .glass-switch__thumb {
@@ -285,7 +326,7 @@
 /*
  * Porsuk page theme: the whole page in the brand green (Girişimler). Text white, quiet text
  * Porsuk 50 (5.7:1), control edges Porsuk 200 (3.3:1); buttons turn white with green text; the
- * focus ring turns white, as the hand mark does on brand-coloured ground. The glass stays light.
+ * focus ring turns white, as the hand mark does on brand-coloured ground.
  */
 .theme-porsuk {
   --st-surface: var(--st-porsuk-500);

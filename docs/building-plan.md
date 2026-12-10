@@ -743,6 +743,8 @@ Kabul kriteri: açılış bitince masaüstünde üst ortada cam slogan, altında
 
 Açık konu: public_events'te katılım bağlantısı ve yarışma son başvuru tarihi alanı yok; kartlar mevcut alanlarla çıkar. Eklenirse Yönetim etkinlik formu, sync-contract pushEvent ve iki veritabanında yeni sütun gerekir.
 
+Füme buzlu cam (Çağan, 12/10/2026): tüm cam yüzeyler footer referansındaki gibi düz, mat, koyu panel olur; liquid glass mercek, parlak kontur, kabarık kenar ve yansıma yok. Dolgu smoke-900 (#121413, yeni token), footer %45, fotoğraf üstündeki yazılı paneller %60, beyaz sayfaya gelebilen küçük parçalar %64; backdrop-filter blur(18px); yazı beyaz. Footer'ın düzeni ve içeriği aynı kalır: arkasında footer-manzara görseli uzanır, üst bandı net, altında 8 px kenar boşluklu, kareye yakın köşeli panel. Kurallar tasarım sistemi 05 "Cam yüzey".
+
 **Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
 
 ### Aşama 5: Yönetim paneli, Sürüm 2, yonetim deposu

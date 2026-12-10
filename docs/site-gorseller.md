@@ -50,6 +50,7 @@ Başarılı girişimcilerin el izi: el boyaya bandırılır, kâğıda basılır
 | `girisimler-eller` | Girişimler açılışı, kare 2: insan (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir prototip üzerinde çalışan eller, yakın plan |
 | `girisimler-ekip` | Girişimler açılışı, kare 3: ürün (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Ekip ve yaptıkları iş aynı fotoğrafta; açılış bu karede durur ve üst orta kısmı cam balonun arkasında kalır, alt kısmı görünür |
 | `girisimler-harita` | Girişimler, girişim haritası bölümü | 21:9 masaüstü, 4:5 mobil kırpım | 3200 × 1371 | Eskişehir'in üretim ya da girişim ortamından bir kare; altına cam kutuda "Girişimini haritaya ekle" gelir |
+| `footer-manzara` | Her sayfa, footer arkası | 21:9 | 3200 × 1371 | Eskişehir manzarası (gökyüzü, su, yeşil); üst bandı net görünür, altı füme buzlu cam panelin arkasında renk alanlarına döner |
 | `sayfa-etkinlikler` | Etkinlikler sayfa başı | 21:9 | 3200 × 1371 | Etkinlik ya da yarışma anı |
 | `sayfa-yazilar` | Yazılar sayfa başı | 21:9 | 3200 × 1371 | Defter, masa, okuma anı |
 | `sayfa-kurulus` | Kuruluş sayfa başı | 21:9 | 3200 × 1371 | Birlikte bir taslağa bakan iki kişi; eller, kâğıt |

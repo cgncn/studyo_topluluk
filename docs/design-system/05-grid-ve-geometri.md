@@ -32,14 +32,14 @@ Asimetrik düzen, güçlü sol hizalama ve kontrollü kadraj dışına taşan gr
 | `radius-lg` | 12 px | Modal, panel |
 | `radius-full` | 9999 px | Avatar, durum noktası, yuvarlak profil düğmesi |
 
-El izi organik; arayüz geometrisi sade ve işlevsel. Kapsül buton, gradient ve glow yok. Cam efekti (liquid glass) aşağıdaki "Cam yüzey" kurallarıyla kullanılabilir.
+El izi organik; arayüz geometrisi sade ve işlevsel. Kapsül buton, gradient ve glow yok. Cam efekti yalnız aşağıdaki "Cam yüzey" kurallarıyla: füme buzlu cam, liquid glass mercek ve parıltısı yok.
 
 ## Gölge
 
 | Token | Açık tema | Kullanım |
 |---|---|---|
 | `shadow-none` | none | Varsayılan |
-| `shadow-sm` | 0 1px 3px rgba(15,38,41,.08) | Hover kart, cam yüzey |
+| `shadow-sm` | 0 1px 3px rgba(15,38,41,.08) | Hover kart |
 | `shadow-md` | 0 4px 12px rgba(15,38,41,.10) | Popover, menü, toast |
 | `shadow-lg` | 0 12px 32px rgba(15,38,41,.14) | Modal |
 
@@ -49,24 +49,26 @@ Fotoğraflar çerçevesiz ve köşesizdir; sayfa başı görselleri ekran kenar�
 
 ## Cam yüzey
 
-Liquid glass, sayfanın üstünde yüzen öğeler içindir: logo balonu, gezinme anahtarı, yuvarlak profil düğmesi, harita kontrolleri; fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki tek karşılama paneli. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir ve sayfanın üstünde yüzer; içerik camın altından geçer.
+Füme buzlu cam (smoked frosted glass, Çağan 10/12/2026): düz, mat, koyu bir panel. Arkasındaki görüntü devam eder ama ayrıntısı erir; deniz, toprak, gökyüzü yumuşak renk alanlarına döner, arkadaki büyük yazı seçilir ama okunmaz. Paneldeki yazı, logo ve bağlantılar keskin ve beyazdır. Panelin sınırını netten bulanığa geçtiği çizgi tanımlar. Liquid glass'a özgü mercek kırılması, parlak kontur, kabarık kenar, hareketli yansıma ve gölge yok.
+
+Nerede: footer (görselin alt kısmıyla örtüşen, neredeyse tam genişlikte panel); üstte yüzen logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; harita kontrolleri; fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki karşılama ve slogan panelleri. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir; içerik camın altından geçer.
 
 | Özellik | Değer |
 |---|---|
-| Dolgu | Beyaz (`neutral-0`) %72 opak; sayfa teması ne olursa olsun cam açık renktir |
-| Bulanıklık | `backdrop-filter: blur(16px) saturate(180%)` |
-| Kenar | 1 px, beyaz %55 |
-| Gölge | `shadow-sm` |
-| Köşe | Balon ve anahtar `radius-lg`, anahtarın seçili parçası `radius-md`, tek ikonlu düğme `radius-full` |
-| Seçili parça | `porsuk-50` dolgu ve yarı kalın yazı; anahtar telefon anahtarı gibi kayar (320 ms, yumuşak iniş, hafif esneme), sayfa parça yerine oturunca açılır |
-| Metin | Her zaman derin su (`neutral-900`); %72 dolguda saf siyah zemin üstünde bile 7.9:1 |
+| Dolgu | `smoke-900` (#121413). Footer paneli %45, fotoğraf üstündeki yazılı paneller %60, beyaz sayfa üstüne gelebilen küçük parçalar (üst bar, açıklama yazıları, harita kontrolleri) %64 |
+| Bulanıklık | `backdrop-filter: blur(18px)`; yalnız arkadaki görüntüye, yazıya değil |
+| Kenar ve gölge | Yok; panel düz ve mat |
+| Köşe | Footer paneli kareye yakın (`radius-xs`), 8 px kenar boşluğuyla neredeyse tam genişlik. Balon ve anahtar `radius-lg`, seçili parça `radius-md`, tek ikonlu düğme `radius-full` |
+| Metin | Beyaz (`neutral-0`), ikincil yazı `neutral-200`. %64 dolguda saf beyaz zemin üstünde bile 4.5:1 üstü |
+| Seçili parça | Beyaz dolgu, derin su yazı (`neutral-900`); anahtar telefon anahtarı gibi kayar (320 ms, yumuşak iniş, hafif esneme), sayfa parça yerine oturunca açılır |
 | Açıklama yazısı | 12/16 px, 4×10 px iç boşluk, `radius-sm` |
 
-- Cam düz dolgu ve bulanıklıktır: gradient, glow ve parıltı yansıması yok.
-- Kapsül yok: anahtar ve balonlar 12 px köşeli; tam daire yalnız tek ikonlu düğmede.
-- `backdrop-filter` desteklenmiyorsa ya da ziyaretçi `prefers-reduced-transparency: reduce` istiyorsa dolgu opak beyaz olur.
-- `prefers-reduced-motion` altında anahtar kaymaz, sayfa hemen açılır. Sayfa geçişi tarayıcının kendi view transition'ı: anahtar kaydıktan sonra sayfa kısa bir solmayla (`motion-fast`) değişir, cam parçalar yerinde kalır.
-- Porsuk temalı sayfada (Girişimler, sayfanın tamamı marka yeşili) ve koyu temada cam yine açık renktir; metin derin su kalır.
+- Footer'ın arkasında kendi manzara görseli (`footer-manzara`) panelin arkasına kadar uzanır; üst bandı net görünür. Görsel yokken yer tutucu koyu kalır ki beyaz yazı okunsun.
+- Son ayar gerçek görsel üzerinde yapılır: renk değişimi fark edilmeli, ayrıntı erimeli, en küçük bağlantı ilk bakışta okunmalı. Açık bir görselde dolgu artırılır, azaltılmaz.
+- Gradient, glow, parıltı ve kapsül yok; tam daire yalnız tek ikonlu düğmede.
+- `backdrop-filter` desteklenmiyorsa ya da ziyaretçi `prefers-reduced-transparency: reduce` istiyorsa dolgu opak `smoke-900` olur.
+- `prefers-reduced-motion` altında anahtar kaymaz, sayfa hemen açılır. Sayfa geçişi tarayıcının kendi view transition'ı (`motion-fast`), cam parçalar yerinde kalır.
+- Sayfa teması ne olursa olsun cam füme, yazısı beyazdır.
 
 ## Katman sırası
 
