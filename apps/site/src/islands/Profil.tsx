@@ -374,7 +374,7 @@ function Cv() {
         </div>
       ) : (
         <p className="m-0 text-body-m text-ink-muted">
-          CV'ni <a href="/kurulus#kurucu">kurucu başvurusuyla</a> ekleyebilirsin.
+          CV'ni <a href="/girisimler#kurucu">kurucu başvurusuyla</a> ekleyebilirsin.
         </p>
       )}
       {failure && (

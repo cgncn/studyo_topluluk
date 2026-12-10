@@ -51,7 +51,7 @@ function Basvurularim() {
       {rows.length === 0 ? (
         <p className="m-0 text-body-m text-ink-muted">
           Henüz bir fikir ya da kurucu başvurusu göndermedin.{' '}
-          <a href="/kurulus#fikir">Kuruluş sayfasına git</a>.
+          <a href="/girisimler#fikir">Kuruluş bölümüne git</a>.
         </p>
       ) : (
         <ul className="m-0 grid list-none gap-8 p-0">

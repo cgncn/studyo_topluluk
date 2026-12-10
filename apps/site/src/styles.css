@@ -51,21 +51,122 @@
   border-right-color: var(--color-surface-raised);
 }
 
-/* Top bar (task 4B.1): thinner and semi-transparent once the page scrolls. Motion tokens only;
-   they are 0 ms under prefers-reduced-motion. */
-.site-header {
-  background-color: var(--color-surface);
-  transition: background-color var(--st-motion-standard) var(--st-ease);
-}
+/*
+ * Liquid glass (design system 05, "Cam yüzey"). Only on small floating controls: the logo
+ * bubble, the switch and the profile button. A translucent surface fill blurred over the page,
+ * a 1 px edge and the small shadow; no gradient and no glow. Text on glass is always ink: with a
+ * 72% surface fill it stays above 7.9:1 even over pure black. Where backdrop-filter is missing,
+ * or the visitor asks for less transparency, the fill turns opaque.
+ */
 .site-header__bar {
-  min-height: 80px;
-  transition: min-height var(--st-motion-standard) var(--st-ease);
+  min-height: 72px;
 }
-.site-header[data-scrolled='true'] {
-  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+.glass {
+  background-color: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-ink);
 }
-.site-header[data-scrolled='true'] .site-header__bar {
-  min-height: 64px;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--color-surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.glass-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 14px;
+  border-radius: var(--radius-lg);
+  view-transition-name: st-logo;
+}
+@media (max-width: 479.98px) {
+  .glass-logo .logo__word {
+    display: none;
+  }
+}
+.glass-profile {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  view-transition-name: st-profile;
+}
+/* Two equal sides; the thumb sits under the selected one and slides between them. */
+.glass-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  view-transition-name: st-switch;
+}
+.glass-switch__item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.glass-switch[data-side='0'] [data-switch='0'],
+.glass-switch[data-side='1'] [data-switch='1'] {
+  font-weight: 600;
+}
+.glass-switch__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-tint);
+  display: none;
+  transition: transform var(--st-motion-standard) var(--st-ease);
+}
+.glass-switch[data-side] .glass-switch__thumb {
+  display: block;
+  view-transition-name: st-switch-thumb;
+}
+.glass-switch[data-side='1'] .glass-switch__thumb {
+  transform: translateX(100%);
+}
+
+/*
+ * Page changes: the browser's cross-document view transition (no client router, no script).
+ * The page itself only cross-fades briefly; the switch thumb slides; the glass pieces stay put.
+ * Browsers without support simply load the page. Off under prefers-reduced-motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--st-motion-fast);
+  }
+  ::view-transition-group(st-switch-thumb) {
+    animation-duration: var(--st-motion-standard);
+    animation-timing-function: var(--st-ease);
+  }
 }
 
 /*

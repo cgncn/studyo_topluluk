@@ -38,7 +38,6 @@ describe.skipIf(!built)('built site', () => {
       '/kullanim-sartlari/index.html',
       '/etkinlikler/index.html',
       '/etkinlikler/yarismalar/index.html',
-      '/kurulus/index.html',
       '/basvuru/index.html',
       '/basvuru-durumu/index.html',
       '/girisimler/index.html',
@@ -113,15 +112,38 @@ describe.skipIf(!built)('built site', () => {
     return existsSync(join(DIST, file)) && page(file).getElementById(hash) !== null;
   };
 
-  it('has at most three links and Giriş in the top bar, no call-to-action button', () => {
+  it('has the glass top bar: logo bubble, two-way switch, round profile button', () => {
     for (const file of files) {
       const doc = new JSDOM(readFileSync(file, 'utf8')).window.document;
-      const nav = doc.querySelector('nav[aria-label="Ana menü"]');
-      expect(nav?.querySelectorAll('a').length ?? 0).toBeLessThanOrEqual(3);
-      const header = doc.getElementById('site-header');
-      expect(header?.querySelector('a[href="/giris"]')).not.toBeNull();
-      expect(header?.querySelector('a[href="/basvuru"]')).toBeNull();
+      const header = doc.getElementById('site-header')!;
+      const nav = header.querySelector('nav[aria-label="Ana menü"]')!;
+      expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+        '/girisimler',
+        '/etkinlikler',
+      ]);
+      expect(header.querySelector('a.glass-logo[href="/"]')).not.toBeNull();
+      expect(header.querySelector('a.glass-profile[href="/giris"]')).not.toBeNull();
+      expect(header.querySelector('a[href="/basvuru"]')).toBeNull();
     }
+    const side = (rel: string) =>
+      page(rel).querySelector('.glass-switch')?.getAttribute('data-side');
+    expect(side('index.html')).toBe('0');
+    expect(side('girisimler/index.html')).toBe('0');
+    expect(side('etkinlikler/index.html')).toBe('1');
+    expect(side('etkinlikler/yarismalar/index.html')).toBe('1');
+    expect(side('haberler/index.html')).toBeNull();
+  });
+
+  it('merges Kuruluş into Girişimler after the numbers scene', () => {
+    const doc = page('girisimler/index.html');
+    const main = doc.querySelector('main')!;
+    const numbers = main.querySelector('[aria-labelledby="sayilar-baslik"]')!;
+    const founding = main.querySelector('#kurulus')!;
+    expect(founding).not.toBeNull();
+    expect(numbers.compareDocumentPosition(founding) & 4).toBe(4);
+    for (const id of ['kutuphane', 'fikir', 'kurucu'])
+      expect(doc.getElementById(id), id).not.toBeNull();
+    expect(served('/kurulus')).toBe(false);
   });
 
   it('has no broken internal link', () => {
@@ -146,6 +168,7 @@ describe.skipIf(!built)('built site', () => {
       '/destek-talepleri',
       '/girisimler/destek-talepleri',
       '/yarismalar',
+      '/kurulus',
     ]) {
       expect(served(old)).toBe(false);
       for (const from of [old, `${old}/`]) {

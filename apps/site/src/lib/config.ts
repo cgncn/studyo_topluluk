@@ -10,16 +10,29 @@ export interface NavItem {
   href: string;
 }
 
-/** Top bar (task 4B.1): at most three links in the middle, "Giriş" on the right. */
+/**
+ * Top bar (liquid glass redesign): the logo alone in a glass bubble on the left, a two-way glass
+ * switch in the middle, a round glass profile button on the right. Kuruluş lives inside
+ * Girişimler now. On the home page the switch shows Girişimler as the default side.
+ */
 export const NAV: NavItem[] = [
   { label: 'Girişimler', href: '/girisimler' },
   { label: 'Etkinlikler', href: '/etkinlikler' },
-  { label: 'Kuruluş', href: '/kurulus' },
 ];
-export const LOGIN: NavItem = { label: 'Giriş', href: '/giris' };
+/** Switch side that is selected on the home page. */
+export const NAV_DEFAULT = 0;
+/** Round profile button: Giriş for visitors, Profilim once a session is stored in the browser. */
+export const LOGIN: NavItem = { label: 'Giriş yap', href: '/giris' };
+export const PROFILE: NavItem = { label: 'Profilim', href: '/profil' };
+
+/** Index of the switch side for a path, or -1 when the page belongs to neither side. */
+export const navSide = (path: string): number => {
+  if (path === '/') return NAV_DEFAULT;
+  return NAV.findIndex((item) => path === item.href || path.startsWith(`${item.href}/`));
+};
 
 /** Main call to action: home page hero and the call section (sections 1 and 5). */
-export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/kurulus' };
+export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/girisimler#kurulus' };
 
 /** Section tabs: Yarışmalar under Etkinlikler. (Destek talepleri gave way to Kuruluş, 4B.7.) */
 export const SECTION_TABS: Record<string, NavItem[]> = {
@@ -51,8 +64,9 @@ export const FOOTER_ABOUT =
 /** Old addresses and where they went (public/_redirects mirrors this, 301). */
 export const REDIRECTS: [from: string, to: string][] = [
   ['/hakkimizda', '/#biz'],
-  ['/destek-talepleri', '/kurulus'],
-  ['/girisimler/destek-talepleri', '/kurulus'],
+  ['/destek-talepleri', '/girisimler#kurulus'],
+  ['/girisimler/destek-talepleri', '/girisimler#kurulus'],
+  ['/kurulus', '/girisimler#kurulus'],
   ['/yarismalar', '/etkinlikler/yarismalar'],
 ];
 

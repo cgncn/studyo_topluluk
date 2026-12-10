@@ -106,7 +106,7 @@ Kaynak: [Stüdyo Tasarım Sistemi v2.0](https://claude.ai/artifact/ULX2wuxgNrhM4
 
 - **Renk:** zemin beyaz, ana renk Porsuk #0E6466, metin derin su #0F2629, el izi vermilyon #E4472B. Vermilyon yalnız el izi, odak halkası ve sayfada tek grafik vurguda kullanılır; metin, buton, grafik serisi ya da durum rengi olmaz.
 - **Yazı:** başlık Montserrat, gövde Figtree, teknik notasyon IBM Plex Mono. Üçü de OFL 1.1 lisanslı ve siteyle birlikte sunulur.
-- **Ölçü:** 4 px birim, 8 px modül; buton ve input 48 px; kart köşesi 8 px. Kapsül buton, gradient, glow ve cam efekti yok; gölge yalnız hover kart, popover ve modalda.
+- **Ölçü:** 4 px birim, 8 px modül; buton ve input 48 px; kart köşesi 8 px. Kapsül buton, gradient ve glow yok. Cam efekti (liquid glass) yüzen küçük kontrollerde serbest: logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; kurallar tasarım sisteminin 05 "Cam yüzey" bölümünde. Gölge yalnız hover kart, cam yüzey, popover ve modalda.
 - **Erişilebilirlik:** WCAG 2.2 AA; 2 px vermilyon odak halkası; dokunma hedefi en az 44 px; durumlar renk, ikon ve kelimeyle anlatılır.
 - **Tema:** yönetim paneli ve girişim paneli açık ve koyu tema destekler; ana site ilk sürümde yalnız açık temadır, çünkü koyu tema tasarım sisteminde öneri durumunda.
 - **Dil:** "sen" hitabı, emoji yok, başlıklar cümle düzeninde. Türkçe metinlerde "yaratmak", "yaratan", "var etmek" kullanılmaz. Ana slogan "To create is human.", Türkçe karşılığı "İnsan üretir.", kampanya imzası "İlk iz insandan.".
@@ -201,7 +201,7 @@ yonetim/
 - Tarih gösterimi her yerde gün/ay/yıl (DD/MM/YYYY). Sayılar: binlik ayıracı virgül, ondalık nokta.
 - Renk, yazı tipi ve boşluk değerleri yalnızca packages/design-tokens'tan gelir; sabit renk kodu yazma.
 - Tasarım kuralları docs/design-system/ altındadır. Vermilyon (mark) yalnız el izi, odak halkası ve sayfada tek grafik vurgu; metin, buton, grafik serisi ya da durum rengi olmaz.
-- Kapsül buton, gradient, glow, cam efekti ve emoji yok. İkonlar lucide-react.
+- Kapsül buton, gradient, glow ve emoji yok. Cam efekti (liquid glass) yalnız docs/design-system/05 "Cam yüzey" kurallarıyla: yüzen küçük kontroller, metin her zaman ink, desteklenmezse opak dolgu. İkonlar lucide-react.
 - Türkçe arayüz metninde "sen" hitabı; "yaratmak", "yaratan", "var etmek" kullanılmaz. Örnek içerik "örnek" diye işaretlenir.
 - Para birimi sayıdan sonra yazılır: 18,810,000 TL.
 - Veritabanı değişikliği yalnızca supabase/migrations altında yeni bir migration ile yapılır; eski migration düzenlenmez.
@@ -708,6 +708,20 @@ Sahneler: tam ekran sticky sahne; kaydırma ilerlemesi sahne karesini sürer (sc
 ```
 
 Kabul kriteri: ana sayfada yalnızca listelenen dokuz bölüm var; "İlk iz insandan." kaydırmayla renk değiştirip logoya geçiyor; sahneler yer tutucu SVG'lerle kaydırmaya bağlı ileri geri oynuyor, reduced-motion'da durağan; iz duvarı Yönetim'den yayınlanınca sitede görünüyor, izinsiz kayıt yayınlanamıyor; ana sayfada Lighthouse mobil performans 90'ın altına düşmüyor.
+
+**Görev 4B.13: Liquid glass üst bar, Girişimler / Etkinlikler anahtarı, Kuruluş Girişimler'de**
+
+```text
+KARAR (Çağan, 12/10/2026): cam efekti yasağı kalktı; kapsül buton, gradient ve glow yasakları sürüyor. Cam kuralları tasarım sistemi 05 "Cam yüzey" bölümündedir.
+
+Üst bar: arkasında şerit yok, üç yüzen cam parça. Sol üstte yalnız logo, cam bir balonun içinde. Ortada cam anahtar: solda Girişimler, sağda Etkinlikler; siteye girildiğinde (ana sayfa) Girişimler seçili. Sağ üstte tek, yuvarlak cam profil düğmesi: ziyaretçide Giriş, oturum varsa Profilim. Mobil menü kalkar; diğer bağlantılar footer'da.
+
+Akışkanlık: istemci router'ı yok. Sayfa geçişi tarayıcının cross-document view transition'ı (@view-transition); sayfa kısa solar, anahtarın seçili parçası kayar, cam parçalar yerinde kalır. Bağlantılar speculation rules ile üzerine gelince önceden çekilir. prefers-reduced-motion'da geçiş animasyonu yok; backdrop-filter yoksa ya da prefers-reduced-transparency'de dolgu opak.
+
+Kuruluş sayfası Girişimler'e katılır: sayılar sahnesinden hemen sonra Kuruluş bölümü (#kurulus: Açık projeler, Fikrini getir, Kurucu olmak için başvur), ardından girişim haritası. /kurulus 301 ile /girisimler#kurulus'a gider. Formlar ancak sekmeleri açılınca yüklenir.
+```
+
+Kabul kriteri: üst barda yalnız logo balonu, iki seçenekli anahtar ve profil düğmesi var; ana sayfada ve Girişimler'de Girişimler, Etkinlikler ve Yarışmalar'da Etkinlikler seçili; camdaki metin en kötü zeminde AA'yı geçiyor; /kurulus yönlendiriliyor; Lighthouse performans 90'ın altına düşmüyor.
 
 **Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
 

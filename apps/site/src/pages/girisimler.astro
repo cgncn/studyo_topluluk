@@ -1,21 +1,29 @@
 ---
 import EmptyState from '../components/EmptyState.astro';
+import Founding from '../components/Founding.astro';
 import Numbers from '../components/Numbers.astro';
 import Page from '../components/Page.astro';
 import GirisimHaritasi from '../islands/GirisimHaritasi';
 import Base from '../layouts/Base.astro';
 import { SHOWCASE } from '../lib/content';
-import { getCounters, getStartups } from '../lib/data';
+import { getCounters, getLibraryProjects, getStartups } from '../lib/data';
 import { listingHref } from '../lib/startups';
 
-const [startups, counters] = await Promise.all([getStartups(), getCounters()]);
+// Girişimler absorbed the Kuruluş page: numbers scene, then Kuruluş (open projects and the two
+// forms), then the venture map.
+const [startups, counters, projects] = await Promise.all([
+  getStartups(),
+  getCounters(),
+  getLibraryProjects(),
+]);
 ---
 
 <Base
   title="Girişimler"
-  description="Eskişehir'deki girişimlerin haritası: sektör, web sitesi ve iletişim adresi."
+  description="Birlikte kurduğumuz girişimler, ekip aradığımız projeler ve Eskişehir girişim haritası."
 >
   <Numbers rows={counters} />
+  <Founding projects={projects} />
   <Page
     overline="Eskişehir girişim haritası"
     title="Girişimler"

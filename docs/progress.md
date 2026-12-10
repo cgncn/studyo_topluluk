@@ -1,5 +1,13 @@
 # İlerleme kaydı
 
+## Liquid glass üst bar ve Kuruluş'un Girişimler'e taşınması (10/12/2026, Görev 4B.13)
+
+- Cam efekti yasağı kalktı (Çağan, 10/12/2026); kapsül, gradient ve glow yasakları sürüyor. Kurallar `docs/design-system/05-grid-ve-geometri.md` "Cam yüzey".
+- Üst bar: cam logo balonu, ortada Girişimler / Etkinlikler anahtarı (ana sayfada Girişimler seçili), sağda yuvarlak cam profil düğmesi (oturum varsa `/profil`, yoksa `/giris`). Mobil menü kalktı.
+- Sayfa geçişi CSS view transition ile (`styles.css`), bağlantılar speculation rules ile önceden çekiliyor; istemci router'ı yok.
+- Kuruluş bölümü `/girisimler` içinde sayılar sahnesinden sonra (`components/Founding.astro`); `/kurulus` 301 ile `/girisimler#kurulus`. Formlar sekme açılınca yükleniyor (`islands/LazyForm.tsx`), böylece Girişimler'in performansı korunuyor.
+- Yerel Lighthouse (6 sayfa, 3 tur): performans 0.99-1.00, LCP en çok 2,034 ms.
+
 ## Arama ve paylaşım dosyaları (10/12/2026)
 
 - Her sayfada sekme simgesi (`/favicon.png`), telefon simgesi (`/apple-touch-icon.png`) ve varsayılan paylaşım görseli (`/og.png`); hepsi derlemede `packages/ui` el izinden ve `brand` token'ından üretilir (`lib/og.ts`). Girişim sayfaları kendi görselini korur.

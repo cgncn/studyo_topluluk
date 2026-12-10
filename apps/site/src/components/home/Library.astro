@@ -24,7 +24,7 @@ const projects = (await getLibraryProjects()).slice(0, 3);
   {projects.length === 0 ? (
     <EmptyState
       text={LIBRARY.empty}
-      action={{ label: LIBRARY.emptyAction, href: '/kurulus#kurucu' }}
+      action={{ label: LIBRARY.emptyAction, href: '/girisimler#kurucu' }}
       class="content-start desktop:col-span-6 desktop:col-start-7"
     />
   ) : (
@@ -36,7 +36,7 @@ const projects = (await getLibraryProjects()).slice(0, 3);
             <h3 class="m-0 font-display text-h4 text-ink">{p.title}</h3>
             {p.roles.length > 0 && <p class="m-0 text-body-s text-ink">{p.roles.join(' · ')}</p>}
             <p class="m-0">
-              <a href={`/kurulus?proje=${p.id}#kurucu`}>
+              <a href={`/girisimler?proje=${p.id}#kurucu`}>
                 {LIBRARY.join}
                 <span class="sr-only">: {p.title}</span>
               </a>
@@ -45,7 +45,7 @@ const projects = (await getLibraryProjects()).slice(0, 3);
         ))}
       </ul>
       <p class="m-0">
-        <a href="/kurulus#kutuphane">{LIBRARY.all}</a>
+        <a href="/girisimler#kurulus">{LIBRARY.all}</a>
       </p>
     </Reveal>
   )}
