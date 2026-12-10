@@ -56,16 +56,17 @@ function GirisimHaritasi({ startups, compact = false }: Props) {
     const group = layer.current;
     if (!L || !group) return;
     group.clearLayers();
-    const brand = token('--color-brand');
-    const surface = token('--color-surface');
+    // Fixed Porsuk and white, whatever the page theme, so the legend always matches.
+    const green = token('--st-porsuk-500');
+    const white = token('--st-neutral-0');
     for (const s of shown) {
       if (s.lat == null || s.lng == null) continue;
-      // Studio members filled, others outlined; both in brand colour (never the mark colour).
+      // Studio members filled green, others white with a green ring (never the mark colour).
       L.circleMarker([s.lat, s.lng], {
         radius: 9,
-        color: brand,
+        color: s.studio_member ? white : green,
         weight: 2,
-        fillColor: s.studio_member ? brand : surface,
+        fillColor: s.studio_member ? green : white,
         fillOpacity: 1,
       })
         .bindTooltip(s.name)
@@ -83,7 +84,7 @@ function GirisimHaritasi({ startups, compact = false }: Props) {
         ref={mapEl}
         role="region"
         aria-label="Konum haritası"
-        className="h-[320px] w-full rounded-md border border-line"
+        className="st-map h-[360px] w-full"
       />
     );
 
@@ -129,23 +130,20 @@ function GirisimHaritasi({ startups, compact = false }: Props) {
         </p>
       </div>
 
-      <div hidden={view !== 'map'} className="grid gap-8">
+      <div hidden={view !== 'map'} className="relative">
         <div
           ref={mapEl}
           role="region"
           aria-label="Girişim haritası. Aynı bilgiler Liste görünümünde de var."
-          className="h-[480px] w-full rounded-md border border-line"
+          className="st-map h-[520px] w-full"
         />
-        <p className="m-0 flex flex-wrap gap-16 text-caption text-ink-muted">
+        <p className="glass glass-caption absolute bottom-12 left-12 z-[500] m-0 gap-16">
           <span className="flex items-center gap-8">
-            <span aria-hidden="true" className="inline-block h-12 w-12 rounded-full bg-brand" />
+            <span aria-hidden="true" className="st-map__dot st-map__dot--member" />
             Stüdyo üyesi
           </span>
           <span className="flex items-center gap-8">
-            <span
-              aria-hidden="true"
-              className="inline-block h-12 w-12 rounded-full border-2 border-brand bg-surface"
-            />
+            <span aria-hidden="true" className="st-map__dot" />
             Diğer girişimler
           </span>
         </p>

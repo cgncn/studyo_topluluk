@@ -1,6 +1,6 @@
 ---
 /**
- * Home page, section 8: Açık projeler. Up to three projects looking for a team (the Kuruluş
+ * Home page, section 8: Açık çağrılar. Up to three projects looking for a team (the Kuruluş
  * library, published from Yönetim); with none, the designed empty state links to the founder
  * form.
  */
@@ -24,7 +24,7 @@ const projects = (await getLibraryProjects()).slice(0, 3);
   {projects.length === 0 ? (
     <EmptyState
       text={LIBRARY.empty}
-      action={{ label: LIBRARY.emptyAction, href: '/kurulus#kurucu' }}
+      action={{ label: LIBRARY.emptyAction, href: '/kurucu-basvurusu' }}
       class="content-start desktop:col-span-6 desktop:col-start-7"
     />
   ) : (
@@ -36,7 +36,7 @@ const projects = (await getLibraryProjects()).slice(0, 3);
             <h3 class="m-0 font-display text-h4 text-ink">{p.title}</h3>
             {p.roles.length > 0 && <p class="m-0 text-body-s text-ink">{p.roles.join(' · ')}</p>}
             <p class="m-0">
-              <a href={`/kurulus?proje=${p.id}#kurucu`}>
+              <a href={`/kurucu-basvurusu?proje=${p.id}`}>
                 {LIBRARY.join}
                 <span class="sr-only">: {p.title}</span>
               </a>
@@ -45,7 +45,7 @@ const projects = (await getLibraryProjects()).slice(0, 3);
         ))}
       </ul>
       <p class="m-0">
-        <a href="/kurulus#kutuphane">{LIBRARY.all}</a>
+        <a href="/acik-cagrilar">{LIBRARY.all}</a>
       </p>
     </Reveal>
   )}

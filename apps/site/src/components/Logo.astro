@@ -19,7 +19,10 @@ const width =
 ---
 
 <span
-  class:list={['inline-flex items-center gap-12', tone === 'white' ? 'text-on-brand' : 'text-ink']}
+  class:list={[
+    'inline-flex items-center gap-12',
+    tone === 'white' ? 'text-ink-inverse' : 'text-ink',
+  ]}
 >
   <img
     src={image.src}
@@ -31,7 +34,7 @@ const width =
     style={`height:${size}px`}
   />
   <span
-    class="font-display font-bold leading-none tracking-[0.32em]"
+    class="logo__word font-display font-bold leading-none tracking-[0.32em]"
     style={`font-size:${Math.round(size * 0.6)}px`}
   >
     stüdyo.

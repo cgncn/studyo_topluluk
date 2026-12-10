@@ -1,0 +1,63 @@
+---
+/**
+ * Açık çağrılar (renamed from Açık projeler, 10/12/2026): projects the Stüdyo is working on that
+ * look for founders or teammates, from public_library_projects. "Bu ekibe katıl" opens the
+ * founder application with the project ticked.
+ */
+import EmptyState from '../components/EmptyState.astro';
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+import { FOUNDING } from '../lib/content';
+import { getLibraryProjects } from '../lib/data';
+
+const projects = await getLibraryProjects();
+const form = FOUNDING.founder.form;
+---
+
+<Base theme="porsuk" title="Açık çağrılar" description={FOUNDING.library.text}>
+  <Page overline="Girişimler" title="Açık çağrılar" lead={FOUNDING.library.lead} wide>
+    {projects.length === 0 ? (
+      <EmptyState
+        text={FOUNDING.library.empty}
+        action={{ label: FOUNDING.library.emptyAction, href: form }}
+      />
+    ) : (
+      <ul class="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2 desktop:grid-cols-3">
+        {projects.map((p) => (
+          <li class="grid content-start gap-12 rounded-lg bg-surface-raised p-24">
+            {(p.sector || p.stage) && (
+              <p class="m-0 flex flex-wrap gap-8 text-label text-ink-muted">
+                {p.sector && <span>{p.sector}</span>}
+                {p.stage && <span>{p.stage}</span>}
+              </p>
+            )}
+            <h2 class="m-0 font-display text-h4 text-ink">{p.title}</h2>
+            {p.summary && <p class="m-0 text-body-m text-ink-muted">{p.summary}</p>}
+            {p.roles.length > 0 && (
+              <p class="m-0 text-body-s text-ink">
+                <span class="sr-only">Aranan roller: </span>
+                {p.roles.join(' · ')}
+              </p>
+            )}
+            {p.source_url && (
+              <p class="m-0 text-body-s">
+                <a href={p.source_url} rel="noopener" target="_blank">
+                  Kaynak liste
+                </a>
+              </p>
+            )}
+            <p class="m-0">
+              <a
+                href={`${form}?proje=${p.id}`}
+                class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
+              >
+                {FOUNDING.library.join}
+                <span class="sr-only">: {p.title}</span>
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Page>
+</Base>

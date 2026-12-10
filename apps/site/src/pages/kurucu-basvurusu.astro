@@ -1,0 +1,28 @@
+---
+/**
+ * Kurucu başvurusu on its own page (4B.14). Reached from the profile's "Kurucu başvurusuna devam
+ * et" button and from "Bu ekibe katıl" on Açık çağrılar (?proje=<id> ticks that project).
+ */
+import Page from '../components/Page.astro';
+import LazyForm from '../islands/LazyForm';
+import Base from '../layouts/Base.astro';
+import { FOUNDING } from '../lib/content';
+import { getLibraryProjects } from '../lib/data';
+
+const projects = (await getLibraryProjects()).map((p) => ({ id: p.id, title: p.title }));
+---
+
+<Base theme="porsuk" title="Kurucu başvurusu" description={FOUNDING.founder.text}>
+  <Page overline="Girişimler" title={FOUNDING.founder.tab} lead={FOUNDING.founder.lead}>
+    <LazyForm
+      client:load
+      form="kurucu"
+      projects={projects}
+      note={FOUNDING.founder.note}
+      submit={FOUNDING.founder.submit}
+    />
+    <noscript>
+      <p class="m-0">Form için JavaScript gerekir.</p>
+    </noscript>
+  </Page>
+</Base>

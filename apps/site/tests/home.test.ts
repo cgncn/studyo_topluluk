@@ -11,7 +11,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CTA } from '../src/lib/config';
 import { CALL, MANIFESTO, SCENES } from '../src/lib/content';
-import { METRICS } from '../src/lib/numbers';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
 const INDEX = join(DIST, 'index.html');
@@ -99,14 +98,39 @@ describe.skipIf(!existsSync(INDEX))('home page', () => {
 describe.skipIf(!existsSync(STARTUPS))('Girişimler page', () => {
   const doc = load(STARTUPS);
 
-  it('opens with the numbers scene, Proje first, call sentence under the threshold', () => {
-    const panels = [...doc.querySelectorAll('[data-pin-step]')];
-    expect(panels).toHaveLength(4);
-    expect(panels[0]!.textContent).toContain('Proje');
-    for (const p of panels) {
-      const value = p.querySelector('[data-countup]');
-      const call = METRICS.find((m) => p.textContent!.includes(m.call));
-      expect(Boolean(value) !== Boolean(call)).toBe(true);
-    }
+  it('opens on one slogan in a glass bubble over three photos, then the three paths', () => {
+    const intro = doc.querySelector('[data-intro]')!;
+    expect(intro.querySelector('h1')!.textContent).toBe('İlk izi sen bırak.Birlikte kuralım.');
+    expect(intro.querySelectorAll('[data-slide]')).toHaveLength(3);
+    expect(intro.querySelector('.intro__glass.glass')).not.toBeNull();
+    expect(doc.querySelector('[data-pin-step]')).toBeNull();
+    const cards = [...doc.querySelectorAll('#kurulus li')];
+    expect(cards.map((c) => c.querySelector('h3')!.textContent)).toEqual([
+      'Açık çağrılar',
+      'Fikrini getir',
+      'Kurucu olmak için başvur',
+    ]);
+    expect(cards.map((c) => c.querySelector('a')!.textContent!.trim())).toEqual([
+      'Çağrıları incele',
+      'Fikrimi paylaş',
+      'Kurucu olarak başvur',
+    ]);
+    expect(cards.map((c) => c.querySelector('a')!.getAttribute('data-auth-href'))).toEqual([
+      '/acik-cagrilar',
+      '/fikrini-getir',
+      '/profil?devam=kurucu',
+    ]);
+    // Signed out, every button goes to the account screen and keeps its target.
+    expect(cards[1]!.querySelector('a')!.getAttribute('href')).toBe(
+      '/giris?kayit=1&next=%2Ffikrini-getir',
+    );
+    expect(intro.compareDocumentPosition(doc.querySelector('#kurulus')!) & 4).toBe(4);
+  });
+
+  it('gives the map its own photo with the add button in a glass box', () => {
+    const map = doc.querySelector('#harita')!;
+    const add = map.querySelector('.glass a')!;
+    expect(add.textContent!.trim()).toBe('Girişimini haritaya ekle');
+    expect(add.getAttribute('href')).toBe('/girisimler/kayit?islem=add');
   });
 });

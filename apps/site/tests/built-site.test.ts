@@ -38,11 +38,13 @@ describe.skipIf(!built)('built site', () => {
       '/kullanim-sartlari/index.html',
       '/etkinlikler/index.html',
       '/etkinlikler/yarismalar/index.html',
-      '/kurulus/index.html',
       '/basvuru/index.html',
       '/basvuru-durumu/index.html',
       '/girisimler/index.html',
       '/girisimler/kayit/index.html',
+      '/acik-cagrilar/index.html',
+      '/fikrini-getir/index.html',
+      '/kurucu-basvurusu/index.html',
       '/acik-veri/index.html',
       '/acik-kaynak/index.html',
       '/giris/index.html',
@@ -113,15 +115,53 @@ describe.skipIf(!built)('built site', () => {
     return existsSync(join(DIST, file)) && page(file).getElementById(hash) !== null;
   };
 
-  it('has at most three links and Giriş in the top bar, no call-to-action button', () => {
+  it('has the glass top bar: logo bubble, two-way switch, round profile button', () => {
     for (const file of files) {
       const doc = new JSDOM(readFileSync(file, 'utf8')).window.document;
-      const nav = doc.querySelector('nav[aria-label="Ana menü"]');
-      expect(nav?.querySelectorAll('a').length ?? 0).toBeLessThanOrEqual(3);
-      const header = doc.getElementById('site-header');
-      expect(header?.querySelector('a[href="/giris"]')).not.toBeNull();
-      expect(header?.querySelector('a[href="/basvuru"]')).toBeNull();
+      const header = doc.getElementById('site-header')!;
+      const nav = header.querySelector('nav[aria-label="Ana menü"]')!;
+      expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+        '/girisimler',
+        '/etkinlikler',
+      ]);
+      expect(header.querySelector('a.glass-logo[href="/"]')).not.toBeNull();
+      expect(header.querySelector('a.glass-profile[href="/giris"]')).not.toBeNull();
+      expect(header.querySelector('a[href="/basvuru"]')).toBeNull();
     }
+    const side = (rel: string) =>
+      page(rel).querySelector('.glass-switch')?.getAttribute('data-side');
+    expect(side('index.html')).toBe('0');
+    expect(side('girisimler/index.html')).toBe('0');
+    expect(side('etkinlikler/index.html')).toBe('1');
+    expect(side('etkinlikler/yarismalar/index.html')).toBe('1');
+    expect(side('haberler/index.html')).toBeNull();
+  });
+
+  it('merges Kuruluş into Girişimler and gives each path its own page', () => {
+    const doc = page('girisimler/index.html');
+    expect(doc.querySelector('main #kurulus')).not.toBeNull();
+    for (const id of ['kutuphane', 'fikir', 'kurucu'])
+      expect(doc.getElementById(id), id).not.toBeNull();
+    expect(served('/kurulus')).toBe(false);
+    expect(page('acik-cagrilar/index.html').querySelector('h1')!.textContent).toBe('Açık çağrılar');
+    expect(page('fikrini-getir/index.html').querySelector('h1')!.textContent).toBe('Fikrini getir');
+    expect(page('kurucu-basvurusu/index.html').querySelector('h1')).not.toBeNull();
+    expect(
+      page('acik-cagrilar/index.html').querySelector('nav.glass-switch')!.getAttribute('data-side'),
+    ).toBe('0');
+  });
+
+  it('shows events and competitions side by side, no tabs, subscribe box beside', () => {
+    const doc = page('etkinlikler/index.html');
+    expect(doc.querySelector('[role="tablist"]')).toBeNull();
+    expect(doc.getElementById('etkinlik-baslik')!.textContent).toBe('Yaklaşan etkinlikler');
+    expect(doc.getElementById('yarisma-baslik')!.textContent!.trim()).toBe('Yarışmalar');
+    expect(doc.querySelector('aside a[href="/events.ics"]')).not.toBeNull();
+  });
+
+  it('calls it Açık çağrılar everywhere a visitor reads it', () => {
+    for (const f of htmlFiles(DIST))
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/[Aa]çık projeler/);
   });
 
   it('has no broken internal link', () => {
@@ -146,6 +186,7 @@ describe.skipIf(!built)('built site', () => {
       '/destek-talepleri',
       '/girisimler/destek-talepleri',
       '/yarismalar',
+      '/kurulus',
     ]) {
       expect(served(old)).toBe(false);
       for (const from of [old, `${old}/`]) {

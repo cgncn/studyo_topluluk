@@ -7,6 +7,7 @@ import {
   FOOTER_SIGNATURE,
   SOCIAL,
 } from '../lib/config';
+import ArtSlot from './ArtSlot.astro';
 import Logo from './Logo.astro';
 const year = new Date().getFullYear();
 const corporate = ANGEL_SITE_URL
@@ -15,34 +16,24 @@ const corporate = ANGEL_SITE_URL
 const linkClass = 'inline-flex min-h-[44px] items-center text-ink-inverse';
 ---
 
-<footer class="bg-surface-inverse text-ink-inverse">
-  <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:grid-cols-2 tablet:px-40 desktop:grid-cols-12 desktop:px-64">
-    <div class="grid content-start gap-16 desktop:col-span-5">
-      <Logo tone="white" size={32} />
-      <p class="m-0 max-w-[420px] text-body-m">{FOOTER_ABOUT}</p>
-      <p class="m-0 font-display text-h3">{FOOTER_SIGNATURE}</p>
-    </div>
-    <nav aria-labelledby="footer-kurumsal" class="desktop:col-span-3">
-      <h2 id="footer-kurumsal" class="m-0 mb-8 text-overline uppercase">
-        Kurumsal
-      </h2>
-      <ul class="m-0 grid list-none gap-4 p-0">
-        {corporate.map((l) => (
-          <li>
-            <a href={l.href} class={linkClass}>
-              {l.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <div class="grid content-start gap-24 desktop:col-span-4">
-      <nav aria-labelledby="footer-yasal">
-        <h2 id="footer-yasal" class="m-0 mb-8 text-overline uppercase">
-          Yasal
+<footer class="site-footer relative isolate">
+  <div class="absolute inset-0 -z-10">
+    <ArtSlot name="footer-manzara" alt="Eskişehir manzarası" fill sizes="100vw" focus="50% 40%" />
+  </div>
+  <div class="site-footer__sharp" aria-hidden="true"></div>
+  <div class="site-footer__panel glass">
+    <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:grid-cols-2 tablet:px-40 desktop:grid-cols-12 desktop:px-64">
+      <div class="grid content-start gap-16 desktop:col-span-5">
+        <Logo tone="white" size={32} />
+        <p class="m-0 max-w-[420px] text-body-m">{FOOTER_ABOUT}</p>
+        <p class="m-0 font-display text-h3">{FOOTER_SIGNATURE}</p>
+      </div>
+      <nav aria-labelledby="footer-kurumsal" class="desktop:col-span-3">
+        <h2 id="footer-kurumsal" class="m-0 mb-8 text-overline uppercase">
+          Kurumsal
         </h2>
         <ul class="m-0 grid list-none gap-4 p-0">
-          {FOOTER_LEGAL.map((l) => (
+          {corporate.map((l) => (
             <li>
               <a href={l.href} class={linkClass}>
                 {l.label}
@@ -51,15 +42,31 @@ const linkClass = 'inline-flex min-h-[44px] items-center text-ink-inverse';
           ))}
         </ul>
       </nav>
-      <nav aria-labelledby="footer-sosyal">
-        <h2 id="footer-sosyal" class="m-0 mb-8 text-overline uppercase">
-          Sosyal medya
-        </h2>
-        <a href={SOCIAL.href} class={linkClass}>
-          {SOCIAL.label}
-        </a>
-      </nav>
-      <p class="m-0 text-body-s">Kaynak kodu açık, verisi açık. © {year} Stüdyo</p>
+      <div class="grid content-start gap-24 desktop:col-span-4">
+        <nav aria-labelledby="footer-yasal">
+          <h2 id="footer-yasal" class="m-0 mb-8 text-overline uppercase">
+            Yasal
+          </h2>
+          <ul class="m-0 grid list-none gap-4 p-0">
+            {FOOTER_LEGAL.map((l) => (
+              <li>
+                <a href={l.href} class={linkClass}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-sosyal">
+          <h2 id="footer-sosyal" class="m-0 mb-8 text-overline uppercase">
+            Sosyal medya
+          </h2>
+          <a href={SOCIAL.href} class={linkClass}>
+            {SOCIAL.label}
+          </a>
+        </nav>
+        <p class="m-0 text-body-s">Kaynak kodu açık, verisi açık. © {year} Stüdyo</p>
+      </div>
     </div>
   </div>
 </footer>

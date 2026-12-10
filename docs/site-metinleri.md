@@ -105,11 +105,11 @@ Boş alan gösterilmez. Değerleme, yatırım turu ve hisse oranı gösterilmez.
 
 ---
 
-## 8. Açık projeler
+## 8. Açık çağrılar
 
 **Başlık:** Ekip aradığımız projeler
 **Kart düğmesi:** Bu ekibe katıl
-**Bağlantı:** Tüm açık projeler
+**Bağlantı:** Tüm açık çağrılar
 **Boş durum:** İlk projeler hazırlanıyor. Kurucu profilini şimdiden gönder, ilk sen haberdar ol.
 
 ---
@@ -188,7 +188,7 @@ Alt satır: "Son güncelleme: DD/MM/YYYY"
 **Sayfa başlığı:** Seni yalnız bırakmıyoruz. Ortağın oluyoruz.
 **Alt cümle:** Fikri birlikte projelendiriyor, ekibi birlikte kuruyor, girişimin ortağı oluyoruz. [Nasıl kuruyoruz?](/#nasil)
 
-**Sekme 1: Açık projeler**
+**Kart 1: Açık çağrılar** (10/12/2026: sekmeler yerine üç kart, Görev 4B.14)
 Projelendirdiğimiz ve kurucu ekibini aradığımız girişimler.
 Kart düğmesi: Bu ekibe katıl
 Boş durum: İlk projeler hazırlanıyor. Kurucu profilini şimdiden gönder, ilk sen haberdar ol.
@@ -199,7 +199,7 @@ Not satırı: Gönderdiğin fikir gizli tutulur. Ayrıntılar kullanım şartlar
 Düğme: Fikrimi gönder
 
 **Sekme 3: Kurucu olmak için başvur**
-Kendi fikrin olmasa da olur. Becerini, CV'ni ve işlerini bize gönder; açık projelere uygun ekibi kurarken seni arayalım.
+Kendi fikrin olmasa da olur. Becerini, CV'ni ve işlerini bize gönder; açık çağrılara uygun ekibi kurarken seni arayalım.
 Not satırı: Profilin ve başvurun herkese açık görünmez; yalnızca Stüdyo ekibi görür.
 Düğme: Başvurumu gönder
 
@@ -212,7 +212,7 @@ Düğme: Başvurumu gönder
 | Girişimler | Haritaya ilk girişimler ekleniyor. Eskişehir merkezli bir girişimin varsa listede yerini al. | Girişimini ekle |
 | Etkinlikler | Takvim hazırlanıyor. İlk etkinlik duyurulduğunda ilk sen öğren. | Takvime abone ol |
 | Yazılar | İlk yazılar yolda. | Bizi takip et |
-| Açık projeler | İlk projeler hazırlanıyor. | Kurucu profilini gönder |
+| Açık çağrılar | Şu an açık çağrı yok. | Kurucu profilini gönder |
 | İz duvarı | Duvardaki ilk iz senin olabilir. | Gel, beraber kuralım |
 
 ---

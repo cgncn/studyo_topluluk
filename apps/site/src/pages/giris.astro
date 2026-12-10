@@ -1,5 +1,10 @@
 ---
-/** Single sign-in (task 4B.8): one window for members, founders and startups alike. */
+/**
+ * Single sign-in (task 4B.8): one window for members, founders and startups alike. Opened from a
+ * Girişimler card (?kayit=1&next=<target>) it reads "Hesap oluştur" and offers "Giriş yap" for
+ * members; either way the target is kept (lib/next.ts) and the profile opens it once the account
+ * is ready. An account is created on first sign-in, so both choices use the same buttons.
+ */
 import Giris from '../islands/Giris';
 import Base from '../layouts/Base.astro';
 import { SIGN_IN } from '../lib/signin';
@@ -8,8 +13,61 @@ import { SIGN_IN } from '../lib/signin';
 <Base title="Giriş" description="Google, LinkedIn, GitHub ya da e-posta bağlantısıyla giriş.">
   <section class="mx-auto grid w-full max-w-[560px] px-24 py-64 desktop:py-96">
     <div class="grid gap-24 rounded-md border border-line bg-surface p-24 tablet:p-40">
-      <h1 class="m-0 font-display text-h2 text-ink">{SIGN_IN.title}</h1>
+      <div class="grid gap-8">
+        <h1
+          id="giris-baslik"
+          class="m-0 font-display text-h2 text-ink"
+          data-signup={SIGN_IN.signupTitle}
+        >
+          {SIGN_IN.title}
+        </h1>
+        <p id="giris-sonra" class="m-0 text-body-s text-ink-muted" hidden>
+          {SIGN_IN.nextNote}
+        </p>
+      </div>
       <Giris client:load />
+      <p id="giris-gecis" class="m-0 text-body-s text-ink" hidden>
+        <span data-signup-text={SIGN_IN.haveAccount} data-signin-text={SIGN_IN.noAccount}></span>{' '}
+        <a
+          href="/giris"
+          data-signup-text={SIGN_IN.signIn}
+          data-signin-text={SIGN_IN.signUp}
+          class="font-semibold"
+        >
+          {SIGN_IN.signIn}
+        </a>
+      </p>
     </div>
   </section>
 </Base>
+
+<script is:inline>
+  // Before the first paint: title and the "Giriş yap / Hesap oluştur" switch follow ?kayit=1.
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const next = q.get('next');
+    const signup = q.get('kayit') === '1';
+    const h1 = document.getElementById('giris-baslik');
+    if (signup) h1.textContent = h1.dataset.signup;
+    if (next) document.getElementById('giris-sonra').hidden = false;
+    if (!next && !signup) return;
+    const sw = document.getElementById('giris-gecis');
+    const mode = signup ? 'signupText' : 'signinText';
+    for (const el of sw.querySelectorAll('[data-signup-text]')) el.textContent = el.dataset[mode];
+    const to = new URLSearchParams(next ? { next } : {});
+    if (!signup) to.set('kayit', '1');
+    sw.querySelector('a').href = `/giris?${to}`;
+    sw.hidden = false;
+  })();
+</script>
+
+<script>
+  import { hasSession, rememberNext } from '../lib/next';
+
+  // Keep the target through the OAuth round trip or the e-mail link; a signed-in visitor goes on.
+  const next = new URLSearchParams(location.search).get('next');
+  if (next) {
+    rememberNext(localStorage, next);
+    if (hasSession(localStorage)) location.replace('/profil');
+  }
+</script>

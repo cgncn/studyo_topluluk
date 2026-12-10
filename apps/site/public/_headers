@@ -1,0 +1,4 @@
+# Cloudflare Pages response headers. Built assets carry a content hash in their name, so the
+# browser may keep them for a year without asking again; pages themselves are always revalidated.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

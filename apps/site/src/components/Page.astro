@@ -30,8 +30,8 @@ const { overline, title, lead, placeholder = false, art, wide = false } = Astro.
     )}
   </header>
   {art && (
-    <div class="desktop:col-span-12">
-      <ArtSlot name={art} alt="" eager sizes="(min-width: 1440px) 1312px, 100vw" />
+    <div class="bleed desktop:col-span-12">
+      <ArtSlot name={art} alt="" eager sizes="100vw" class="rounded-none" />
     </div>
   )}
   <div

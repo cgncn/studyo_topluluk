@@ -1,0 +1,196 @@
+---
+/**
+ * Girişimler opening (10/12/2026). A visitor walks into a workshop: three full-screen photos
+ * (place, hands, the team with what they made) cross-fade in about two seconds behind one glass
+ * bubble with the slogan, at the left middle. On the third photo the movement stops, the photo
+ * area shortens and the same bubble widens and moves to the top centre (about a quarter of the
+ * screen high), while the page scrolls down only a little, so the partnership heading and the
+ * three cards come into view under the photo.
+ *
+ * The settled layout is the plain CSS; the inline script below sets the starting state before
+ * the first paint, only when motion is allowed, the page is at the top, and this is not a back
+ * or forward visit or a second visit in the same tab. Everything moves with transform and
+ * clip-path, so nothing below shifts. Any scroll, key or touch by the visitor settles it at once.
+ */
+import ArtSlot from './ArtSlot.astro';
+import { VENTURES_INTRO } from '../lib/content';
+
+const { slogan, slides } = VENTURES_INTRO;
+---
+
+<section class="intro" data-intro aria-labelledby="intro-slogan">
+  <div class="intro__media">
+    {slides.map((s, i) => (
+      <div class="intro__slide" data-slide={i}>
+        <ArtSlot name={s.art} alt={s.alt} fill eager sizes="100vw" />
+      </div>
+    ))}
+  </div>
+  <div class="intro__glass glass" aria-hidden="true"></div>
+  <h1 id="intro-slogan" class="intro__slogan font-display text-display-l">
+    {slogan.map((line) => (
+      <span class="block">{line}</span>
+    ))}
+  </h1>
+</section>
+<script is:inline>
+  (() => {
+    const el = document.querySelector('[data-intro]');
+    if (!el) return;
+    const nav = performance.getEntriesByType('navigation')[0];
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('st-intro') === '1';
+      sessionStorage.setItem('st-intro', '1');
+    } catch {
+      // storage blocked: play the opening
+    }
+    if (
+      seen ||
+      (nav && nav.type === 'back_forward') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.scrollY > 0 ||
+      location.hash
+    )
+      return;
+    const glass = el.querySelector('.intro__glass');
+    const text = el.querySelector('.intro__slogan');
+    const wide = innerWidth >= 768;
+    const pad = { x: wide ? 40 : 24, y: wide ? 32 : 20 };
+    const left = wide ? 64 : 16;
+    const w = text.offsetWidth + 2 * pad.x;
+    const h = text.offsetHeight + 2 * pad.y;
+    const sx = left;
+    const sy = innerHeight / 2 - h / 2;
+    const gx = glass.offsetLeft;
+    const gy = glass.offsetTop;
+    const ix = Math.max(0, (glass.offsetWidth - w) / 2);
+    const iy = Math.max(0, (glass.offsetHeight - h) / 2);
+    const s = el.style;
+    s.setProperty('--g-dx', `${sx - (gx + ix)}px`);
+    s.setProperty('--g-dy', `${sy - (gy + iy)}px`);
+    s.setProperty('--g-ix', `${ix}px`);
+    s.setProperty('--g-iy', `${iy}px`);
+    s.setProperty('--t-dx', `${sx + w / 2 - (gx + glass.offsetWidth / 2)}px`);
+    s.setProperty('--t-dy', `${sy + h / 2 - (gy + glass.offsetHeight / 2)}px`);
+    el.querySelector('[data-slide="0"]').dataset.on = '';
+    el.dataset.intro = 'start';
+  })();
+</script>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-intro="start"]');
+  if (el) {
+    const slides = [...el.querySelectorAll<HTMLElement>('[data-slide]')];
+    const timers: number[] = [];
+    let done = false;
+    const stop = () => {
+      for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'scroll'])
+        removeEventListener(e, interrupt);
+    };
+    const settle = (instant: boolean) => {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      for (const s of slides) s.dataset.on = '';
+      if (instant) el.dataset.instant = '';
+      el.dataset.intro = 'done';
+      if (!instant && window.scrollY === 0) window.scrollTo({ top: 48, behavior: 'smooth' });
+      stop();
+    };
+    // The visitor takes over: settle in place and never scroll for them.
+    function interrupt() {
+      settle(true);
+    }
+    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'scroll'])
+      addEventListener(e, interrupt, { passive: true });
+    timers.push(window.setTimeout(() => (slides[1]!.dataset.on = ''), 650));
+    timers.push(window.setTimeout(() => (slides[2]!.dataset.on = ''), 1300));
+    timers.push(window.setTimeout(() => settle(false), 2100));
+    addEventListener('pagehide', () => settle(true), { once: true });
+  }
+</script>
+
+<style>
+  .intro {
+    /* the settle scrolls the page by --nudge, so the box ends just under the bar */
+    --nudge: 48px;
+    --side: 16px;
+    --box-top: calc(var(--bar-h) + 12px + var(--nudge));
+    --box-h: max(25svh, 176px);
+    --intro-h: calc(max(420px, 52svh) + var(--nudge));
+    --move: 900ms;
+    position: relative;
+    z-index: 1;
+    height: var(--intro-h);
+  }
+  @media (min-width: 768px) {
+    .intro {
+      --side: max(40px, calc(50% - 480px));
+      --box-top: calc(var(--bar-h) + 16px + var(--nudge));
+      --intro-h: calc(max(520px, 58svh) + var(--nudge));
+    }
+  }
+  /* The photos stay a full screen high; the clip shows only the settled height. */
+  .intro__media {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    overflow: hidden;
+    clip-path: inset(0 0 calc(100svh - var(--intro-h)) 0);
+  }
+  .intro__slide {
+    position: absolute;
+    inset: 0;
+  }
+  .intro__glass {
+    position: absolute;
+    top: var(--box-top);
+    left: var(--side);
+    right: var(--side);
+    height: var(--box-h);
+    border-radius: var(--radius-lg);
+    clip-path: inset(0 round var(--radius-lg));
+  }
+  .intro__slogan {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--box-top) + var(--box-h) / 2);
+    translate: -50% -50%;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--side) - 48px);
+    margin: 0;
+    text-align: center;
+    color: var(--glass-ink);
+  }
+
+  /* Starting state, set by the inline script only when motion is allowed. */
+  .intro[data-intro='start'] .intro__media {
+    clip-path: inset(0 0 0 0);
+  }
+  .intro[data-intro='start'] .intro__glass {
+    transform: translate(var(--g-dx), var(--g-dy));
+    clip-path: inset(var(--g-iy) var(--g-ix) round var(--radius-lg));
+  }
+  .intro[data-intro='start'] .intro__slogan {
+    transform: translate(var(--t-dx), var(--t-dy));
+  }
+  .intro[data-intro='start'] .intro__slide:not([data-on]) {
+    visibility: hidden;
+  }
+  .intro[data-intro='start'] .intro__slide[data-on]:not([data-slide='0']) {
+    animation: intro-fade var(--st-motion-standard) var(--st-ease) both;
+  }
+  .intro[data-intro='done']:not([data-instant]) .intro__media,
+  .intro[data-intro='done']:not([data-instant]) .intro__glass,
+  .intro[data-intro='done']:not([data-instant]) .intro__slogan {
+    transition:
+      clip-path var(--move) var(--st-ease),
+      transform var(--move) var(--st-ease);
+  }
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

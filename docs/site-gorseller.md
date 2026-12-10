@@ -46,6 +46,11 @@ Başarılı girişimcilerin el izi: el boyaya bandırılır, kâğıda basılır
 | --- | --- | --- | --- | --- |
 | `hero-eskisehir` | Ana sayfa, karşılama (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Eskişehir'den geniş, sade, koyu alanlı bir kare; üzerine "Bir iz bırak." gelecek. Bunun yerine el izi logosu üzerinde sade zemin de olabilir |
 | `sayfa-girisimler` | Girişimler sayfa başı | 21:9 | 3200 × 1371 | Çalışan bir ekip ya da ürün yakın planı |
+| `girisimler-atolye` | Girişimler açılışı, kare 1: mekân (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir atölyenin geniş planı; sol orta bölge sade olsun, cam slogan balonu oraya gelir |
+| `girisimler-eller` | Girişimler açılışı, kare 2: insan (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir prototip üzerinde çalışan eller, yakın plan |
+| `girisimler-ekip` | Girişimler açılışı, kare 3: ürün (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Ekip ve yaptıkları iş aynı fotoğrafta; açılış bu karede durur ve üst orta kısmı cam balonun arkasında kalır, alt kısmı görünür |
+| `girisimler-harita` | Girişimler, girişim haritası bölümü | 21:9 masaüstü, 4:5 mobil kırpım | 3200 × 1371 | Eskişehir'in üretim ya da girişim ortamından bir kare; altına cam kutuda "Girişimini haritaya ekle" gelir |
+| `footer-manzara` | Her sayfa, footer arkası | 21:9 | 3200 × 1371 | Eskişehir manzarası (gökyüzü, su, yeşil); üst bandı net görünür, altı füme buzlu cam panelin arkasında renk alanlarına döner |
 | `sayfa-etkinlikler` | Etkinlikler sayfa başı | 21:9 | 3200 × 1371 | Etkinlik ya da yarışma anı |
 | `sayfa-yazilar` | Yazılar sayfa başı | 21:9 | 3200 × 1371 | Defter, masa, okuma anı |
 | `sayfa-kurulus` | Kuruluş sayfa başı | 21:9 | 3200 × 1371 | Birlikte bir taslağa bakan iki kişi; eller, kâğıt |

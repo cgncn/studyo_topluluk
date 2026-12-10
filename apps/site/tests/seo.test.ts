@@ -54,7 +54,7 @@ describe.skipIf(!built)('built site: search and sharing', () => {
       head(join(DIST, page, 'index.html'))
         .querySelector('link[rel="canonical"]')!
         .getAttribute('href')!;
-    for (const page of ['.', 'kurulus', 'girisimler', 'etkinlikler', 'haberler', 'kvkk'])
+    for (const page of ['.', 'girisimler', 'etkinlikler', 'haberler', 'kvkk'])
       expect(listed).toContain(canonical(page));
     for (const page of ['giris', 'profil', 'basvuru-durumu'])
       expect(listed).not.toContain(canonical(page));

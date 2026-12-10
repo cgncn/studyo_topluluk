@@ -1,0 +1,67 @@
+---
+/**
+ * Kuruluş, part of the Girişimler page (task 4B.14): the partnership heading, then the three
+ * paths side by side as equal cards (stacked on phones), each with one button that says where it
+ * leads. A signed-out visitor goes to the account screen first and comes back to the target
+ * (lib/next.ts); a signed-in one goes straight there. The cards keep the old anchors (#kutuphane,
+ * #fikir, #kurucu) and /kurulus still lands here (#kurulus).
+ */
+import { FOUNDING } from '../lib/content';
+import { accountHref } from '../lib/next';
+
+const CARDS = [
+  { id: 'kutuphane', ...FOUNDING.library },
+  { id: 'fikir', ...FOUNDING.idea },
+  { id: 'kurucu', ...FOUNDING.founder },
+];
+---
+
+<section
+  id="kurulus"
+  aria-labelledby="kurulus-baslik"
+  class="mx-auto grid max-w-[1440px] scroll-mt-[96px] gap-24 px-24 pt-32 pb-64 tablet:px-40 tablet:pt-40 desktop:px-64 desktop:pb-96"
+>
+  <header class="grid gap-12">
+    <h2 id="kurulus-baslik" class="m-0 font-display text-display-l text-ink">
+      {FOUNDING.title}
+    </h2>
+    <p class="m-0 max-w-[760px] text-body-l text-ink-muted">
+      {FOUNDING.lead} <a href={FOUNDING.leadLink.href}>{FOUNDING.leadLink.label}</a>
+    </p>
+  </header>
+
+  <ul class="m-0 grid list-none gap-16 p-0 desktop:grid-cols-3 desktop:gap-24">
+    {CARDS.map((c) => (
+      <li
+        id={c.id}
+        class="grid scroll-mt-[96px] grid-rows-[auto_1fr_auto] gap-12 rounded-lg bg-surface-raised p-24 tablet:p-32"
+      >
+        <h3 class="m-0 font-display text-h3 text-ink">{c.tab}</h3>
+        <p class="m-0 text-body-m text-ink-muted">{c.text}</p>
+        <p class="m-0 pt-8">
+          <a
+            href={accountHref(c.href)}
+            data-auth-href={c.href}
+            class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
+          >
+            {c.button}
+          </a>
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { hasSession } from '../lib/next';
+
+  // Signed in: the buttons go straight to their page instead of the account screen.
+  if (hasSession(localStorage))
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-auth-href]'))
+      a.href = a.dataset.authHref!;
+
+  // Old links into the tabbed Kuruluş: a project's "Bu ekibe katıl" opens the founder form.
+  const proje = new URLSearchParams(location.search).get('proje');
+  if (location.hash === '#kurucu' && proje)
+    location.replace(`/kurucu-basvurusu?proje=${encodeURIComponent(proje)}`);
+</script>

@@ -1,140 +1,105 @@
 ---
-import { Menu, X } from 'lucide-react';
-import { LOGIN, NAV, isActive } from '../lib/config';
+/**
+ * Top bar, liquid glass redesign (design system 05, "Cam yüzey"). Three floating glass pieces and
+ * no bar behind them: the logo alone in a bubble on the left, the Girişimler / Etkinlikler switch
+ * in the middle (Girişimler is the default side on the home page), a round profile button on the
+ * right. Everything is CSS; the only script moves the switch thumb on click and points the
+ * profile button at /profil once a session is stored. Cross-page motion is the browser's own view
+ * transition (styles.css), so the thumb slides between the two pages without a client router.
+ */
+import { UserRound } from 'lucide-react';
+import { LOGIN, NAV, navSide } from '../lib/config';
 import Logo from './Logo.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const link =
-  'inline-flex min-h-[44px] items-center border-b-2 font-text text-[15px] font-medium no-underline';
+const side = navSide(path);
 ---
 
-<header
-  id="site-header"
-  data-scrolled="false"
-  class="site-header sticky top-0 z-[200] border-b border-line"
->
-  <div class="site-header__bar mx-auto grid max-w-[1440px] grid-cols-[1fr_auto] items-center gap-x-32 px-24 tablet:px-40 desktop:grid-cols-[1fr_auto_1fr] desktop:px-64">
-    <a href="/" class="justify-self-start no-underline" aria-label="Stüdyo ana sayfa">
-      <Logo size={28} />
+<header id="site-header" class="site-header z-[200]">
+  <div class="site-header__bar mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-16 tablet:px-40 desktop:px-64">
+    <a href="/" class="glass glass-logo no-underline" aria-label="Stüdyo ana sayfa">
+      <Logo size={24} />
     </a>
-    <nav aria-label="Ana menü" class="hidden desktop:block">
-      <ul class="m-0 flex list-none items-center gap-40 p-0">
-        {NAV.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={isActive(item.href, path) ? 'page' : undefined}
-              class:list={[
-                link,
-                isActive(item.href, path)
-                  ? 'border-brand text-ink'
-                  : 'border-transparent text-ink-muted hover:text-ink',
-              ]}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <div class="flex items-center justify-self-end gap-16">
-      <a
-        href={LOGIN.href}
-        class="hidden min-h-[44px] items-center text-label text-ink no-underline hover:text-brand desktop:inline-flex"
-      >
-        {LOGIN.label}
-      </a>
-      <button
-        type="button"
-        id="menu-button"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        class="inline-flex min-h-[44px] cursor-pointer items-center gap-8 rounded-sm border border-line-strong bg-transparent px-12 font-text text-label text-ink desktop:hidden"
-      >
-        <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>Menü</span>
-      </button>
-    </div>
-  </div>
 
-  <div
-    id="mobile-menu"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Menü"
-    hidden
-    class="fixed inset-0 z-[300] overflow-y-auto bg-surface desktop:hidden"
-  >
-    <div class="flex min-h-[64px] items-center justify-between px-24 tablet:px-40">
-      <Logo size={28} />
-      <button
-        type="button"
-        id="menu-close"
-        class="inline-flex min-h-[44px] cursor-pointer items-center gap-8 rounded-sm border border-line-strong bg-transparent px-12 font-text text-label text-ink"
-      >
-        <X size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>Kapat</span>
-      </button>
-    </div>
-    <nav aria-label="Mobil menü" class="px-24 pb-48 pt-24 tablet:px-40">
-      <ul class="m-0 grid list-none gap-8 p-0">
-        {NAV.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={isActive(item.href, path) ? 'page' : undefined}
-              class="inline-flex min-h-[56px] items-center font-display text-h2 text-ink no-underline"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-        <li class="mt-24 border-t border-line pt-24">
-          <a href={LOGIN.href} class="inline-flex min-h-[48px] items-center text-body-l text-ink">
-            {LOGIN.label}
-          </a>
-        </li>
-      </ul>
+    <nav aria-label="Ana menü" class="glass glass-switch" data-side={side < 0 ? undefined : side}>
+      <span class="glass-switch__thumb" aria-hidden="true"></span>
+      {NAV.map((item, i) => (
+        <a
+          href={item.href}
+          data-switch={i}
+          aria-current={side === i && path !== '/' ? 'page' : undefined}
+          class="glass-switch__item"
+        >
+          {item.label}
+        </a>
+      ))}
     </nav>
+
+    <a
+      href={LOGIN.href}
+      id="profile-button"
+      class="glass glass-profile no-underline"
+      aria-label={LOGIN.label}
+      title={LOGIN.label}
+    >
+      <UserRound size={20} strokeWidth={1.75} aria-hidden="true" />
+    </a>
   </div>
 </header>
 
 <script>
-  const header = document.getElementById('site-header');
-  const button = document.getElementById('menu-button');
-  const close = document.getElementById('menu-close');
-  const menu = document.getElementById('mobile-menu');
+  import { PROFILE } from '../lib/config';
 
-  // Thinner, semi-transparent bar once the page has scrolled.
-  const onScroll = () => header?.setAttribute('data-scrolled', String(window.scrollY > 8));
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const set = (open: boolean) => {
-    if (!menu || !button) return;
-    menu.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
-    document.documentElement.style.overflow = open ? 'hidden' : '';
-    if (open) menu.querySelector<HTMLElement>('nav a')?.focus();
-    else button.focus();
+  // Phone-toggle feel: a click slides the thumb first and opens the page when it lands. The page
+  // is fetched as soon as the finger or pointer comes down, so it is ready by then.
+  const sw = document.querySelector<HTMLElement>('.glass-switch');
+  const initial = sw?.dataset.side;
+  const fetched = new Set<string>();
+  const prefetch = (href: string) => {
+    if (fetched.has(href)) return;
+    fetched.add(href);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = href;
+    document.head.append(link);
   };
-  button?.addEventListener('click', () => set(true));
-  close?.addEventListener('click', () => set(false));
-  document.addEventListener('keydown', (e) => {
-    if (!menu || menu.hidden) return;
-    if (e.key === 'Escape') set(false);
-    // Keep Tab inside the open menu.
-    if (e.key === 'Tab') {
-      const items = [...menu.querySelectorAll<HTMLElement>('a, button')];
-      const first = items[0];
-      const last = items.at(-1);
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    }
+  sw?.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((a) => {
+    a.addEventListener('pointerdown', () => prefetch(a.href), { passive: true });
+    a.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      if (sw.dataset.side === a.dataset.switch && a.getAttribute('aria-current')) return;
+      const moves = sw.dataset.side !== a.dataset.switch;
+      sw.dataset.side = a.dataset.switch;
+      if (!moves || reduced()) return;
+      e.preventDefault();
+      sw.dataset.moving = '';
+      const time = parseFloat(getComputedStyle(sw).getPropertyValue('--switch-time')) || 320;
+      window.setTimeout(() => window.location.assign(a.href), time - 40);
+    });
   });
+  // Back from the page cache: put the thumb where the current page is.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || !sw) return;
+    delete sw.dataset.moving;
+    if (initial === undefined) delete sw.dataset.side;
+    else sw.dataset.side = initial;
+  });
+
+  // Supabase keeps the session in localStorage as sb-<project>-auth-token.
+  try {
+    const signedIn = Object.keys(localStorage).some(
+      (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
+    );
+    const button = document.getElementById('profile-button') as HTMLAnchorElement | null;
+    if (signedIn && button) {
+      button.href = PROFILE.href;
+      button.setAttribute('aria-label', PROFILE.label);
+      button.title = PROFILE.label;
+    }
+  } catch {
+    // Storage blocked: keep the sign-in link.
+  }
 </script>

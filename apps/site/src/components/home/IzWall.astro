@@ -40,9 +40,9 @@ const entries = (await getIzWall()).flatMap((e) => {
               height="1000"
               loading="lazy"
               decoding="async"
-              class="block aspect-[4/5] h-auto w-full rounded-sm bg-surface-subtle object-cover"
+              class="block aspect-[4/5] h-auto w-full bg-surface-subtle object-cover"
             />
-            <figcaption class="iz__caption grid gap-4 p-16 text-body-s">
+            <figcaption class="iz__caption glass grid gap-4 p-16 text-body-s">
               <span class="font-display text-h4">{e.founder_name}</span>
               {e.startup_name &&
                 (e.link ? (
@@ -69,12 +69,12 @@ const entries = (await getIzWall()).flatMap((e) => {
     overflow: hidden;
     border-radius: var(--radius-sm, 4px);
   }
+  /* Glass caption (design system 05): floats over the photo, slides up on hover or focus. */
   .iz__caption {
     position: absolute;
-    inset: auto 0 0 0;
-    background: var(--st-surface-inverse);
-    color: var(--st-ink-inverse);
-    transform: translateY(100%);
+    inset: auto 8px 8px 8px;
+    border-radius: var(--radius-md);
+    transform: translateY(calc(100% + 16px));
     transition: transform var(--st-motion-standard) var(--st-ease);
   }
   .iz:hover .iz__caption,
@@ -84,7 +84,6 @@ const entries = (await getIzWall()).flatMap((e) => {
   }
   @media (hover: none) {
     .iz__caption {
-      position: static;
       transform: none;
     }
   }

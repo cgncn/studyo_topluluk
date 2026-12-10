@@ -1,18 +1,35 @@
 ---
-/** Home page, section 1: full-screen welcome, "Bir iz bırak." The call to action is on the first screen. */
+/**
+ * Home page, section 1: "Bir iz bırak." on a full-screen photo (feedback 10/12/2026). The photo
+ * fills the first screen edge to edge, under the floating glass bar; the title, the lead and
+ * the call to action sit in one glass panel at the bottom left, so the text keeps its contrast
+ * on any photo. The panel is the only text block allowed on glass (design system 05).
+ */
 import ArtSlot from './ArtSlot.astro';
-import Parallax from './motion/Parallax.astro';
 import { CTA } from '../lib/config';
 import { HERO } from '../lib/content';
 ---
 
-<section aria-labelledby="hero-title" class="hero relative bg-surface">
-  <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-48 tablet:px-40 desktop:min-h-[calc(100svh-80px)] desktop:grid-cols-12 desktop:items-end desktop:px-64 desktop:py-64">
-    <div class="relative z-10 grid gap-24 desktop:col-span-6 desktop:pb-32">
-      <h1 id="hero-title" class="m-0 font-display text-display-xl text-ink">
+<section
+  aria-labelledby="hero-title"
+  class="hero relative isolate overflow-hidden bg-surface-inverse"
+>
+  <div class="absolute inset-0 -z-10">
+    <ArtSlot
+      name="hero-eskisehir"
+      alt="Eskişehir'den geniş bir şehir görüntüsü"
+      sizes="100vw"
+      eager
+      fill
+      class="rounded-none"
+    />
+  </div>
+  <div class="hero__inner mx-auto flex max-w-[1440px] items-end px-16 pb-24 tablet:px-40 tablet:pb-40 desktop:px-64 desktop:pb-64">
+    <div class="glass hero__panel grid gap-20 p-24 tablet:p-32">
+      <h1 id="hero-title" class="m-0 font-display text-display-xl">
         {HERO.title}
       </h1>
-      <p class="m-0 max-w-[600px] text-body-l text-ink-muted">{HERO.lead}</p>
+      <p class="m-0 max-w-[520px] text-body-l">{HERO.lead}</p>
       <p class="m-0 flex flex-wrap items-center gap-24">
         <a
           href={CTA.href}
@@ -20,31 +37,21 @@ import { HERO } from '../lib/content';
         >
           {CTA.label}
         </a>
-        <a href="#nasil" class="text-label text-ink underline-offset-4 hover:underline">
+        <a href="#nasil" class="text-label text-inherit underline underline-offset-4">
           {HERO.secondary}
         </a>
       </p>
-    </div>
-    <div class="hero__art desktop:col-span-6 desktop:col-start-7 desktop:self-stretch">
-      <Parallax speed={0.15} class="h-full">
-        <ArtSlot
-          name="hero-eskisehir"
-          alt="Eskişehir'den geniş bir şehir görüntüsü"
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          eager
-          class="hero__slot"
-        />
-      </Parallax>
     </div>
   </div>
 </section>
 
 <style>
-  @media (min-width: 1024px) {
-    .hero__art :global(.hero__slot) {
-      aspect-ratio: auto;
-      height: 100%;
-      min-height: 480px;
-    }
+  .hero__inner {
+    min-height: 100svh;
+    padding-top: calc(var(--bar-h) + 24px);
+  }
+  .hero__panel {
+    max-width: 640px;
+    border-radius: var(--radius-lg);
   }
 </style>
