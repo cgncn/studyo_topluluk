@@ -3,6 +3,7 @@ import { browserClient } from '../lib/browser';
 import { formatDate } from '@topluluk/ui/src/format';
 import { STATUS_LABEL } from '../lib/founding';
 import { useSession } from './founding';
+import { withErrorBoundary } from './ErrorBoundary';
 
 interface Row {
   id: string;
@@ -12,7 +13,7 @@ interface Row {
 }
 
 /** Profile: the member's own ideas and founder application with the status Yönetim sent back. */
-export default function Basvurularim() {
+function Basvurularim() {
   const session = useSession();
   const [rows, setRows] = useState<Row[] | null>(null);
 
@@ -73,3 +74,5 @@ export default function Basvurularim() {
     </section>
   );
 }
+
+export default withErrorBoundary(Basvurularim);

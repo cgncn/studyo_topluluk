@@ -1,5 +1,9 @@
 # İlerleme kaydı
 
+## Hata sınırı (10/12/2026)
+
+- Sitede sayfaya bağlanan her React adası artık kendi hata sınırıyla sarılı (`islands/ErrorBoundary.tsx`): çizim hatasında boşluk yerine "Bir şeyler ters gitti." ve "Sayfayı yenile" çıkar. Yeni bir ada sarılmadan eklenirse `tests/error-boundary.test.tsx` kalır. Olay işleyicisi ve veri isteği hataları kapsam dışı.
+
 ## Panel arayüz düzeltmeleri (10/12/2026)
 
 - PR #36 birleşti: etkinlik türü renk token'ları ve harita kutularının koyu tema uyumu. Etiket `design-tokens-v2`.

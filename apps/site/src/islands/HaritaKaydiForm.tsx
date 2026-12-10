@@ -11,6 +11,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { browserClient } from '../lib/browser';
 import { Honeypot, Input, SelectField, TextArea, dbMessage } from './fields';
+import { withErrorBoundary } from './ErrorBoundary';
 
 interface Props {
   listings: { id: string; name: string }[];
@@ -20,7 +21,7 @@ type Errors = Partial<Record<string, string>>;
 
 const isAction = (v: string | null): v is MapAction => MAP_ACTIONS.includes(v as MapAction);
 
-export default function HaritaKaydiForm({ listings }: Props) {
+function HaritaKaydiForm({ listings }: Props) {
   const [action, setAction] = useState<MapAction>('add');
   const [listingId, setListingId] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -226,3 +227,5 @@ export default function HaritaKaydiForm({ listings }: Props) {
     </form>
   );
 }
+
+export default withErrorBoundary(HaritaKaydiForm);

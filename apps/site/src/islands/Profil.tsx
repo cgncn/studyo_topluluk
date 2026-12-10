@@ -9,6 +9,7 @@ import { parseInterests } from '../lib/signin';
 import { Input, TextArea } from './fields';
 import Karsilama from './Karsilama';
 import Portfolyo from './Portfolyo';
+import { withErrorBoundary } from './ErrorBoundary';
 
 interface ProfileRow {
   id: string;
@@ -35,7 +36,7 @@ const COLUMNS =
   'id, full_name, headline, bio, city, avatar_path, linkedin_url, x_url, instagram_url, github_url, website_url, profile_public, interests, onboarded_at, provider_avatar_url, github_username, show_github_repos';
 const MAX_PHOTO = 2 * 1024 * 1024;
 
-export default function Profil() {
+function Profil() {
   const db = browserClient();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
@@ -384,3 +385,5 @@ function Cv() {
     </section>
   );
 }
+
+export default withErrorBoundary(Profil);

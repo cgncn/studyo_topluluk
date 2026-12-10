@@ -3,9 +3,10 @@ import { STATUS_LABEL } from '@topluluk/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { browserClient } from '../lib/browser';
 import { Input } from './fields';
+import { withErrorBoundary } from './ErrorBoundary';
 
 /** Looks a tracking code up and shows only the status name. */
-export default function BasvuruDurumu() {
+function BasvuruDurumu() {
   const [code, setCode] = useState('');
   const [result, setResult] = useState<{ status: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,3 +79,5 @@ export default function BasvuruDurumu() {
     </div>
   );
 }
+
+export default withErrorBoundary(BasvuruDurumu);

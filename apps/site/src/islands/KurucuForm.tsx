@@ -13,6 +13,7 @@ import {
 import { INPUT, Input, SelectField, TextArea, dbMessage } from './fields';
 import { Consents, Gate, firstErrors, useFormsOpen, useSession } from './founding';
 import Portfolyo from './Portfolyo';
+import { withErrorBoundary } from './ErrorBoundary';
 
 interface Project {
   id: string;
@@ -36,7 +37,7 @@ interface Application {
 }
 
 /** Kuruluş, tab 3: a member's founder application with CV, portfolio and wished projects. */
-export default function KurucuForm({ projects, note, submit: submitLabel }: Props) {
+function KurucuForm({ projects, note, submit: submitLabel }: Props) {
   const db = browserClient();
   const session = useSession();
   const open = useFormsOpen();
@@ -248,3 +249,5 @@ export default function KurucuForm({ projects, note, submit: submitLabel }: Prop
     </div>
   );
 }
+
+export default withErrorBoundary(KurucuForm);

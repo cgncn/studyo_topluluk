@@ -3,6 +3,7 @@ import { MailCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { PROVIDERS, SIGN_IN, enabledProviders, redirectTo, type ProviderId } from '../lib/signin';
 import { Input } from './fields';
+import { withErrorBoundary } from './ErrorBoundary';
 
 /** The Supabase client loads only when a sign-in starts, keeping the first screen light (4B.6). */
 const signInClient = () => import('../lib/browser').then((m) => m.browserClient());
@@ -41,7 +42,7 @@ function HandArrow() {
 }
 
 /** Single sign-in window (task 4B.8): providers that are switched on, then the e-mail link. */
-export default function Giris() {
+function Giris() {
   const [providers, setProviders] = useState<ProviderId[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -180,3 +181,5 @@ export default function Giris() {
     </div>
   );
 }
+
+export default withErrorBoundary(Giris);

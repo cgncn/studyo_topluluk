@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StartupListing } from '../lib/data';
 import { bySector, hostOf, listingHref, safeUrl, sectorsOf, ventureHref } from '../lib/startups';
 import { INPUT } from './fields';
+import { withErrorBoundary } from './ErrorBoundary';
 
 interface Props {
   startups: StartupListing[];
@@ -17,7 +18,7 @@ const ESKISEHIR: [number, number] = [39.7767, 30.5206];
 const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-export default function GirisimHaritasi({ startups, compact = false }: Props) {
+function GirisimHaritasi({ startups, compact = false }: Props) {
   const [sector, setSector] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const sectors = useMemo(() => sectorsOf(startups), [startups]);
@@ -214,3 +215,5 @@ export default function GirisimHaritasi({ startups, compact = false }: Props) {
     </div>
   );
 }
+
+export default withErrorBoundary(GirisimHaritasi);

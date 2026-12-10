@@ -9,10 +9,11 @@ import { CheckCircle2 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { browserClient } from '../lib/browser';
 import { Honeypot, Input, SelectField, TextArea, dbMessage } from './fields';
+import { withErrorBoundary } from './ErrorBoundary';
 
 type Errors = Partial<Record<string, string>>;
 
-export default function BasvuruForm() {
+function BasvuruForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -166,3 +167,5 @@ export default function BasvuruForm() {
     </form>
   );
 }
+
+export default withErrorBoundary(BasvuruForm);
