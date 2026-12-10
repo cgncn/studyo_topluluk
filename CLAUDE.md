@@ -3,7 +3,7 @@
 - Tarih gösterimi her yerde gün/ay/yıl (DD/MM/YYYY). Sayılar: binlik ayıracı virgül, ondalık nokta.
 - Renk, yazı tipi ve boşluk değerleri yalnızca packages/design-tokens'tan gelir; sabit renk kodu yazma.
 - Tasarım kuralları docs/design-system/ altındadır. Vermilyon (mark) yalnız el izi, odak halkası ve sayfada tek grafik vurgu; metin, buton, grafik serisi ya da durum rengi olmaz.
-- Kapsül buton, gradient, glow ve emoji yok. Cam yüzey yalnız docs/design-system/05 "Cam yüzey" kurallarıyla: füme buzlu cam (smoke-900 dolgu, blur 18px, kenar ve parıltı yok), metin beyaz, desteklenmezse opak dolgu. İkonlar lucide-react.
+- Kapsül buton, gradient, glow ve emoji yok. Cam yüzey yalnız docs/design-system/05 "Cam yüzey" kurallarıyla: açık buzlu cam (neutral-0 dolgu, blur 18px, ince çizgi, parıltı yok), metin ink, footer paneli yuvarlak köşeli, desteklenmezse opak dolgu. İkonlar lucide-react.
 - Türkçe arayüz metninde "sen" hitabı; "yaratmak", "yaratan", "var etmek" kullanılmaz. Örnek içerik "örnek" diye işaretlenir.
 - Para birimi sayıdan sonra yazılır: 18,810,000 TL.
 - Veritabanı değişikliği yalnızca supabase/migrations altında yeni bir migration ile yapılır; eski migration düzenlenmez.

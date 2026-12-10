@@ -8,7 +8,7 @@
 - Harita bölümünde fotoğraf ve cam kutuda "Girişimini haritaya ekle".
 - Etkinlikler: iki alan yan yana, görsel kartlar (`components/EventCard.astro`), sağ üstte "Takvime abone ol".
 - Yerel Lighthouse: Girişimler 0.99-1.00, Etkinlikler 1.00, CLS 0. Testler 210/210.
-- Füme buzlu cam: tüm cam yüzeyler `smoke-900` dolgulu, blur 18px, kenarsız; footer manzara görselinin üstünde %45 panel (`components/SiteFooter.astro`, `footer-manzara`). Kurallar `docs/design-system/05-grid-ve-geometri.md`.
+- Açık buzlu cam (Çağan, 10/12/2026 gece): füme cam yerine tüm cam yüzeyler `neutral-0` dolgulu, blur 18px, ince çizgili, yazı koyu; footer paneli yuvarlak köşeli (`radius-lg`) ve manzara görselinin üstünde %60 (`components/SiteFooter.astro`, `footer-manzara`). `smoke-900` tokenı kaldırıldı. Kurallar `docs/design-system/05-grid-ve-geometri.md`.
 - Bekleyen: gerçek fotoğraflar (footer-manzara dahil); etkinlik katılım bağlantısı ve yarışma son başvuru alanı (veri modelinde yok).
 
 ## Liquid glass üst bar ve Kuruluş'un Girişimler'e taşınması (10/12/2026, Görev 4B.13)

@@ -745,6 +745,8 @@ Açık konu: public_events'te katılım bağlantısı ve yarışma son başvuru 
 
 Füme buzlu cam (Çağan, 12/10/2026): tüm cam yüzeyler footer referansındaki gibi düz, mat, koyu panel olur; liquid glass mercek, parlak kontur, kabarık kenar ve yansıma yok. Dolgu smoke-900 (#121413, yeni token), footer %45, fotoğraf üstündeki yazılı paneller %60, beyaz sayfaya gelebilen küçük parçalar %64; backdrop-filter blur(18px); yazı beyaz. Footer'ın düzeni ve içeriği aynı kalır: arkasında footer-manzara görseli uzanır, üst bandı net, altında 8 px kenar boşluklu, kareye yakın köşeli panel. Kurallar tasarım sistemi 05 "Cam yüzey".
 
+Açık buzlu cam (Çağan, 12/10/2026 gece): füme cam siteyi fazla kararttı; tüm cam yüzeyler açık renkli, mat buzlu cam olur. Dolgu neutral-0 (beyaz), footer %60, yazılı paneller %64, küçük parçalar %72; blur(18px); 1 px ink %10 çizgi; yazı ink. Footer paneli yuvarlak köşeli (radius-lg), 12 px kenar boşluğu. smoke-900 tokenı kaldırıldı. Kurallar tasarım sistemi 05 "Cam yüzey".
+
 **Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
 
 ### Aşama 5: Yönetim paneli, Sürüm 2, yonetim deposu
