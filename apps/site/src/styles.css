@@ -160,7 +160,8 @@
 }
 .glass--dark,
 .site-header[data-over='dark'] .glass,
-.theme-porsuk .site-header .glass {
+.theme-porsuk .site-header .glass,
+.theme-porsuk .glass-caption {
   --glass-alpha: 14%;
   --glass-thumb: color-mix(in srgb, var(--st-neutral-0) 30%, transparent);
   --glass-ink: var(--st-neutral-0);

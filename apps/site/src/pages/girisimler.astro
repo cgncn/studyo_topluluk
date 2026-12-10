@@ -43,11 +43,7 @@ const startups = await getStartups();
       </div>
     </div>
     <div class="mx-auto grid w-full max-w-[1440px] gap-16 px-24 pt-64 pb-64 tablet:px-40 desktop:px-64 desktop:pb-96">
-      {startups.length === 0 ? (
-        <p class="m-0 max-w-[760px] font-display text-h3 text-ink">{SHOWCASE.empty}</p>
-      ) : (
-        <GirisimHaritasi client:visible startups={startups} />
-      )}
+      <GirisimHaritasi client:visible startups={startups} emptyText={SHOWCASE.empty} />
       <p class="m-0 text-body-s text-ink-muted">{MAP.note}</p>
     </div>
   </section>

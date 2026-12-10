@@ -10,6 +10,8 @@ interface Props {
   startups: StartupListing[];
   /** a small map without filters or list, e.g. one venture's location on its page */
   compact?: boolean;
+  /** shown on the map while no venture is listed yet; the map itself still loads */
+  emptyText?: string;
 }
 
 const ESKISEHIR: [number, number] = [39.7767, 30.5206];
@@ -18,7 +20,7 @@ const ESKISEHIR: [number, number] = [39.7767, 30.5206];
 const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-function GirisimHaritasi({ startups, compact = false }: Props) {
+function GirisimHaritasi({ startups, compact = false, emptyText }: Props) {
   const [sector, setSector] = useState('');
   const [view, setView] = useState<'map' | 'list'>('map');
   const sectors = useMemo(() => sectorsOf(startups), [startups]);
@@ -86,6 +88,22 @@ function GirisimHaritasi({ startups, compact = false }: Props) {
         aria-label="Konum haritası"
         className="st-map h-[360px] w-full"
       />
+    );
+
+  // No venture listed yet: the plain Eskişehir map with a short note, no filters or list.
+  if (startups.length === 0)
+    return (
+      <div className="relative">
+        <div
+          ref={mapEl}
+          role="region"
+          aria-label="Harita: henüz girişim yok"
+          className="st-map h-[520px] w-full"
+        />
+        {emptyText && (
+          <p className="glass glass-caption absolute bottom-12 left-12 z-[500] m-0">{emptyText}</p>
+        )}
+      </div>
     );
 
   return (
