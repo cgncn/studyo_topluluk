@@ -725,6 +725,24 @@ Kabul kriteri: üst barda yalnız logo balonu, iki seçenekli anahtar ve profil 
 
 Geri bildirim turu (Çağan, 12/10/2026): üst bar şeritsiz, sayfanın üstünde yüzer; içerik camın altından geçer. Anahtar telefon anahtarı gibi önce kayar, sayfa parça yerine oturunca açılır; sayfa parmak basılınca önceden çekilir. Girişimler sayfasının tamamı Porsuk yeşili (theme-porsuk). Fotoğraflar çerçevesiz ve kenardan kenara. Harita OSM karolarını gri + Porsuk tonuna çeviren filtreyle sitenin renginde; Girişimler'de koyu, diğer yerlerde açık; kontroller, lejant ve kaynak yazısı camda; ana sayfanın "Birlikte kurduklarımız" bölümüne küçük harita eklenir. Fotoğraf ve harita üstündeki açıklama, lejant ve görsel sahibi yazıları cam kutuda (ArtSlot credit). Ana sayfa karşılaması tam ekran fotoğraf, başlık ve çağrı tek cam panelde. /_astro/* dosyaları bir yıl önbellekte (public/_headers).
 
+**Görev 4B.14: Girişimler açılışı, üç ortaklık yolu, Açık çağrılar, Etkinlikler yan yana**
+
+```text
+KARAR (Çağan, 12/10/2026): Girişimler'deki dört panelli sayılar sahnesi kalkar. Açılış: üç tam ekran fotoğraf (mekân: atölyenin geniş planı; insan: prototip üzerinde çalışan eller; ürün: ekip ve yaptıkları iş), sol ortada içeriği kadar bir cam balonda "İlk izi sen bırak. Birlikte kuralım." Fotoğraflar yaklaşık iki saniyede yumuşak geçer, üçüncüde durur, döngü yok. Sonra sayfa yalnız biraz kayar; hareketin çoğu fotoğraf alanının kısalması ve aynı balonun genişleyip üst ortaya taşınmasıdır (ekran yüksekliğinin yaklaşık dörtte biri). Fotoğraf balonun yanlarında ve altında görünür kalır; altında ortaklık başlığı ve üç kartın başı aynı ekrana girer. Ziyaretçi kaydırır, dokunur ya da tuşa basarsa hareket o anda yerine oturur; geri tuşuyla dönünce ve aynı sekmede ikinci girişte açılış oynamaz; azaltılmış harekette doğrudan son hâl. Yalnız transform ve clip-path ile, CLS 0.
+
+Ortaklık: başlık, açıklama ve "Nasıl kuruyoruz?" kalır; sekmeler yerine masaüstünde eşit üç kart, mobilde alt alta. Açık çağrılar / Çağrıları incele → /acik-cagrilar; Fikrini getir / Fikrimi paylaş → /fikrini-getir; Kurucu olmak için başvur / Kurucu olarak başvur → /profil?devam=kurucu, profilde "Kurucu başvurusuna devam et" → /kurucu-basvurusu. Oturum yoksa kart /giris?kayit=1&next=<hedef>'e gider: başlık "Hesap oluştur", üyeler için "Giriş yap"; hedef localStorage'da bir saat tutulur, hesap ve karşılama adımı bitince profil onu açar. Supabase yönlendirme adresi değişmez (/profil).
+
+"Açık projeler" ziyaretçiye görünen her yerde "Açık çağrılar". Eski bağlantılar çalışır: /kurulus, #kutuphane, #fikir, #kurucu kartlara iner; ?proje=<id>#kurucu kurucu formuna gider. Çağrı yoksa kısa boş durum ve kurucu başvurusu bağlantısı.
+
+Harita bölümü kendi fotoğrafıyla (girisimler-harita); fotoğrafın alt kenarında, yatayda ortalı cam kutuda "Girişimini haritaya ekle" → /girisimler/kayit?islem=add (mevcut erişim kuralı). Fikir gönderme ayrı işlem kalır.
+
+Etkinlikler: sekme yok; masaüstünde Yaklaşan etkinlikler ve Yarışmalar yan yana, mobilde art arda; her biri boşsa kendi başlığı ve kısa boş durum mesajıyla görünür. Görsel kartlar (etkinlik-<ad> görsel yuvası): etkinlikte ad, tarih, saat, yer; yarışmada tarih öne çıkar. "Takvime abone ol" sağ üstte küçük yardımcı kutu, normal akışta, /events.ics; mobilde tek satır. Takvim görünümü katlanır bölümde, geçmiş arşiv altta.
+```
+
+Kabul kriteri: açılış bitince masaüstünde üst ortada cam slogan, altında fotoğraf ve hemen aşağıda üç kart tek bakışta görünüyor; oturumu kapalı ziyaretçi "Fikrimi paylaş"tan hesap açınca fikir formuna varıyor; sitede "Açık projeler" geçmiyor; Lighthouse performans 90'ın altına düşmüyor, CLS 0.
+
+Açık konu: public_events'te katılım bağlantısı ve yarışma son başvuru tarihi alanı yok; kartlar mevcut alanlarla çıkar. Eklenirse Yönetim etkinlik formu, sync-contract pushEvent ve iki veritabanında yeni sütun gerekir.
+
 **Aşama 4B önkoşulları:** docs/site-metinleri.md (Claude taslağı, Çağan onayı); referans ekran görüntüleri; varsa gerçek fotoğraflar, yoksa yer tutucularla çıkılır ve görseller docs/site-gorseller.md listesine göre sonradan eklenir.
 
 ### Aşama 5: Yönetim paneli, Sürüm 2, yonetim deposu

@@ -97,3 +97,44 @@ describe('single sign-in (4B.8)', () => {
     expect(await readUserRepos('../etc', { fetch: fake })).toEqual([]);
   });
 });
+
+describe('account step keeps the first target (4B.14)', async () => {
+  const { accountHref, hasSession, rememberNext, safeNext, takeNext } =
+    await import('../src/lib/next');
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+  };
+
+  it('accepts only same-site paths', () => {
+    expect(safeNext('/fikrini-getir')).toBe('/fikrini-getir');
+    expect(safeNext('/profil?devam=kurucu')).toBe('/profil?devam=kurucu');
+    expect(safeNext('https://evil.example')).toBeNull();
+    expect(safeNext('//evil.example')).toBeNull();
+    expect(safeNext('/giris?next=/x')).toBeNull();
+    expect(safeNext(null)).toBeNull();
+  });
+
+  it('builds the account link and returns the target once, within the hour', () => {
+    expect(accountHref('/fikrini-getir')).toBe('/giris?kayit=1&next=%2Ffikrini-getir');
+    expect(accountHref('/x', false)).toBe('/giris?next=%2Fx');
+    const store = memory();
+    rememberNext(store, '/fikrini-getir', 0);
+    expect(takeNext(store, 1000)).toBe('/fikrini-getir');
+    expect(takeNext(store, 1000)).toBeNull();
+    rememberNext(store, '/acik-cagrilar', 0);
+    expect(takeNext(store, 2 * 60 * 60 * 1000)).toBeNull();
+    rememberNext(store, 'https://evil.example', 0);
+    expect(takeNext(store, 0)).toBeNull();
+  });
+
+  it('spots a stored Supabase session', () => {
+    const keys = ['theme', 'sb-abc-auth-token'];
+    expect(hasSession({ length: 2, key: (i: number) => keys[i] ?? null })).toBe(true);
+    expect(hasSession({ length: 1, key: () => 'theme' })).toBe(false);
+  });
+});

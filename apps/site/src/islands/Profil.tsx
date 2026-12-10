@@ -5,6 +5,8 @@ import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { avatarUrl, initials } from '../lib/avatar';
 import { browserClient } from '../lib/browser';
+import { FOUNDING } from '../lib/content';
+import { accountHref, takeNext } from '../lib/next';
 import { parseInterests } from '../lib/signin';
 import { Input, TextArea } from './fields';
 import Karsilama from './Karsilama';
@@ -52,6 +54,11 @@ function Profil() {
     return () => data.subscription.unsubscribe();
   }, [db]);
 
+  // ?devam=kurucu: the "Kurucu olarak başvur" card sent the visitor here first.
+  const [resume, setResume] = useState(
+    () => new URLSearchParams(location.search).get('devam') === 'kurucu',
+  );
+  const resumeRef = useRef<HTMLAnchorElement>(null);
   const [reload, setReload] = useState(0);
   useEffect(() => {
     if (!session) return;
@@ -66,11 +73,33 @@ function Profil() {
       });
   }, [db, session, reload]);
 
+  // Once the account and the welcome step are done, go where the visitor was heading.
+  const onboarded = Boolean(profile?.onboarded_at);
+  useEffect(() => {
+    if (!onboarded) return;
+    const next = takeNext(localStorage);
+    if (next && next !== `${location.pathname}${location.search}`) {
+      if (next.startsWith('/profil')) {
+        history.replaceState(null, '', next);
+        setResume(new URLSearchParams(next.split('?')[1] ?? '').get('devam') === 'kurucu');
+      } else {
+        location.replace(next);
+      }
+    }
+  }, [onboarded]);
+  useEffect(() => {
+    if (onboarded && resume) {
+      resumeRef.current?.scrollIntoView({ block: 'center' });
+      resumeRef.current?.focus({ preventScroll: true });
+    }
+  }, [onboarded, resume]);
+
   if (session === undefined) return <p className="m-0 text-ink-muted">Yükleniyor…</p>;
   if (!session)
     return (
       <p className="m-0">
-        Profilini görmek için <a href="/giris">giriş yap</a>.
+        Profilini görmek için{' '}
+        <a href={accountHref(`${location.pathname}${location.search}`, false)}>giriş yap</a>.
       </p>
     );
   if (!profile)
@@ -193,6 +222,24 @@ function Profil() {
 
   return (
     <div className="grid gap-32">
+      <section
+        aria-labelledby="kurucu-devam-baslik"
+        className={`grid gap-12 rounded-md border p-24 ${resume ? 'border-ink' : 'border-line'}`}
+      >
+        <h2 id="kurucu-devam-baslik" className="m-0 font-display text-h3 text-ink">
+          Kurucu başvurusu
+        </h2>
+        <p className="m-0 text-body-m text-ink-muted">{FOUNDING.founder.text}</p>
+        <p className="m-0">
+          <a
+            ref={resumeRef}
+            href={FOUNDING.founder.form}
+            className="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
+          >
+            {FOUNDING.founder.resume}
+          </a>
+        </p>
+      </section>
       <section className="flex flex-wrap items-center gap-16" aria-label="Profil fotoğrafı">
         {photo ? (
           <img
@@ -374,7 +421,7 @@ function Cv() {
         </div>
       ) : (
         <p className="m-0 text-body-m text-ink-muted">
-          CV'ni <a href="/girisimler#kurucu">kurucu başvurusuyla</a> ekleyebilirsin.
+          CV'ni <a href="/kurucu-basvurusu">kurucu başvurusuyla</a> ekleyebilirsin.
         </p>
       )}
       {failure && (

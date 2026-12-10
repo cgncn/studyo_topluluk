@@ -25,9 +25,18 @@ export const NAV_DEFAULT = 0;
 export const LOGIN: NavItem = { label: 'Giriş yap', href: '/giris' };
 export const PROFILE: NavItem = { label: 'Profilim', href: '/profil' };
 
+/** Pages that belong to a switch side without living under its address. */
+const SIDE_PAGES: Record<string, number> = {
+  '/acik-cagrilar': 0,
+  '/fikrini-getir': 0,
+  '/kurucu-basvurusu': 0,
+};
+
 /** Index of the switch side for a path, or -1 when the page belongs to neither side. */
 export const navSide = (path: string): number => {
   if (path === '/') return NAV_DEFAULT;
+  const clean = path.replace(/\/$/, '');
+  if (clean in SIDE_PAGES) return SIDE_PAGES[clean]!;
   return NAV.findIndex((item) => path === item.href || path.startsWith(`${item.href}/`));
 };
 

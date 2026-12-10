@@ -1,19 +1,23 @@
 ---
-import EmptyState from '../components/EmptyState.astro';
+import { CalendarPlus } from 'lucide-react';
+import EventCard from '../components/EventCard.astro';
 import EventItem from '../components/EventItem.astro';
-import Page from '../components/Page.astro';
-import SectionTabs from '../components/SectionTabs.astro';
 import Base from '../layouts/Base.astro';
 import { MONTHS, WEEKDAYS, WEEKDAYS_LONG, upcomingMonths } from '../lib/calendar';
-import { EVENTS } from '../lib/content';
-import { getEvents } from '../lib/data';
+import { EVENTS_PAGE as T } from '../lib/content';
+import { getEvents, type SiteEvent } from '../lib/data';
 import { date, isoDay } from '../lib/format';
 
 const events = await getEvents();
 const now = new Date().toISOString();
 const today = isoDay(now);
-const upcoming = events.filter((e) => e.starts_at! >= now);
-const past = events.filter((e) => e.starts_at! < now).reverse();
+// Events and competitions side by side (10/12/2026): upcoming events on one side, open or
+// running competitions on the other; everything finished goes to the archive below.
+const lastDay = (e: SiteEvent): string => e.ends_at ?? e.starts_at ?? '';
+const upcoming = events.filter((e) => (e.starts_at ?? '') >= now);
+const upcomingEvents = upcoming.filter((e) => e.type !== 'competition');
+const competitions = events.filter((e) => e.type === 'competition' && lastDay(e) >= now);
+const past = events.filter((e) => lastDay(e) < now).reverse();
 const byDay = new Map<string, typeof events>();
 for (const e of upcoming) {
   const day = isoDay(e.starts_at!);
@@ -24,118 +28,127 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
 ---
 
 <Base title="Etkinlikler">
-  <Page
-    overline="Etkinlikler"
-    title="Etkinlikler ve yarışmalar"
-    lead="Topluluk buluşmaları, atölyeler ve yarışmalar."
-    art="sayfa-etkinlikler"
-  >
-    <SectionTabs section="etkinlikler" />
-    <p class="m-0">
-      <a href="/events.ics">Takvime abone ol (.ics)</a>{' '}
-      <span class="text-body-s text-ink-muted">
-        · Google Takvim'de "URL ile ekle", Apple Takvim'de "Takvim aboneliği" ile bu adresi ekle.
-      </span>
-    </p>
+  <section class="mx-auto grid max-w-[1440px] gap-32 px-24 py-48 tablet:px-40 desktop:grid-cols-12 desktop:gap-x-32 desktop:px-64 desktop:py-64">
+    <header class="grid content-start gap-12 desktop:col-span-8">
+      <p class="m-0 text-overline uppercase text-brand">Etkinlikler</p>
+      <h1 class="m-0 font-display text-display-l text-ink">{T.title}</h1>
+      <p class="m-0 max-w-[720px] text-body-l text-ink-muted">{T.lead}</p>
+    </header>
 
-    <div role="tablist" aria-label="Görünüm" class="flex gap-8 border-b border-line">
-      <button
-        type="button"
-        role="tab"
-        id="tab-liste"
-        aria-controls="panel-liste"
-        aria-selected="true"
-        class="min-h-[44px] cursor-pointer border-0 border-b-2 border-brand bg-transparent px-12 text-label text-ink"
-      >
-        Liste
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-takvim"
-        aria-controls="panel-takvim"
-        aria-selected="false"
-        tabindex="-1"
-        class="min-h-[44px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-12 text-label text-ink-muted"
-      >
-        Takvim
-      </button>
+    <aside
+      aria-labelledby="abone-baslik"
+      class="subscribe grid content-start gap-8 self-start rounded-md border border-line p-12 desktop:col-span-4 desktop:max-w-[320px] desktop:justify-self-end desktop:p-20"
+    >
+      <h2 id="abone-baslik" class="m-0">
+        <a
+          href="/events.ics"
+          class="inline-flex min-h-[44px] items-center gap-8 font-text text-[15px] font-semibold"
+        >
+          <CalendarPlus size={18} aria-hidden="true" />
+          {T.subscribe}
+        </a>
+      </h2>
+      <p class="subscribe__help m-0 text-caption text-ink-muted">{T.subscribeHelp}</p>
+    </aside>
+
+    <div class="grid gap-48 desktop:col-span-12 desktop:grid-cols-2 desktop:gap-32">
+      <section aria-labelledby="etkinlik-baslik" class="grid content-start gap-16">
+        <h2 id="etkinlik-baslik" class="m-0 font-display text-h2 text-ink">
+          {T.events}
+        </h2>
+        {upcomingEvents.length === 0 ? (
+          <p class="m-0 rounded-md border border-dashed border-line-strong p-24 text-body-m text-ink">
+            {T.noEvents}
+          </p>
+        ) : (
+          <ul class="m-0 grid list-none gap-16 p-0">
+            {upcomingEvents.map((e) => (
+              <EventCard event={e} />
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="yarisma-baslik" class="grid content-start gap-16">
+        <h2 id="yarisma-baslik" class="m-0 font-display text-h2 text-ink">
+          <a href="/etkinlikler/yarismalar" class="text-ink no-underline hover:underline">
+            {T.competitions}
+          </a>
+        </h2>
+        {competitions.length === 0 ? (
+          <p class="m-0 rounded-md border border-dashed border-line-strong p-24 text-body-m text-ink">
+            {T.noCompetitions}
+          </p>
+        ) : (
+          <ul class="m-0 grid list-none gap-16 p-0">
+            {competitions.map((e) => (
+              <EventCard event={e} />
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
 
-    <section id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" class="grid gap-16">
-      <h2 class="m-0 font-display text-h2">Yaklaşan etkinlikler</h2>
-      {upcoming.length === 0 ? (
-        <EmptyState
-          text={EVENTS.empty}
-          action={{ label: EVENTS.emptyAction, href: '/events.ics' }}
-        />
-      ) : (
-        <ul class="m-0 grid list-none gap-16 p-0">
-          {upcoming.map((e) => (
-            <EventItem event={e} />
-          ))}
-        </ul>
-      )}
-    </section>
-
-    <section
-      id="panel-takvim"
-      role="tabpanel"
-      aria-labelledby="tab-takvim"
-      hidden
-      class="grid gap-32"
-    >
-      {months.map((m) => (
-        <table class="w-full table-fixed border-collapse text-body-s">
-          <caption class="pb-8 text-left font-display text-h4 text-ink">
-            {MONTHS[m.month - 1]} {m.year}
-          </caption>
-          <thead>
-            <tr>
-              {WEEKDAYS.map((d, i) => (
-                <th scope="col" class="h-40 bg-surface-inverse text-label text-ink-inverse">
-                  <abbr title={WEEKDAYS_LONG[i]} class="no-underline">
-                    {d}
-                  </abbr>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {m.weeks.map((week) => (
-              <tr>
-                {week.map((day) => (
-                  <td
-                    class:list={[
-                      'h-[72px] border border-line p-4 align-top',
-                      day === today && 'bg-surface-tint',
-                    ]}
-                  >
-                    {day && (
-                      <div class="grid gap-4">
-                        <span class="tabular-nums text-ink-muted">{Number(day.slice(8))}</span>
-                        {(byDay.get(day) ?? []).map((e) => (
-                          <span
-                            class="block truncate rounded-xs bg-brand px-4 text-caption text-on-brand"
-                            title={`${e.title} · ${date(e.starts_at)}`}
-                          >
-                            {e.title}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </td>
+    {upcoming.length > 0 && (
+      <details class="grid gap-16 desktop:col-span-12">
+        <summary class="min-h-[44px] cursor-pointer py-8 font-display text-h4 text-ink">
+          {T.calendar}
+        </summary>
+        <div class="grid gap-32 pt-16">
+          {months.map((m) => (
+            <table class="w-full table-fixed border-collapse text-body-s">
+              <caption class="pb-8 text-left font-display text-h4 text-ink">
+                {MONTHS[m.month - 1]} {m.year}
+              </caption>
+              <thead>
+                <tr>
+                  {WEEKDAYS.map((d, i) => (
+                    <th scope="col" class="h-40 bg-surface-inverse text-label text-ink-inverse">
+                      <abbr title={WEEKDAYS_LONG[i]} class="no-underline">
+                        {d}
+                      </abbr>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {m.weeks.map((week) => (
+                  <tr>
+                    {week.map((day) => (
+                      <td
+                        class:list={[
+                          'h-[72px] border border-line p-4 align-top',
+                          day === today && 'bg-surface-tint',
+                        ]}
+                      >
+                        {day && (
+                          <div class="grid gap-4">
+                            <span class="tabular-nums text-ink-muted">{Number(day.slice(8))}</span>
+                            {(byDay.get(day) ?? []).map((e) => (
+                              <span
+                                class="block truncate rounded-xs bg-brand px-4 text-caption text-on-brand"
+                                title={`${e.title} · ${date(e.starts_at)}`}
+                              >
+                                {e.title}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ))}
-    </section>
+              </tbody>
+            </table>
+          ))}
+        </div>
+      </details>
+    )}
 
     {past.length > 0 && (
-      <section class="grid gap-16">
-        <h2 class="m-0 font-display text-h2">Geçmiş etkinlik arşivi</h2>
+      <section aria-labelledby="arsiv-baslik" class="grid gap-16 desktop:col-span-12">
+        <h2 id="arsiv-baslik" class="m-0 font-display text-h2 text-ink">
+          {T.past}
+        </h2>
         <ul class="m-0 grid list-none gap-16 p-0">
           {past.map((e) => (
             <EventItem event={e} past />
@@ -143,31 +156,13 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
         </ul>
       </section>
     )}
-  </Page>
+  </section>
 </Base>
-
-<script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const select = (tab: HTMLButtonElement) => {
-    for (const t of tabs) {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      t.classList.toggle('border-brand', on);
-      t.classList.toggle('text-ink', on);
-      t.classList.toggle('border-transparent', !on);
-      t.classList.toggle('text-ink-muted', !on);
-      const panel = document.getElementById(t.getAttribute('aria-controls')!);
-      if (panel) panel.hidden = !on;
+<style>
+  /* Phones: the subscribe box shrinks to one line so both categories stay near the top. */
+  @media (max-width: 767.98px) {
+    .subscribe__help {
+      display: none;
     }
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => select(tab));
-    tab.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
-      select(next);
-      next.focus();
-    });
-  });
-</script>
+  }
+</style>

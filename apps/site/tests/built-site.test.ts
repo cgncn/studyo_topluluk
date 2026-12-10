@@ -42,6 +42,9 @@ describe.skipIf(!built)('built site', () => {
       '/basvuru-durumu/index.html',
       '/girisimler/index.html',
       '/girisimler/kayit/index.html',
+      '/acik-cagrilar/index.html',
+      '/fikrini-getir/index.html',
+      '/kurucu-basvurusu/index.html',
       '/acik-veri/index.html',
       '/acik-kaynak/index.html',
       '/giris/index.html',
@@ -134,16 +137,31 @@ describe.skipIf(!built)('built site', () => {
     expect(side('haberler/index.html')).toBeNull();
   });
 
-  it('merges Kuruluş into Girişimler after the numbers scene', () => {
+  it('merges Kuruluş into Girişimler and gives each path its own page', () => {
     const doc = page('girisimler/index.html');
-    const main = doc.querySelector('main')!;
-    const numbers = main.querySelector('[aria-labelledby="sayilar-baslik"]')!;
-    const founding = main.querySelector('#kurulus')!;
-    expect(founding).not.toBeNull();
-    expect(numbers.compareDocumentPosition(founding) & 4).toBe(4);
+    expect(doc.querySelector('main #kurulus')).not.toBeNull();
     for (const id of ['kutuphane', 'fikir', 'kurucu'])
       expect(doc.getElementById(id), id).not.toBeNull();
     expect(served('/kurulus')).toBe(false);
+    expect(page('acik-cagrilar/index.html').querySelector('h1')!.textContent).toBe('Açık çağrılar');
+    expect(page('fikrini-getir/index.html').querySelector('h1')!.textContent).toBe('Fikrini getir');
+    expect(page('kurucu-basvurusu/index.html').querySelector('h1')).not.toBeNull();
+    expect(
+      page('acik-cagrilar/index.html').querySelector('nav.glass-switch')!.getAttribute('data-side'),
+    ).toBe('0');
+  });
+
+  it('shows events and competitions side by side, no tabs, subscribe box beside', () => {
+    const doc = page('etkinlikler/index.html');
+    expect(doc.querySelector('[role="tablist"]')).toBeNull();
+    expect(doc.getElementById('etkinlik-baslik')!.textContent).toBe('Yaklaşan etkinlikler');
+    expect(doc.getElementById('yarisma-baslik')!.textContent!.trim()).toBe('Yarışmalar');
+    expect(doc.querySelector('aside a[href="/events.ics"]')).not.toBeNull();
+  });
+
+  it('calls it Açık çağrılar everywhere a visitor reads it', () => {
+    for (const f of htmlFiles(DIST))
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/[Aa]çık projeler/);
   });
 
   it('has no broken internal link', () => {

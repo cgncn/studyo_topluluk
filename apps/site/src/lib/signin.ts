@@ -9,6 +9,13 @@ export const SIGN_IN = {
     'Hesabın yoksa otomatik oluşturulur. Devam ederek KVKK aydınlatma metnini okuduğunu kabul edersin.',
   email: 'E-posta ile bağlantı gönder',
   welcomeNote: "CV'ni, portföyünü ve diğer ayrıntıları sonra profiline ekleyebilirsin.",
+  /** account screen opened from a Girişimler card (?kayit=1) */
+  signupTitle: 'Hesap oluştur',
+  haveAccount: 'Zaten üye misin?',
+  signIn: 'Giriş yap',
+  noAccount: 'Hesabın yok mu?',
+  signUp: 'Hesap oluştur',
+  nextNote: 'Hesabın hazır olunca kaldığın yerden devam edeceksin.',
 };
 
 export const PROVIDERS = [

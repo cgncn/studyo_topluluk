@@ -1,9 +1,9 @@
+import { withErrorBoundary } from './ErrorBoundary';
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
 
 /**
- * Loads a Kuruluş form only when its tab is opened. The panels start hidden, so with
- * client:visible neither React nor the Supabase client is fetched on the Girişimler page until
- * the visitor opens a form tab. Renders nothing on the server (the forms need the browser).
+ * Loads a Kuruluş form in the browser only (the forms need the Supabase client), keeping React
+ * and the form code out of the first paint. Renders nothing on the server.
  */
 const FikirForm = lazy(() => import('./FikirForm'));
 const KurucuForm = lazy(() => import('./KurucuForm'));
@@ -12,7 +12,7 @@ type Props =
   | ({ form: 'fikir' } & ComponentProps<typeof FikirForm>)
   | ({ form: 'kurucu' } & ComponentProps<typeof KurucuForm>);
 
-export default function LazyForm(props: Props) {
+function LazyForm(props: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
@@ -26,3 +26,5 @@ export default function LazyForm(props: Props) {
     </Suspense>
   );
 }
+
+export default withErrorBoundary(LazyForm);

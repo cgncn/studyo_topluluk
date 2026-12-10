@@ -73,13 +73,38 @@ export const SHOWCASE = {
   emptyAction: 'Girişimini ekle',
 };
 
-/** Section 8: Açık projeler. */
+/** Section 8: Açık çağrılar (renamed from Açık projeler, 10/12/2026). */
 export const LIBRARY = {
   title: 'Ekip aradığımız projeler',
   join: 'Bu ekibe katıl',
-  all: 'Tüm açık projeler',
-  empty: 'İlk projeler hazırlanıyor. Kurucu profilini şimdiden gönder, ilk sen haberdar ol.',
+  all: 'Tüm açık çağrılar',
+  empty: 'İlk çağrılar hazırlanıyor. Kurucu profilini şimdiden gönder, ilk sen haberdar ol.',
   emptyAction: 'Kurucu profilini gönder',
+};
+
+/** Event types from Yönetim (event_type), as shown on the cards. */
+export const EVENT_TYPE_LABEL: Record<string, string> = {
+  event: 'Etkinlik',
+  summit: 'Yıllık zirve',
+  competition: 'Yarışma',
+  workshop: 'Atölye',
+  meetup: 'Buluşma',
+  training: 'Eğitim',
+};
+
+/** Etkinlikler page: events and competitions side by side (10/12/2026). */
+export const EVENTS_PAGE = {
+  title: 'Etkinlikler ve yarışmalar',
+  lead: 'Topluluk buluşmaları, atölyeler ve yarışmalar.',
+  events: 'Yaklaşan etkinlikler',
+  competitions: 'Yarışmalar',
+  noEvents: 'Yaklaşan etkinlik yok. Takvime abone olursan yenisi eklendiğinde görürsün.',
+  noCompetitions: 'Şu an açık yarışma yok. Duyurulduğunda burada ve takvimde olacak.',
+  subscribe: 'Takvime abone ol',
+  subscribeHelp:
+    'Google Takvim\'de "URL ile ekle", Apple Takvim\'de "Takvim aboneliği" ile bu adresi ekle.',
+  calendar: 'Takvim görünümü',
+  past: 'Geçmiş etkinlik arşivi',
 };
 
 /** Section 9: Yaklaşan etkinlikler. Empty state from section 16. */
@@ -90,29 +115,61 @@ export const EVENTS = {
   emptyAction: 'Takvime abone ol',
 };
 
-/** Section 15: Kuruluş sayfası (task 4B.7; tab renamed "Açık projeler" in 4B.12). */
+/** Section 15: Kuruluş, inside Girişimler: three paths shown side by side (task 4B.14). */
 export const FOUNDING = {
   title: 'Seni yalnız bırakmıyoruz. Ortağın oluyoruz.',
   lead: 'Fikri birlikte projelendiriyor, ekibi birlikte kuruyor, girişimin ortağı oluyoruz.',
   leadLink: { label: 'Nasıl kuruyoruz?', href: '/#nasil' },
   library: {
-    tab: 'Açık projeler',
+    tab: 'Açık çağrılar',
+    text: "Stüdyo'nun üzerinde çalıştığı, kurucu veya ekip arkadaşı arayan projeleri keşfet.",
+    button: 'Çağrıları incele',
+    href: '/acik-cagrilar',
     lead: 'Projelendirdiğimiz ve kurucu ekibini aradığımız girişimler.',
     join: 'Bu ekibe katıl',
-    empty: 'İlk projeler hazırlanıyor. Kurucu profilini şimdiden gönder, ilk sen haberdar ol.',
+    empty: 'Şu an açık çağrı yok. Kurucu profilini şimdiden gönder, ilk çağrıdan haberdar ol.',
+    emptyAction: 'Kurucu olarak başvur',
   },
   idea: {
     tab: 'Fikrini getir',
+    text: "Çözmek istediğin problemi ve aklındaki fikri Stüdyo'yla paylaş.",
+    button: 'Fikrimi paylaş',
+    href: '/fikrini-getir',
     lead: 'Bir fikrin var ama tek başına yürütmek istemiyor musun? Bize anlat. Fikrin herkese açık listelenmez; yalnızca Stüdyo ekibi görür. Uygun görürsek fikri seninle birlikte projelendirir ve seni de içine alan bir kurucu ekip kurarız.',
     note: 'Gönderdiğin fikir gizli tutulur. Ayrıntılar kullanım şartlarında.',
     submit: 'Fikrimi gönder',
   },
   founder: {
     tab: 'Kurucu olmak için başvur',
-    lead: "Kendi fikrin olmasa da olur. Becerini, CV'ni ve işlerini bize gönder; açık projelere uygun ekibi kurarken seni arayalım.",
+    text: 'Deneyimini ve nasıl bir girişimde kurucu olmak istediğini anlat.',
+    button: 'Kurucu olarak başvur',
+    /** the card goes to the profile first; the profile's button opens the form */
+    href: '/profil?devam=kurucu',
+    form: '/kurucu-basvurusu',
+    resume: 'Kurucu başvurusuna devam et',
+    lead: "Kendi fikrin olmasa da olur. Becerini, CV'ni ve işlerini bize gönder; açık çağrılara uygun ekibi kurarken seni arayalım.",
     note: 'Profilin ve başvurun herkese açık görünmez; yalnızca Stüdyo ekibi görür.',
     submit: 'Başvurumu gönder',
   },
+};
+
+/** Girişimler opening: one slogan in a glass bubble over three photos (10/12/2026). */
+export const VENTURES_INTRO = {
+  slogan: ['İlk izi sen bırak.', 'Birlikte kuralım.'],
+  slides: [
+    { art: 'girisimler-atolye', alt: 'Bir atölyenin geniş planı' },
+    { art: 'girisimler-eller', alt: 'Bir prototip üzerinde çalışan eller' },
+    { art: 'girisimler-ekip', alt: 'Ekip ve birlikte yaptıkları iş' },
+  ],
+};
+
+/** Girişim haritası section of Girişimler. */
+export const MAP = {
+  title: 'Eskişehir girişim haritası',
+  lead: "Eskişehir'de kurulan ve burada çalışan girişimler. Kendi girişimini ekleyebilir, bilgini güncelleyebilir ya da kaydını kaldırabilirsin.",
+  add: 'Girişimini haritaya ekle',
+  photoAlt: "Eskişehir'de üretim ve girişim ortamı",
+  note: 'Ekleme, güncelleme ve kaldırma istekleri ekibimiz onayladıktan sonra yayına girer.',
 };
 
 /** Section 16: Yazılar empty state. */

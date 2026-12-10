@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { browserClient } from '../lib/browser';
+import { accountHref } from '../lib/next';
 
 /** Shared parts of the Kuruluş forms (task 4B.7). */
 
@@ -48,7 +49,11 @@ export function Gate({
     );
   return (
     <p className="m-0">
-      {action} için <a href="/giris">giriş yap</a>.
+      {action} için{' '}
+      <a href={accountHref(`${location.pathname}${location.search}`)}>
+        hesap oluştur ya da giriş yap
+      </a>
+      .
     </p>
   );
 }

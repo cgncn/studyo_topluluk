@@ -1,53 +1,61 @@
 ---
-import EmptyState from '../components/EmptyState.astro';
+import ArtSlot from '../components/ArtSlot.astro';
 import Founding from '../components/Founding.astro';
-import Numbers from '../components/Numbers.astro';
-import Page from '../components/Page.astro';
+import GirisimlerIntro from '../components/GirisimlerIntro.astro';
 import GirisimHaritasi from '../islands/GirisimHaritasi';
 import Base from '../layouts/Base.astro';
-import { SHOWCASE } from '../lib/content';
-import { getCounters, getLibraryProjects, getStartups } from '../lib/data';
+import { MAP, SHOWCASE } from '../lib/content';
+import { getStartups } from '../lib/data';
 import { listingHref } from '../lib/startups';
 
-// Girişimler absorbed the Kuruluş page: numbers scene, then Kuruluş (open projects and the two
-// forms), then the venture map.
-const [startups, counters, projects] = await Promise.all([
-  getStartups(),
-  getCounters(),
-  getLibraryProjects(),
-]);
+// Girişimler (10/12/2026): the opening, the partnership with its three paths, then the map with
+// its own photo and the "add your startup" button (a separate step from sending an idea).
+const startups = await getStartups();
 ---
 
 <Base
   bleed
   theme="porsuk"
   title="Girişimler"
-  description="Birlikte kurduğumuz girişimler, ekip aradığımız projeler ve Eskişehir girişim haritası."
+  description="Birlikte kurduğumuz girişimler, açık çağrılar ve Eskişehir girişim haritası."
 >
-  <Numbers rows={counters} />
-  <Founding projects={projects} />
-  <Page
-    overline="Eskişehir girişim haritası"
-    title="Girişimler"
-    lead="Eskişehir'de kurulan ve burada çalışan girişimler. Kendi girişimini ekleyebilir, bilgini güncelleyebilir ya da kaydını kaldırabilirsin."
-    art="sayfa-girisimler"
-    wide
-  >
-    {startups.length === 0 ? (
-      <EmptyState
-        text={SHOWCASE.empty}
-        action={{ label: SHOWCASE.emptyAction, href: listingHref('add') }}
-      />
-    ) : (
-      <>
-        <p class="m-0">
-          <a href={listingHref('add')}>Girişimini haritaya ekle</a>
-        </p>
-        <GirisimHaritasi client:load startups={startups} />
-      </>
-    )}
-    <p class="m-0 text-body-s text-ink-muted">
-      Ekleme, güncelleme ve kaldırma istekleri ekibimiz onayladıktan sonra yayına girer.
-    </p>
-  </Page>
+  <GirisimlerIntro />
+  <Founding />
+
+  <section id="harita" aria-labelledby="harita-baslik" class="grid scroll-mt-[96px]">
+    <header class="mx-auto grid w-full max-w-[1440px] gap-12 px-24 pb-32 tablet:px-40 desktop:px-64">
+      <h2 id="harita-baslik" class="m-0 font-display text-display-l text-ink">
+        {MAP.title}
+      </h2>
+      <p class="m-0 max-w-[760px] text-body-l text-ink-muted">{MAP.lead}</p>
+    </header>
+    <div class="relative">
+      <ArtSlot name="girisimler-harita" alt={MAP.photoAlt} sizes="100vw" />
+      <div class="map-cta absolute inset-x-0 bottom-0 flex justify-center px-24">
+        <div class="glass rounded-lg p-12">
+          <a
+            href={listingHref('add')}
+            class="inline-flex min-h-[48px] items-center rounded-sm bg-[var(--st-porsuk-500)] px-24 font-text text-[15px] font-semibold text-[var(--st-neutral-0)] no-underline hover:bg-[var(--st-porsuk-600)]"
+          >
+            {MAP.add}
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="mx-auto grid w-full max-w-[1440px] gap-16 px-24 pt-64 pb-64 tablet:px-40 desktop:px-64 desktop:pb-96">
+      {startups.length === 0 ? (
+        <p class="m-0 max-w-[760px] font-display text-h3 text-ink">{SHOWCASE.empty}</p>
+      ) : (
+        <GirisimHaritasi client:visible startups={startups} />
+      )}
+      <p class="m-0 text-body-s text-ink-muted">{MAP.note}</p>
+    </div>
+  </section>
 </Base>
+
+<style>
+  /* The glass box sits on the photo's lower edge: half on the photo, half below it. */
+  .map-cta {
+    transform: translateY(50%);
+  }
+</style>
