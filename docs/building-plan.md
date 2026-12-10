@@ -980,6 +980,15 @@ job_posts ve job_applications tablolarını migration ve RLS testleriyle ekle. G
 
 Kabul kriterleri: süresi dolan ilan sitede görünmüyor; CV başka girişime açılmıyor.
 
+### Yayın öncesi son kontroller (geliştirme son aşamaya gelince, iki depo)
+
+Karar (10/12/2026): aşağıdakiler 10/12/2026 incelemesinde denenmedi; son aşamada tekrar test edilecek.
+
+- [ ] Siteyi tarayıcıda görsel olarak, telefonda, koyu modda ve büyük yazıyla dene.
+- [ ] Canlıda formları gönderip dene (başvuru, harita kaydı, üyelik; açıldıysa fikir ve kurucu formları).
+- [ ] Production'da yönetim paneline giriş yapıp ekranları dene.
+- [ ] İki depoda testleri ve Lighthouse'u yeniden çalıştır.
+
 ## Kurulum ve deploy
 
 Bu adımları Çağan yapar; Sonnet hesap açmaz, anahtar girmez, production'a dokunmaz. Her adımın yanında hangi görevden önce gerektiği yazılı.
