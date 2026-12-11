@@ -1,5 +1,12 @@
 # İlerleme kaydı
 
+## Girişim haritası: kendi statik çizimimiz (11/12/2026)
+
+- Leaflet ve OpenStreetMap karoları kalktı. Harita, OpenStreetMap verisinden kendi çizdiğimiz statik bir SVG: kaydırılmaz, yakınlaştırılmaz, Porsuk tonlarında (`lib/eskisehirMap.ts`, üretici `scripts/eskisehir-map/build.py`).
+- Haritada yalnız ana noktalar: Eskişehir OSB (Teknopark merkez kampüsü), Anadolu, Osmangazi ve Eskişehir Teknik üniversiteleri (Teknopark), Hasan Polatkan Havalimanı, Eskişehir Garı, Porsuk Çayı. Girişimler `mark` iz noktaları; tıklanınca cam kart açılır, kartta girişimin sayfası.
+- `girisimler-harita` fotoğraf yuvası kalktı; harita bölüm başlığının hemen altında, "Girişimini haritaya ekle" cam kutusu haritanın alt kenarında. Künye cam kutuda: "Çizim: Stüdyo · Harita verisi: © OpenStreetMap katkıcıları" (ODbL).
+- Girişim yokken harita yine görünür, üstünde kısa not. Liste haritanın altında her zaman açık; Harita/Liste düğmesi kalktı.
+
 ## Girişimler açılışı, üç ortaklık yolu, Etkinlikler yan yana (10/12/2026, Görev 4B.14)
 
 - Sayılar sahnesi Girişimler'den kalktı. Yerine `components/GirisimlerIntro.astro`: üç fotoğraf, cam slogan balonu, yerleşme hareketi (transform + clip-path, CLS 0). Fotoğraf yuvaları `girisimler-atolye`, `girisimler-eller`, `girisimler-ekip`, `girisimler-harita`; dosyalar gelene kadar yer tutucu.

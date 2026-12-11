@@ -51,13 +51,6 @@ export const ART_SLOTS: ArtSlotSpec[] = [
     kind: 'Ekip ve yaptıkları iş aynı karede',
   },
   {
-    name: 'girisimler-harita',
-    where: 'Girişimler, girişim haritası bölümü',
-    ratio: '21:9',
-    mobileRatio: '4:5',
-    kind: "Eskişehir'in üretim ya da girişim ortamından bir kare",
-  },
-  {
     name: 'footer-manzara',
     where: 'Her sayfanın footer arkası (açık buzlu cam panelin arkasında devam eder)',
     ratio: '21:9',

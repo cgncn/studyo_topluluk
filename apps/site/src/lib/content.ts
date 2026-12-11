@@ -168,7 +168,6 @@ export const MAP = {
   title: 'Eskişehir girişim haritası',
   lead: "Eskişehir'de kurulan ve burada çalışan girişimler. Kendi girişimini ekleyebilir, bilgini güncelleyebilir ya da kaydını kaldırabilirsin.",
   add: 'Girişimini haritaya ekle',
-  photoAlt: "Eskişehir'de üretim ve girişim ortamı",
   note: 'Ekleme, güncelleme ve kaldırma istekleri ekibimiz onayladıktan sonra yayına girer.',
 };
 

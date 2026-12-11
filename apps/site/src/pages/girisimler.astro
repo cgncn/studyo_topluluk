@@ -1,5 +1,4 @@
 ---
-import ArtSlot from '../components/ArtSlot.astro';
 import Founding from '../components/Founding.astro';
 import GirisimlerIntro from '../components/GirisimlerIntro.astro';
 import GirisimHaritasi from '../islands/GirisimHaritasi';
@@ -8,8 +7,9 @@ import { MAP, SHOWCASE } from '../lib/content';
 import { getStartups } from '../lib/data';
 import { listingHref } from '../lib/startups';
 
-// Girişimler (10/12/2026): the opening, the partnership with its three paths, then the map with
-// its own photo and the "add your startup" button (a separate step from sending an idea).
+// Girişimler (10/12/2026): the opening, the partnership with its three paths, then the map: our
+// own static drawing of Eskişehir with the "add your startup" button on its lower edge
+// (11/12/2026, in place of the photo slot and the tile map).
 const startups = await getStartups();
 ---
 
@@ -29,29 +29,14 @@ const startups = await getStartups();
       </h2>
       <p class="m-0 max-w-[760px] text-body-l text-ink-muted">{MAP.lead}</p>
     </header>
-    <div class="relative">
-      <ArtSlot name="girisimler-harita" alt={MAP.photoAlt} sizes="100vw" />
-      <div class="map-cta absolute inset-x-0 bottom-0 flex justify-center px-24">
-        <div class="glass rounded-lg p-12">
-          <a
-            href={listingHref('add')}
-            class="inline-flex min-h-[48px] items-center rounded-sm bg-[var(--st-porsuk-500)] px-24 font-text text-[15px] font-semibold text-[var(--st-neutral-0)] no-underline hover:bg-[var(--st-porsuk-600)]"
-          >
-            {MAP.add}
-          </a>
-        </div>
-      </div>
-    </div>
+    <GirisimHaritasi
+      client:visible
+      startups={startups}
+      emptyText={SHOWCASE.empty}
+      add={{ label: MAP.add, href: listingHref('add') }}
+    />
     <div class="mx-auto grid w-full max-w-[1440px] gap-16 px-24 pt-64 pb-64 tablet:px-40 desktop:px-64 desktop:pb-96">
-      <GirisimHaritasi client:visible startups={startups} emptyText={SHOWCASE.empty} />
       <p class="m-0 text-body-s text-ink-muted">{MAP.note}</p>
     </div>
   </section>
 </Base>
-
-<style>
-  /* The glass box sits on the photo's lower edge: half on the photo, half below it. */
-  .map-cta {
-    transform: translateY(50%);
-  }
-</style>
