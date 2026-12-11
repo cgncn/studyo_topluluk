@@ -1,4 +1,5 @@
 import type { StartupListing } from './data';
+import { MAP_PROJECTION, MAP_VIEW } from './eskisehirMap';
 
 /** Sectors in the listings, alphabetical in Turkish, for the filter. */
 export function sectorsOf(list: readonly Pick<StartupListing, 'sector'>[]): string[] {
@@ -51,3 +52,17 @@ export const ACTIVITY_LABEL = {
   event: 'Etkinlik ve yarışma',
   achievement: 'Başarı',
 } as const;
+
+/** A venture's position on the static Eskişehir map, in map units; null without coordinates. */
+export function mapPoint(s: Pick<StartupListing, 'lat' | 'lng'>): { x: number; y: number } | null {
+  if (s.lat == null || s.lng == null) return null;
+  const { lon0, lat0, kx, ky } = MAP_PROJECTION;
+  return {
+    x: Math.round((s.lng - lon0) * kx + MAP_VIEW.width / 2),
+    y: Math.round((lat0 - s.lat) * ky + MAP_VIEW.height / 2),
+  };
+}
+
+/** Whether a point falls inside the drawn map (ventures farther out stay in the list only). */
+export const inMapView = (p: { x: number; y: number }): boolean =>
+  p.x >= 0 && p.x <= MAP_VIEW.width && p.y >= 0 && p.y <= MAP_VIEW.height;

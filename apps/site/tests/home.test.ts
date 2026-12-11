@@ -127,10 +127,15 @@ describe.skipIf(!existsSync(STARTUPS))('Girişimler page', () => {
     expect(intro.compareDocumentPosition(doc.querySelector('#kurulus')!) & 4).toBe(4);
   });
 
-  it('gives the map its own photo with the add button in a glass box', () => {
+  it('draws its own static map with the add button in a glass box', () => {
     const map = doc.querySelector('#harita')!;
-    const add = map.querySelector('.glass a')!;
-    expect(add.textContent!.trim()).toBe('Girişimini haritaya ekle');
+    const add = [...map.querySelectorAll('.glass a')].find(
+      (a) => a.textContent!.trim() === 'Girişimini haritaya ekle',
+    )!;
     expect(add.getAttribute('href')).toBe('/girisimler/kayit?islem=add');
+    expect(map.querySelector('.st-smap svg')).not.toBeNull();
+    expect(map.querySelector('.leaflet-container, [data-slot="girisimler-harita"]')).toBeNull();
+    const credit = map.querySelector('a[href="https://www.openstreetmap.org/copyright"]')!;
+    expect(credit.closest('.glass')).not.toBeNull();
   });
 });

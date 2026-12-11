@@ -23,83 +23,160 @@
 }
 
 /*
- * The map in the site's own colours: OpenStreetMap tiles turned grey and tinted Porsuk, light on
- * light pages and dark on the Porsuk theme; controls, attribution and legend on frosted glass.
+ * Static Eskişehir map (Çağan, 11/12/2026): our own drawing from OpenStreetMap data, in Porsuk
+ * tones, not draggable or zoomable. Deep Porsuk land so the ventures (mark) keep 3:1 on it; the
+ * map units scale with the box, so labels and markers are sized per breakpoint here. On phones
+ * the 4:3 box keeps the middle of the drawing: the centre, the universities and the OSB.
  */
-.st-map {
-  background-color: var(--color-surface-tint);
+.st-smap {
+  --smap-label: 22px;
+  --smap-mark: 1;
+  aspect-ratio: 4 / 3;
+  background-color: var(--st-porsuk-800);
+  color: var(--st-neutral-0);
 }
-.st-map .leaflet-tile-pane {
-  filter: grayscale(1) sepia(0.35) hue-rotate(145deg) saturate(0.9) brightness(1.02) contrast(0.92);
+@media (min-width: 768px) {
+  .st-smap {
+    aspect-ratio: 2 / 1;
+    max-height: 78svh;
+    width: 100%;
+  }
 }
-.theme-porsuk .st-map .leaflet-tile-pane {
-  filter: grayscale(1) invert(1) sepia(0.5) hue-rotate(145deg) saturate(1.6) brightness(0.85)
-    contrast(0.9);
+@media (max-width: 767px) {
+  .st-smap {
+    --smap-label: 48px;
+    --smap-mark: 2;
+  }
+  /* On phones only the place names; the second lines would crowd the centre. */
+  .st-smap:not(.st-smap--zoomed) .st-smap__label--sub {
+    display: none;
+  }
+  .st-smap--zoomed {
+    --smap-label: 22px;
+    --smap-mark: 1;
+  }
 }
-.st-map .leaflet-control-attribution,
-.st-map .leaflet-bar a {
-  background-color: color-mix(in srgb, var(--st-neutral-0) 52%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  color: var(--glass-ink);
+.st-smap--compact {
+  aspect-ratio: auto;
+  height: 360px;
+  max-height: none;
 }
-.st-map .leaflet-control-attribution {
-  margin: 0 12px 12px 0;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 11px;
+.st-smap__land {
+  fill: var(--st-porsuk-800);
 }
-.st-map .leaflet-bar {
-  border: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: none;
-  overflow: hidden;
+.st-smap__park {
+  fill: var(--st-porsuk-700);
 }
-.st-map .leaflet-bar a {
-  border-bottom-color: var(--glass-edge);
+.st-smap__area {
+  fill: color-mix(in srgb, var(--st-porsuk-300) 22%, transparent);
+  stroke: var(--st-porsuk-300);
+  stroke-width: 1.5;
 }
+.st-smap__street,
+.st-smap__road,
+.st-smap__rail,
+.st-smap__river {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-smap__street {
+  stroke: var(--st-porsuk-700);
+  stroke-width: 1.4;
+}
+.st-smap__road {
+  stroke: var(--st-porsuk-600);
+  stroke-width: 2.4;
+}
+.st-smap__road--major {
+  stroke: var(--st-porsuk-400);
+  stroke-width: 3.6;
+}
+.st-smap__rail {
+  stroke: var(--st-porsuk-200);
+  stroke-width: 2;
+  stroke-dasharray: 10 6;
+}
+.st-smap__water {
+  fill: var(--st-porsuk-300);
+}
+.st-smap__river {
+  stroke: var(--st-porsuk-300);
+  stroke-width: 5;
+}
+.st-smap__scale {
+  transform: scale(var(--smap-mark));
+}
+.st-smap__place {
+  fill: var(--st-neutral-0);
+  stroke: var(--st-porsuk-800);
+  stroke-width: 3;
+}
+.st-smap__icon {
+  color: var(--st-porsuk-600);
+}
+.st-smap__label {
+  fill: var(--st-neutral-0);
+  font-family: var(--font-text);
+  font-size: calc(var(--smap-label) / var(--smap-mark));
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--st-porsuk-800);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.st-smap__label--sub {
+  fill: var(--st-porsuk-100);
+  font-size: calc(var(--smap-label) * 0.78 / var(--smap-mark));
+  font-weight: 500;
+}
+.st-smap__label--water {
+  fill: var(--st-porsuk-100);
+  font-size: calc(var(--smap-label) * 0.8);
+  font-style: italic;
+  font-weight: 500;
+}
+.st-smap__venture {
+  cursor: pointer;
+  outline: none;
+}
+.st-smap__hit {
+  fill: transparent;
+}
+.st-smap__dot {
+  fill: var(--st-neutral-0);
+  stroke: var(--st-mark);
+  stroke-width: 5;
+}
+.st-smap__dot--member {
+  fill: var(--st-mark);
+  stroke: var(--st-neutral-0);
+  stroke-width: 3;
+}
+.st-smap__venture:hover .st-smap__dot,
+.st-smap__venture[aria-expanded='true'] .st-smap__dot {
+  r: 13px;
+}
+.st-smap__venture:focus-visible .st-smap__hit {
+  stroke: var(--st-neutral-0);
+  stroke-width: 3;
+}
+/* The glass box with "add your startup" sits on the map's lower edge, half on it, half below. */
+.st-smap__cta {
+  transform: translateY(50%);
+}
+/* Legend dots, the same marks as on the map. */
 .st-map__dot {
   display: inline-block;
   width: 12px;
   height: 12px;
   border-radius: var(--radius-full);
-  border: 2px solid var(--st-porsuk-500);
+  border: 2px solid var(--st-mark);
   background-color: var(--st-neutral-0);
 }
 .st-map__dot--member {
-  background-color: var(--st-porsuk-500);
-}
-
-/* Leaflet ships its own link colour; keep the map controls on the design tokens. */
-.leaflet-container {
-  font-family: var(--font-text);
-}
-.leaflet-container a {
-  color: var(--color-brand);
-}
-.st-map .leaflet-control-attribution a {
-  color: var(--glass-ink);
-}
-/* Leaflet paints tooltips and popups white with fixed dark text; follow the theme instead so
-   venture names stay readable in the dark theme. */
-.leaflet-container .leaflet-tooltip,
-.leaflet-container .leaflet-popup-content-wrapper,
-.leaflet-container .leaflet-popup-tip {
-  background-color: var(--color-surface-raised);
-  color: var(--color-ink);
-  border-color: var(--color-line);
-}
-.leaflet-container .leaflet-tooltip-top::before {
-  border-top-color: var(--color-surface-raised);
-}
-.leaflet-container .leaflet-tooltip-bottom::before {
-  border-bottom-color: var(--color-surface-raised);
-}
-.leaflet-container .leaflet-tooltip-left::before {
-  border-left-color: var(--color-surface-raised);
-}
-.leaflet-container .leaflet-tooltip-right::before {
-  border-right-color: var(--color-surface-raised);
+  border-color: var(--st-neutral-0);
+  background-color: var(--st-mark);
 }
 
 /*

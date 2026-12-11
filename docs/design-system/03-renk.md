@@ -36,7 +36,9 @@ Yönetim panelinde etkinlik türü gibi kategorileri ayırmak için küçük iş
 | `cat-blue` | #355D7A | #8EB8D8 | Mavi |
 | `cat-green` | #4F8A10 | #8FD65A | Yaprak yeşili; `brand` (Porsuk) ile karışmasın |
 
-Etkinlik türlerinde `brand` ve `mark` de kategori işareti olarak kullanılır. Yıllık zirve `mark` (iz turuncusu) ile gösterilir; bu, `mark` kuralına kullanıcı kararıyla (12/10/2026) eklenen tek istisnadır.
+Etkinlik türlerinde `brand` ve `mark` de kategori işareti olarak kullanılır. Yıllık zirve `mark` (iz turuncusu) ile gösterilir; bu, `mark` kuralına kullanıcı kararıyla (12/10/2026) eklenen istisnadır.
+
+Girişim haritasında girişimler `mark` ile işaretlenir (Çağan, 11/12/2026): sayfadaki tek grafik vurgu odur. Harita zemini `porsuk-800`, işaret beyaz halkalı; vermilyon `brand` zemine doğrudan konmaz.
 
 ## Ölçekler
 

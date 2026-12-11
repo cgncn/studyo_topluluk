@@ -1,8 +1,27 @@
-import 'leaflet/dist/leaflet.css';
-import { BadgeCheck, Globe, Mail, MapPin } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BadgeCheck,
+  Factory,
+  Globe,
+  GraduationCap,
+  Mail,
+  MapPin,
+  Plane,
+  TrainFront,
+  X,
+} from 'lucide-react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import type { StartupListing } from '../lib/data';
-import { bySector, hostOf, listingHref, safeUrl, sectorsOf, ventureHref } from '../lib/startups';
+import { MAP_LAYERS, MAP_PLACES, MAP_VIEW } from '../lib/eskisehirMap';
+import {
+  bySector,
+  hostOf,
+  inMapView,
+  listingHref,
+  mapPoint,
+  safeUrl,
+  sectorsOf,
+  ventureHref,
+} from '../lib/startups';
 import { INPUT } from './fields';
 import { withErrorBoundary } from './ErrorBoundary';
 
@@ -10,152 +29,191 @@ interface Props {
   startups: StartupListing[];
   /** a small map without filters or list, e.g. one venture's location on its page */
   compact?: boolean;
-  /** shown on the map while no venture is listed yet; the map itself still loads */
+  /** shown on the map while no venture is listed yet; the map itself still shows */
   emptyText?: string;
+  /** the "add your startup" button on the map's lower edge (Girişimler page) */
+  add?: { label: string; href: string };
 }
 
-const ESKISEHIR: [number, number] = [39.7767, 30.5206];
+/*
+ * Our own drawing of Eskişehir (Çağan, 11/12/2026): no tiles, no Leaflet, nothing to pan or zoom.
+ * The base map is an SVG made from the OpenStreetMap extract (scripts/eskisehir-map/build.py);
+ * on it only the main places and, in the mark colour, the ventures.
+ */
 
-/** Reads a design token at runtime, so the map uses the same brand colour as the rest of the site. */
-const token = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+type Icon = typeof Factory;
+interface Place {
+  x: number;
+  y: number;
+  icon: Icon;
+  name: string;
+  sub?: string;
+  /** label side */
+  side: 'left' | 'right';
+}
 
-function GirisimHaritasi({ startups, compact = false, emptyText }: Props) {
+const PLACES: Place[] = [
+  {
+    ...MAP_PLACES.osb,
+    icon: Factory,
+    name: 'Eskişehir OSB',
+    sub: 'Teknopark merkez kampüsü',
+    side: 'left',
+  },
+  {
+    ...MAP_PLACES.anadolu,
+    icon: GraduationCap,
+    name: 'Anadolu Üniversitesi',
+    sub: 'Teknopark',
+    side: 'right',
+  },
+  {
+    ...MAP_PLACES.esogu,
+    icon: GraduationCap,
+    name: 'Osmangazi Üniversitesi',
+    sub: 'Teknopark',
+    side: 'right',
+  },
+  {
+    ...MAP_PLACES.estu,
+    icon: GraduationCap,
+    name: 'Eskişehir Teknik Üniversitesi',
+    sub: 'Teknopark',
+    side: 'right',
+  },
+  { ...MAP_PLACES.airport, icon: Plane, name: 'Havalimanı', sub: 'Hasan Polatkan', side: 'left' },
+  {
+    ...MAP_PLACES.station,
+    icon: TrainFront,
+    name: 'Eskişehir Garı',
+    sub: 'Hızlı tren',
+    side: 'right',
+  },
+];
+
+const LABEL_GAP = 30;
+
+function PlaceMark({ p }: { p: Place }) {
+  const Icon = p.icon;
+  const anchor = p.side === 'right' ? 'start' : 'end';
+  const dx = p.side === 'right' ? LABEL_GAP : -LABEL_GAP;
+  return (
+    <g transform={`translate(${p.x} ${p.y})`}>
+      <g className="st-smap__scale">
+        <circle r="17" className="st-smap__place" />
+        <Icon x={-10} y={-10} width={20} height={20} strokeWidth={2} className="st-smap__icon" />
+        <text x={dx} y={p.sub ? -2 : 6} textAnchor={anchor} className="st-smap__label">
+          {p.name}
+        </text>
+        {p.sub && (
+          <text x={dx} y={20} textAnchor={anchor} className="st-smap__label st-smap__label--sub">
+            {p.sub}
+          </text>
+        )}
+      </g>
+    </g>
+  );
+}
+
+/** The view box: the whole city, or in compact mode around a single venture. */
+function viewBox(focus?: { x: number; y: number }) {
+  if (!focus) return `0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`;
+  const w = 900;
+  const h = 450;
+  const x = Math.min(Math.max(focus.x - w / 2, 0), MAP_VIEW.width - w);
+  const y = Math.min(Math.max(focus.y - h / 2, 0), MAP_VIEW.height - h);
+  return `${Math.round(x)} ${Math.round(y)} ${w} ${h}`;
+}
+
+function GirisimHaritasi({ startups, compact = false, emptyText, add }: Props) {
   const [sector, setSector] = useState('');
-  const [view, setView] = useState<'map' | 'list'>('map');
+  const [open, setOpen] = useState<string | null>(null);
   const sectors = useMemo(() => sectorsOf(startups), [startups]);
   const shown = useMemo(() => bySector(startups, sector), [startups, sector]);
-  const mapEl = useRef<HTMLDivElement>(null);
-  const layer = useRef<import('leaflet').LayerGroup | null>(null);
-  const leaflet = useRef<typeof import('leaflet') | null>(null);
+  const onMap = useMemo(
+    () =>
+      shown.flatMap((s) => {
+        const pt = mapPoint(s);
+        return pt && inMapView(pt) ? [{ s, pt }] : [];
+      }),
+    [shown],
+  );
+  const selected = onMap.find((m) => m.s.id === open)?.s;
+  const focus = compact && startups.length === 1 ? onMap[0]?.pt : undefined;
 
-  useEffect(() => {
-    let map: import('leaflet').Map | undefined;
-    let cancelled = false;
-    void import('leaflet').then((L) => {
-      if (cancelled || !mapEl.current) return;
-      leaflet.current = L;
-      const only = compact && startups.length === 1 ? startups[0] : undefined;
-      const center: [number, number] =
-        only?.lat != null && only.lng != null ? [only.lat, only.lng] : ESKISEHIR;
-      map = L.map(mapEl.current, { scrollWheelZoom: false }).setView(center, only ? 15 : 12);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap katkıcıları',
-      }).addTo(map);
-      layer.current = L.layerGroup().addTo(map);
-      setTick((t) => t + 1);
-    });
-    return () => {
-      cancelled = true;
-      map?.remove();
-    };
-  }, []);
-
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    const L = leaflet.current;
-    const group = layer.current;
-    if (!L || !group) return;
-    group.clearLayers();
-    // Fixed Porsuk and white, whatever the page theme, so the legend always matches.
-    const green = token('--st-porsuk-500');
-    const white = token('--st-neutral-0');
-    for (const s of shown) {
-      if (s.lat == null || s.lng == null) continue;
-      // Studio members filled green, others white with a green ring (never the mark colour).
-      L.circleMarker([s.lat, s.lng], {
-        radius: 9,
-        color: s.studio_member ? white : green,
-        weight: 2,
-        fillColor: s.studio_member ? green : white,
-        fillOpacity: 1,
-      })
-        .bindTooltip(s.name)
-        // A marker opens the venture's own page (task 4B.10).
-        .on('click', () => window.location.assign(ventureHref(s)))
-        .addTo(group);
+  const toggle = (id: string) => setOpen((cur) => (cur === id ? null : id));
+  const onKey = (id: string) => (e: KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle(id);
     }
-  }, [shown, tick]);
+  };
 
-  const located = shown.filter((s) => s.lat != null && s.lng != null).length;
-
-  if (compact)
-    return (
-      <div
-        ref={mapEl}
-        role="region"
-        aria-label="Konum haritası"
-        className="st-map h-[360px] w-full"
-      />
-    );
-
-  // No venture listed yet: the plain Eskişehir map with a short note, no filters or list.
-  if (startups.length === 0)
-    return (
-      <div className="relative">
-        <div
-          ref={mapEl}
-          role="region"
-          aria-label="Harita: henüz girişim yok"
-          className="st-map h-[520px] w-full"
-        />
-        {emptyText && (
-          <p className="glass glass-caption absolute bottom-12 left-12 z-[500] m-0">{emptyText}</p>
-        )}
-      </div>
-    );
-
-  return (
-    <div className="grid gap-24">
-      <div className="flex flex-wrap items-end gap-16">
-        <div className="grid gap-8">
-          <label htmlFor="sector-filter" className="text-label text-ink">
-            Sektör
-          </label>
-          <select
-            id="sector-filter"
-            className={`${INPUT} w-auto min-w-[220px]`}
-            value={sector}
-            onChange={(e) => setSector(e.target.value)}
+  const map = (
+    <div
+      className={`st-smap relative ${compact ? 'st-smap--compact' : ''} ${focus ? 'st-smap--zoomed' : ''}`}
+    >
+      <svg
+        viewBox={viewBox(focus)}
+        preserveAspectRatio="xMidYMid slice"
+        className="block h-full w-full"
+        role="group"
+        aria-label={
+          compact
+            ? 'Konum haritası'
+            : 'Eskişehir girişim haritası. Aynı bilgiler haritanın altındaki listede de var.'
+        }
+      >
+        <rect width={MAP_VIEW.width} height={MAP_VIEW.height} className="st-smap__land" />
+        <g aria-hidden="true">
+          <path d={MAP_LAYERS.park} className="st-smap__park" />
+          <path d={MAP_LAYERS.osb} className="st-smap__area" />
+          <path d={MAP_LAYERS.campus} className="st-smap__area" />
+          <path d={MAP_LAYERS.street} className="st-smap__street" />
+          <path d={MAP_LAYERS.roadMinor} className="st-smap__road" />
+          <path d={MAP_LAYERS.roadMajor} className="st-smap__road st-smap__road--major" />
+          <path d={MAP_LAYERS.rail} className="st-smap__rail" />
+          <path d={MAP_LAYERS.water} className="st-smap__water" />
+          <path d={MAP_LAYERS.river} className="st-smap__river" />
+          <text
+            transform={`translate(${MAP_PLACES.porsuk.x} ${MAP_PLACES.porsuk.y}) rotate(${MAP_PLACES.porsuk.angle})`}
+            textAnchor="middle"
+            className="st-smap__label st-smap__label--water"
           >
-            <option value="">Tüm sektörler</option>
-            {sectors.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div role="group" aria-label="Görünüm" className="flex">
-          {(['map', 'list'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className={`min-h-[48px] border border-line-strong px-16 text-label first:rounded-l-sm last:rounded-r-sm ${
-                view === v ? 'bg-brand text-on-brand' : 'bg-surface text-ink'
-              }`}
-            >
-              {v === 'map' ? 'Harita' : 'Liste'}
-            </button>
+            Porsuk Çayı
+          </text>
+          {PLACES.map((p) => (
+            <PlaceMark key={p.name} p={p} />
           ))}
-        </div>
-        <p className="m-0 text-body-s text-ink-muted" aria-live="polite">
-          {shown.length} girişim
-          {view === 'map' && located < shown.length ? `, ${located} tanesi haritada` : ''}
-        </p>
-      </div>
+        </g>
+        {onMap.map(({ s, pt }) => (
+          <g
+            key={s.id}
+            transform={`translate(${pt.x} ${pt.y})`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${s.name}${s.studio_member ? ', Stüdyo üyesi' : ''}`}
+            aria-expanded={open === s.id}
+            onClick={() => toggle(s.id)}
+            onKeyDown={onKey(s.id)}
+            className="st-smap__venture"
+          >
+            <g className="st-smap__scale">
+              <circle r="24" className="st-smap__hit" />
+              <circle
+                r="10"
+                className={`st-smap__dot ${s.studio_member ? 'st-smap__dot--member' : ''}`}
+              />
+            </g>
+          </g>
+        ))}
+      </svg>
 
-      <div hidden={view !== 'map'} className="relative">
-        <div
-          ref={mapEl}
-          role="region"
-          aria-label="Girişim haritası. Aynı bilgiler Liste görünümünde de var."
-          className="st-map h-[520px] w-full"
-        />
-        <p className="glass glass-caption absolute bottom-12 left-12 z-[500] m-0 gap-16">
+      {!compact && startups.length === 0 && emptyText && (
+        <p className="glass glass-caption absolute top-12 left-12 m-0">{emptyText}</p>
+      )}
+      {!compact && startups.length > 0 && (
+        <p className="glass glass-caption absolute top-12 left-12 m-0 gap-16">
           <span className="flex items-center gap-8">
             <span aria-hidden="true" className="st-map__dot st-map__dot--member" />
             Stüdyo üyesi
@@ -165,68 +223,171 @@ function GirisimHaritasi({ startups, compact = false, emptyText }: Props) {
             Diğer girişimler
           </span>
         </p>
-      </div>
+      )}
 
-      {shown.length === 0 ? (
-        <div className="grid gap-16 rounded-md border border-dashed border-line-strong p-24">
-          <p className="m-0 font-display text-h4 text-ink">Bu sektörde girişim yok.</p>
-          <p className="m-0">
+      {selected && (
+        <div
+          role="dialog"
+          aria-label={selected.name}
+          className="glass glass--dark absolute top-12 right-12 left-12 grid gap-8 rounded-md p-16 tablet:left-auto tablet:w-[320px]"
+        >
+          <div className="flex items-start justify-between gap-8">
+            <p className="m-0 font-display text-h4">{selected.name}</p>
             <button
               type="button"
-              onClick={() => setSector('')}
-              className="inline-flex min-h-[48px] items-center rounded-sm border border-ink bg-surface px-20 font-text text-[15px] font-semibold text-ink hover:bg-surface-subtle"
+              onClick={() => setOpen(null)}
+              aria-label="Kartı kapat"
+              className="-m-8 inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-sm"
             >
-              Tüm sektörler
+              <X aria-hidden="true" size={18} strokeWidth={1.75} />
             </button>
+          </div>
+          {selected.studio_member && (
+            <p className="m-0 flex items-center gap-4 text-label">
+              <BadgeCheck aria-hidden="true" size={16} strokeWidth={1.75} /> Stüdyo üyesi
+            </p>
+          )}
+          {selected.sector && <p className="m-0 text-body-s text-ink-muted">{selected.sector}</p>}
+          {selected.address && (
+            <p className="m-0 flex items-start gap-8 text-body-s">
+              <MapPin aria-hidden="true" size={16} strokeWidth={1.75} className="mt-4 shrink-0" />
+              {selected.address}
+            </p>
+          )}
+          <p className="m-0">
+            <a href={ventureHref(selected)} className="text-label">
+              Girişimin sayfası
+            </a>
           </p>
         </div>
-      ) : (
-        <ul hidden={view !== 'list'} className="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2">
-          {shown.map((s) => {
-            const web = safeUrl(s.website);
-            return (
-              <li key={s.id} className="grid gap-8 rounded-md border border-line bg-surface p-20">
-                <h2 className="m-0 font-display text-h4">
-                  <a href={ventureHref(s)}>{s.name}</a>
-                </h2>
-                {s.studio_member && (
-                  <p className="m-0 flex items-center gap-4 text-label text-brand">
-                    <BadgeCheck aria-hidden="true" size={16} strokeWidth={1.75} /> Stüdyo üyesi
-                  </p>
-                )}
-                {s.sector && <p className="m-0 text-body-s text-ink-muted">{s.sector}</p>}
-                {s.address && (
-                  <p className="m-0 flex items-start gap-8 text-body-s">
-                    <MapPin aria-hidden="true" size={16} strokeWidth={1.75} className="mt-4" />
-                    {s.address}
-                  </p>
-                )}
-                {web && (
-                  <p className="m-0 flex items-center gap-8 text-body-s">
-                    <Globe aria-hidden="true" size={16} strokeWidth={1.75} />
-                    <a href={web} rel="noopener noreferrer">
-                      {hostOf(web)}
-                    </a>
-                  </p>
-                )}
-                {s.contact_email && (
-                  <p className="m-0 flex items-center gap-8 text-body-s">
-                    <Mail aria-hidden="true" size={16} strokeWidth={1.75} />
-                    <a href={`mailto:${s.contact_email}`}>{s.contact_email}</a>
-                  </p>
-                )}
-                <p className="m-0 flex flex-wrap gap-16 text-caption">
-                  <a href={listingHref('update', s.id)}>
-                    Bilgimi güncelle<span className="sr-only">: {s.name}</span>
-                  </a>
-                  <a href={listingHref('remove', s.id)}>
-                    Kaydımı kaldır<span className="sr-only">: {s.name}</span>
-                  </a>
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+      )}
+
+      <p
+        className={`glass glass-caption absolute right-12 m-0 text-caption ${add ? 'bottom-48 tablet:bottom-12' : 'bottom-12'}`}
+      >
+        <span>
+          Çizim: Stüdyo · Harita verisi:{' '}
+          <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">
+            © OpenStreetMap katkıcıları
+          </a>
+        </span>
+      </p>
+
+      {add && (
+        <div className="st-smap__cta absolute inset-x-0 bottom-0 flex justify-center px-24">
+          <div className="glass rounded-lg p-12">
+            <a
+              href={add.href}
+              className="inline-flex min-h-[48px] items-center rounded-sm bg-[var(--st-porsuk-500)] px-24 font-text text-[15px] font-semibold text-[var(--st-neutral-0)] no-underline hover:bg-[var(--st-porsuk-600)]"
+            >
+              {add.label}
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  if (compact) return map;
+
+  return (
+    <div className="grid">
+      {map}
+      {startups.length > 0 && (
+        <div className="mx-auto grid w-full max-w-[1440px] gap-24 px-24 pt-64 tablet:px-40 desktop:px-64">
+          <div className="flex flex-wrap items-end gap-16">
+            <div className="grid gap-8">
+              <label htmlFor="sector-filter" className="text-label text-ink">
+                Sektör
+              </label>
+              <select
+                id="sector-filter"
+                className={`${INPUT} w-auto min-w-[220px]`}
+                value={sector}
+                onChange={(e) => {
+                  setSector(e.target.value);
+                  setOpen(null);
+                }}
+              >
+                <option value="">Tüm sektörler</option>
+                {sectors.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="m-0 text-body-s text-ink-muted" aria-live="polite">
+              {shown.length} girişim
+              {onMap.length < shown.length ? `, ${onMap.length} tanesi haritada` : ''}
+            </p>
+          </div>
+
+          {shown.length === 0 ? (
+            <div className="grid gap-16 rounded-md border border-dashed border-line-strong p-24">
+              <p className="m-0 font-display text-h4 text-ink">Bu sektörde girişim yok.</p>
+              <p className="m-0">
+                <button
+                  type="button"
+                  onClick={() => setSector('')}
+                  className="inline-flex min-h-[48px] items-center rounded-sm border border-ink bg-surface px-20 font-text text-[15px] font-semibold text-ink hover:bg-surface-subtle"
+                >
+                  Tüm sektörler
+                </button>
+              </p>
+            </div>
+          ) : (
+            <ul className="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2">
+              {shown.map((s) => {
+                const web = safeUrl(s.website);
+                return (
+                  <li
+                    key={s.id}
+                    className="grid gap-8 rounded-md border border-line bg-surface p-20"
+                  >
+                    <h2 className="m-0 font-display text-h4">
+                      <a href={ventureHref(s)}>{s.name}</a>
+                    </h2>
+                    {s.studio_member && (
+                      <p className="m-0 flex items-center gap-4 text-label text-brand">
+                        <BadgeCheck aria-hidden="true" size={16} strokeWidth={1.75} /> Stüdyo üyesi
+                      </p>
+                    )}
+                    {s.sector && <p className="m-0 text-body-s text-ink-muted">{s.sector}</p>}
+                    {s.address && (
+                      <p className="m-0 flex items-start gap-8 text-body-s">
+                        <MapPin aria-hidden="true" size={16} strokeWidth={1.75} className="mt-4" />
+                        {s.address}
+                      </p>
+                    )}
+                    {web && (
+                      <p className="m-0 flex items-center gap-8 text-body-s">
+                        <Globe aria-hidden="true" size={16} strokeWidth={1.75} />
+                        <a href={web} rel="noopener noreferrer">
+                          {hostOf(web)}
+                        </a>
+                      </p>
+                    )}
+                    {s.contact_email && (
+                      <p className="m-0 flex items-center gap-8 text-body-s">
+                        <Mail aria-hidden="true" size={16} strokeWidth={1.75} />
+                        <a href={`mailto:${s.contact_email}`}>{s.contact_email}</a>
+                      </p>
+                    )}
+                    <p className="m-0 flex flex-wrap gap-16 text-caption">
+                      <a href={listingHref('update', s.id)}>
+                        Bilgimi güncelle<span className="sr-only">: {s.name}</span>
+                      </a>
+                      <a href={listingHref('remove', s.id)}>
+                        Kaydımı kaldır<span className="sr-only">: {s.name}</span>
+                      </a>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
     </div>
   );
