@@ -220,6 +220,7 @@
 }
 .site-footer__sharp {
   height: clamp(96px, 16vw, 200px);
+  pointer-events: none;
 }
 .site-footer__panel {
   margin: 0 12px 12px;

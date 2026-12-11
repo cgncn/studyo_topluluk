@@ -10,6 +10,17 @@ Taslak: 12/07/2026 (2. sürüm, "Bir iz bırak" yönü); 12/10/2026 güncel list
 - **Yüz ve kişi:** tanınabilir kişi ya da adı yazılan kişi için yazılı izin gerekir (KVKK). İz duvarındaki her girişimci için de geçerli.
 - **Ton:** doğal ışık, gerçek anlar. Stok fotoğraf hissi yok.
 
+## Görsel künyesi
+
+Kural (Çağan, 11/12/2026): sitedeki her görselin ve içeriğin kimin yaptığı sitede görünür. Her dosya için `apps/site/src/lib/credits.ts` içine yapan, kaynak, bağlantı ve lisans yazılır; görselin üstündeki küçük cam kutuda "Görsel: Ad, Kaynak" ve bağlantı çıkar. Künyesi olmayan dosya testten geçmez. Telefon kırpımı ayrı dosyaysa adı `<yuva>-mobil` olur (dik kare) ve kendi künyesi yazılır.
+
+| Yapan | Dosya | Kaynak | Lisans |
+| --- | --- | --- | --- |
+| [Furkan Çoban](https://www.pexels.com/photo/17326020/) | `hero-eskisehir` | Pexels | Pexels Lisansı |
+| [Doğukan Kıralı](https://www.pexels.com/photo/38772798/) | `hero-eskisehir-mobil` | Pexels | Pexels Lisansı |
+| [Erdem GÖRAL](https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-MILIgDnoVRs) | `footer-manzara` | Unsplash | Unsplash Lisansı |
+| [Berna](https://www.pexels.com/photo/18344872/) | `footer-manzara-mobil` | Pexels | Pexels Lisansı |
+
 ## Sketch sahneleri (ana sayfa, "Nasıl girişim kuruyoruz")
 
 Stil: koyu zemin üzerinde beyaz, kurşun kalemle çizilmiş gibi tek renk çizgi. Gölge ve dolgu yok, yalnızca çizgi ve hafif kalem dokusu. Karakterler sade, yüz ayrıntısı yok. Her sahne bir sonrakine dönüşür: bir sahnenin son karesi, sonrakinin ilk karesine çizgi çizgi akar.
