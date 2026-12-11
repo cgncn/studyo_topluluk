@@ -18,8 +18,9 @@ import { HERO } from '../lib/content';
   <div class="absolute inset-0 -z-10">
     <ArtSlot
       name="hero-eskisehir"
-      alt="Eskişehir'den geniş bir şehir görüntüsü"
+      alt="Eskişehir'de Porsuk Çayı kıyısı"
       sizes="100vw"
+      creditAt="below-bar"
       eager
       fill
       class="rounded-none"
@@ -50,8 +51,11 @@ import { HERO } from '../lib/content';
   .hero__inner {
     min-height: 100svh;
     padding-top: calc(var(--bar-h) + 24px);
+    /* lets the photo credit underneath take clicks; the panel takes them back */
+    pointer-events: none;
   }
   .hero__panel {
+    pointer-events: auto;
     max-width: 640px;
     border-radius: var(--radius-lg);
   }

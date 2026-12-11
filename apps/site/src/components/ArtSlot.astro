@@ -5,9 +5,10 @@
  * and an unfinished circle) with a "görsel gelecek" label. The box always holds its aspect
  * ratio, so nothing shifts when the real image arrives.
  */
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { cssRatio, slotSpec } from '../lib/artSlots';
+import { creditOf } from '../lib/credits';
 
 interface Props {
   name: string;
@@ -21,8 +22,8 @@ interface Props {
   eager?: boolean;
   /** fill the parent instead of holding the aspect ratio (parent sets the size) */
   fill?: boolean;
-  /** who made the picture; shown in a small glass caption on the image */
-  credit?: string;
+  /** where the maker's caption sits; "top" when the lower part is covered (the footer) */
+  creditAt?: 'top' | 'bottom' | 'below-bar';
   class?: string;
 }
 const {
@@ -32,7 +33,7 @@ const {
   sizes = '100vw',
   eager = false,
   fill = false,
-  credit,
+  creditAt = 'bottom',
   class: className,
 } = Astro.props;
 const spec = slotSpec(name);
@@ -48,6 +49,32 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
 const image = Object.entries(files).find(([path]) =>
   new RegExp(`/${name}\\.[a-z]+$`).test(path),
 )?.[1].default;
+// An optional "<name>-mobil" file is the phone crop (a portrait frame), shown below 768px.
+const mobile = image
+  ? Object.entries(files).find(([path]) => new RegExp(`/${name}-mobil\\.[a-z]+$`).test(path))?.[1]
+      .default
+  : undefined;
+const widthsOf = (img: ImageMetadata, list: number[]) => list.filter((w) => w <= img.width);
+// Art direction: <picture> with the phone file below 768px and the main file above it.
+const sourcesOf = (img: ImageMetadata, list: number[], media: string) =>
+  Promise.all(
+    (['avif', 'webp'] as const).map(async (format) => {
+      const r = await getImage({ src: img, format, widths: widthsOf(img, list) });
+      return { media, type: `image/${format}`, srcset: r.srcSet.attribute };
+    }),
+  );
+const directed =
+  image && mobile
+    ? {
+        sources: [
+          ...(await sourcesOf(mobile, [480, 768, 1200, 1600], '(max-width: 767.98px)')),
+          ...(await sourcesOf(image, [768, 1200, 1600, 2400, 3200], '(min-width: 768px)')),
+        ],
+        fallback: await getImage({ src: image, format: 'jpg', width: Math.min(1600, image.width) }),
+      }
+    : undefined;
+const credit = image ? creditOf(name) : undefined;
+const mobileCredit = mobile ? creditOf(`${name}-mobil`) : undefined;
 const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
 ---
 
@@ -56,17 +83,36 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
   style={`--art-ratio: ${cssRatio(ratio)}; --art-ratio-m: ${cssRatio(mobileRatio)}`}
 >
   {image ? (
-    <Picture
-      src={image}
-      alt={alt}
-      formats={['avif', 'webp']}
-      widths={[480, 768, 1200, 1600, 2400, 3200].filter((w) => w <= image.width)}
-      sizes={sizes}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchpriority={eager ? 'high' : 'auto'}
-      class="absolute inset-0 h-full w-full object-cover"
-      style={`object-position: ${focus}`}
-    />
+    directed ? (
+      <picture>
+        {directed.sources.map((m) => (
+          <source media={m.media} type={m.type} srcset={m.srcset} sizes={sizes} />
+        ))}
+        <img
+          src={directed.fallback.src}
+          alt={alt}
+          width={directed.fallback.attributes.width}
+          height={directed.fallback.attributes.height}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : 'auto'}
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-cover"
+          style={`object-position: ${focus}`}
+        />
+      </picture>
+    ) : (
+      <Picture
+        src={image}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={widthsOf(image, [480, 768, 1200, 1600, 2400, 3200])}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class="absolute inset-0 h-full w-full object-cover"
+        style={`object-position: ${focus}`}
+      />
+    )
   ) : (
     <div
       role="img"
@@ -104,11 +150,34 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
       </span>
     </div>
   )}
-  {image && credit && (
-    <span class="glass glass-caption absolute bottom-12 right-12">
-      <span class="sr-only">Görsel: </span>
-      {credit}
-    </span>
+  {[
+    { c: credit, only: mobileCredit ? 'hidden tablet:flex' : '' },
+    { c: mobileCredit, only: 'tablet:hidden' },
+  ].map(
+    ({ c, only }) =>
+      c && (
+        <span
+          class:list={[
+            'absolute right-12 left-12 z-[1] flex justify-end',
+            creditAt === 'top'
+              ? 'top-12'
+              : creditAt === 'below-bar'
+                ? 'top-[calc(var(--bar-h)+12px)]'
+                : 'bottom-12',
+            only,
+          ]}
+        >
+          <span class="glass glass--dark glass-caption">
+            <span>
+              Görsel:{' '}
+              <a href={c.url} rel="noopener noreferrer" target="_blank">
+                {c.author}
+              </a>
+              , {c.source}
+            </span>
+          </span>
+        </span>
+      ),
   )}
 </div>
 
