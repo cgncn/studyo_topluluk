@@ -14,12 +14,12 @@ Taslak: 12/07/2026 (2. sürüm, "Bir iz bırak" yönü); 12/10/2026 güncel list
 
 Kural (Çağan, 11/12/2026): sitedeki her görselin ve içeriğin kimin yaptığı sitede görünür. Her dosya için `apps/site/src/lib/credits.ts` içine yapan, kaynak, bağlantı ve lisans yazılır; görselin üstündeki küçük cam kutuda "Görsel: Ad, Kaynak" ve bağlantı çıkar. Künyesi olmayan dosya testten geçmez. Telefon kırpımı ayrı dosyaysa adı `<yuva>-mobil` olur (dik kare) ve kendi künyesi yazılır.
 
-| Dosya | Yapan | Kaynak | Lisans |
+| Yapan | Dosya | Kaynak | Lisans |
 | --- | --- | --- | --- |
-| `hero-eskisehir` | [Furkan Çoban](https://www.pexels.com/photo/17326020/) | Pexels | Pexels Lisansı |
-| `hero-eskisehir-mobil` | [Doğukan Kıralı](https://www.pexels.com/photo/38772798/) | Pexels | Pexels Lisansı |
-| `footer-manzara` | [Erdem GÖRAL](https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-MILIgDnoVRs) | Unsplash | Unsplash Lisansı |
-| `footer-manzara-mobil` | [Berna](https://www.pexels.com/photo/18344872/) | Pexels | Pexels Lisansı |
+| [Furkan Çoban](https://www.pexels.com/photo/17326020/) | `hero-eskisehir` | Pexels | Pexels Lisansı |
+| [Doğukan Kıralı](https://www.pexels.com/photo/38772798/) | `hero-eskisehir-mobil` | Pexels | Pexels Lisansı |
+| [Erdem GÖRAL](https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-MILIgDnoVRs) | `footer-manzara` | Unsplash | Unsplash Lisansı |
+| [Berna](https://www.pexels.com/photo/18344872/) | `footer-manzara-mobil` | Pexels | Pexels Lisansı |
 
 ## Sketch sahneleri (ana sayfa, "Nasıl girişim kuruyoruz")
 
