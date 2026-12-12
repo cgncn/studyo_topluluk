@@ -13,6 +13,8 @@ export { Toast } from './components/Toast';
 export { Modal } from './components/Modal';
 export { EmptyState } from './components/EmptyState';
 export { Skeleton } from './components/Skeleton';
+export { SuccessCheck, type SuccessCheckProps } from './components/SuccessCheck';
+export { shake, toast, prefersReducedMotion, type ToastOptions } from './motion';
 export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { Card, type CardProps } from './components/Card';
 export { Badge, type BadgeProps, type BadgeTone } from './components/Badge';

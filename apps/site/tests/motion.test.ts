@@ -2,7 +2,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ART_SLOTS, cssRatio, slotSpec } from '../src/lib/artSlots';
-import { clamp, ease, formatCount, litWords, pinProgress, viewProgress } from '../src/lib/motion';
+import {
+  clamp,
+  ease,
+  formatCount,
+  litWords,
+  pinProgress,
+  splitWords,
+  tiltFor,
+  viewProgress,
+} from '../src/lib/motion';
 
 describe('motion helpers (4B.2)', () => {
   it('measures progress through the viewport and through a pinned section', () => {
@@ -30,6 +39,34 @@ describe('motion helpers (4B.2)', () => {
   });
 });
 
+/** The CSS without its `@media (prefers-reduced-motion: no-preference)` blocks. */
+function withoutMotionBlocks(css: string): string {
+  const head = '@media (prefers-reduced-motion: no-preference)';
+  let out = css;
+  for (let at = out.indexOf(head); at > -1; at = out.indexOf(head)) {
+    let depth = 0;
+    let end = out.indexOf('{', at);
+    for (; end < out.length; end++) {
+      if (out[end] === '{') depth++;
+      else if (out[end] === '}' && --depth === 0) break;
+    }
+    out = out.slice(0, at) + out.slice(end + 1);
+  }
+  return out;
+}
+
+describe('micro-interactions (12/12/2026)', () => {
+  it('tilts at most 4 degrees, toward the pointer, flat in the middle', () => {
+    expect(tiltFor(100, 100, 200, 200)).toEqual({ x: 0, y: 0 });
+    expect(tiltFor(200, 0, 200, 200)).toEqual({ x: 4, y: 4 });
+    expect(tiltFor(-50, 500, 200, 200)).toEqual({ x: -4, y: -4 });
+    expect(tiltFor(10, 10, 0, 0)).toEqual({ x: 0, y: 0 });
+  });
+  it('splits a heading into words and keeps the spaces', () => {
+    expect(splitWords('Bir iz  bırak.')).toEqual(['Bir', ' ', 'iz', '  ', 'bırak.']);
+  });
+});
+
 describe('motion styles', () => {
   const css = readFileSync(join(import.meta.dirname, '..', 'src', 'styles.css'), 'utf8');
   const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
@@ -37,8 +74,11 @@ describe('motion styles', () => {
 
   it('hides or pins content only when motion is allowed and the script has run', () => {
     expect(start).toBeGreaterThan(-1);
-    const outside = css.slice(0, start) + css.slice(css.indexOf('@keyframes st-reveal'));
-    // Outside the block nothing starts hidden or sticky (keyframes run only inside it).
+    const outside = withoutMotionBlocks(
+      css.slice(0, start) + css.slice(css.indexOf('@keyframes st-reveal')),
+    );
+    // Outside the motion blocks nothing starts hidden or sticky (keyframes run only inside them;
+    // the micro-interactions of 12/12/2026 keep their hidden states in blocks of their own).
     expect(outside.replace(/@keyframes[\s\S]*?\n}\n/g, '')).not.toMatch(
       /opacity:\s*0[;.]|position:\s*sticky/,
     );
