@@ -53,7 +53,13 @@ function HaritaKaydiForm() {
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
 
   useEffect(() => {
-    const db = browserClient();
+    // Filling in the member's name is a convenience: the form works without it.
+    let db: ReturnType<typeof browserClient>;
+    try {
+      db = browserClient();
+    } catch {
+      return;
+    }
     void db.auth.getSession().then(async ({ data }) => {
       const user = data.session?.user;
       if (!user) return;
