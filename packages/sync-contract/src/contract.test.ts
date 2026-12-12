@@ -276,3 +276,29 @@ describe('İz duvarı (4B.12)', () => {
       expect(pushBody.safeParse({ version: CONTRACT_VERSION, iz_wall: [row] }).success).toBe(false);
   });
 });
+
+describe('push events: detail card fields', () => {
+  const event = {
+    yonetim_id: ID,
+    type: 'event',
+    title: 'Örnek etkinlik',
+    starts_at: '2026-12-20T15:00:00Z',
+    ends_at: null,
+    venue: null,
+    participant_count: 0,
+  };
+  const ok = (row: object) =>
+    pushBody.safeParse({ version: CONTRACT_VERSION, events: [row] }).success;
+
+  it('accepts events with and without description and seat counts', () => {
+    expect(ok(event)).toBe(true);
+    expect(ok({ ...event, description: 'Örnek', capacity: 110, seats_taken: 72 })).toBe(true);
+    expect(ok({ ...event, description: null, capacity: null, seats_taken: null })).toBe(true);
+  });
+
+  it('refuses a zero capacity, negative seats and an over-long description', () => {
+    expect(ok({ ...event, capacity: 0 })).toBe(false);
+    expect(ok({ ...event, seats_taken: -1 })).toBe(false);
+    expect(ok({ ...event, description: 'x'.repeat(5001) })).toBe(false);
+  });
+});

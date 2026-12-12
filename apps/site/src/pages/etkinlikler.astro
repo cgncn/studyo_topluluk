@@ -1,11 +1,13 @@
 ---
 import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import EventCard from '../components/EventCard.astro';
+import EventDetail from '../components/EventDetail.astro';
 import EventItem from '../components/EventItem.astro';
 import Base from '../layouts/Base.astro';
 import { MONTHS, WEEKDAYS, WEEKDAYS_LONG, upcomingMonths } from '../lib/calendar';
 import { EVENTS_PAGE as T } from '../lib/content';
 import { getEvents, type SiteEvent } from '../lib/data';
+import { eventHref, eventSlugs } from '../lib/events';
 import { date, isoDay } from '../lib/format';
 
 const events = await getEvents();
@@ -23,6 +25,11 @@ for (const e of upcoming) {
   const day = isoDay(e.starts_at!);
   byDay.set(day, [...(byDay.get(day) ?? []), e]);
 }
+const slugs = eventSlugs(events);
+const href = (e: SiteEvent) => eventHref(slugs.get(e.id)!);
+// one detail dialog per card on this page; the card grows into it (12/12/2026)
+const dialogId = (e: SiteEvent) => `etkinlik-${slugs.get(e.id)}`;
+const withCards = [...upcomingEvents, ...competitions];
 const last = upcoming.at(-1);
 const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
 ---
@@ -58,7 +65,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
         ) : (
           <ul class="m-0 grid list-none gap-16 p-0">
             {upcomingEvents.map((e) => (
-              <EventCard event={e} />
+              <EventCard event={e} href={href(e)} dialogId={dialogId(e)} />
             ))}
           </ul>
         )}
@@ -74,7 +81,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
         ) : (
           <ul class="m-0 grid list-none gap-16 p-0">
             {competitions.map((e) => (
-              <EventCard event={e} />
+              <EventCard event={e} href={href(e)} dialogId={dialogId(e)} />
             ))}
           </ul>
         )}
@@ -179,12 +186,15 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
         </h2>
         <ul class="m-0 grid list-none gap-16 p-0">
           {past.map((e) => (
-            <EventItem event={e} past />
+            <EventItem event={e} past href={href(e)} />
           ))}
         </ul>
       </section>
     )}
   </section>
+  {withCards.map((e) => (
+    <EventDetail event={e} id={dialogId(e)} />
+  ))}
 </Base>
 <style>
   /*

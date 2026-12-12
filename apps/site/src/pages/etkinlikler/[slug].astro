@@ -1,0 +1,38 @@
+---
+/**
+ * The event's own page (Çağan 12/12/2026: "her etkinliğin kendi ayrıntılı bilgi sayfası olmalı").
+ * Same detail card as on the Etkinlikler list, here as the page itself; this is the address the
+ * card shows in the address bar, so it can be shared. Close goes back to the list.
+ */
+import EventDetail from '../../components/EventDetail.astro';
+import Base from '../../layouts/Base.astro';
+import { getEvents, type SiteEvent } from '../../lib/data';
+import { eventSlugs } from '../../lib/events';
+
+export async function getStaticPaths() {
+  const events = await getEvents();
+  const slugs = eventSlugs(events);
+  return events
+    .map((event) => ({ params: { slug: slugs.get(event.id)! }, props: { event } }))
+    .filter((p) => p.params.slug !== 'yarismalar');
+}
+const { event } = Astro.props as { event: SiteEvent };
+const { slug } = Astro.params;
+const summary = event.description?.replace(/\s+/g, ' ').trim().slice(0, 160);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: event.title,
+  ...(event.starts_at && { startDate: event.starts_at }),
+  ...(event.ends_at && { endDate: event.ends_at }),
+  ...(event.venue && { location: { '@type': 'Place', name: event.venue } }),
+  ...(summary && { description: summary }),
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+};
+---
+
+<Base title={event.title} description={summary || undefined} theme="porsuk" jsonLd={jsonLd}>
+  <section class="mx-auto w-full max-w-[1440px] px-16 py-32 tablet:px-40 desktop:py-64">
+    <EventDetail event={event} id={`etkinlik-${slug}`} standalone />
+  </section>
+</Base>

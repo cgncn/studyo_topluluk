@@ -115,14 +115,14 @@ isOneToOne: false
                   ]
                 },"pub_events": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"ends_at": string | null,"id": string,"participant_count": number,"starts_at": string | null,"title": string,"type": string,"updated_at": string,"venue": string | null,"yonetim_id": string
+                    "capacity": number | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string | null,"id": string,"participant_count": number,"seats_taken": number | null,"starts_at": string | null,"title": string,"type": string,"updated_at": string,"venue": string | null,"yonetim_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"id"?: string,"participant_count"?: number,"starts_at"?: string | null,"title": string,"type"?: string,"updated_at"?: string,"venue"?: string | null,"yonetim_id": string
+                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"id"?: string,"participant_count"?: number,"seats_taken"?: number | null,"starts_at"?: string | null,"title": string,"type"?: string,"updated_at"?: string,"venue"?: string | null,"yonetim_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"id"?: string,"participant_count"?: number,"starts_at"?: string | null,"title"?: string,"type"?: string,"updated_at"?: string,"venue"?: string | null,"yonetim_id"?: string
+                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"id"?: string,"participant_count"?: number,"seats_taken"?: number | null,"starts_at"?: string | null,"title"?: string,"type"?: string,"updated_at"?: string,"venue"?: string | null,"yonetim_id"?: string
                   }
                   Relationships: [
                     
@@ -286,14 +286,14 @@ isOneToOne: true
                   ]
                 },"public_events": {
                   Row: {
-                    "ends_at": string | null,"id": string,"participant_count": number,"starts_at": string | null,"title": string,"type": string,"updated_at": string,"venue": string | null
+                    "capacity": number | null,"description": string | null,"ends_at": string | null,"id": string,"participant_count": number,"seats_taken": number | null,"starts_at": string | null,"title": string,"type": string,"updated_at": string,"venue": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "ends_at"?: string | null,"id"?: string | null,"participant_count"?: number | null,"starts_at"?: string | null,"title"?: string | null,"type"?: string | null,"updated_at"?: string | null,"venue"?: string | null
+                           "capacity"?: number | null,"description"?: string | null,"ends_at"?: string | null,"id"?: string | null,"participant_count"?: number | null,"seats_taken"?: number | null,"starts_at"?: string | null,"title"?: string | null,"type"?: string | null,"updated_at"?: string | null,"venue"?: string | null
                          }
                         Update: {
-                           "ends_at"?: string | null,"id"?: string | null,"participant_count"?: number | null,"starts_at"?: string | null,"title"?: string | null,"type"?: string | null,"updated_at"?: string | null,"venue"?: string | null
+                           "capacity"?: number | null,"description"?: string | null,"ends_at"?: string | null,"id"?: string | null,"participant_count"?: number | null,"seats_taken"?: number | null,"starts_at"?: string | null,"title"?: string | null,"type"?: string | null,"updated_at"?: string | null,"venue"?: string | null
                          }
                         Relationships: [
                     

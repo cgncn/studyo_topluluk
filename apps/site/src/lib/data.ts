@@ -62,15 +62,25 @@ export interface SiteEvent {
   venue: string | null;
   participant_count: number;
   updated_at: string;
+  /** detail card (12/12/2026); null until the event has them */
+  description: string | null;
+  capacity: number | null;
+  seats_taken: number | null;
 }
 
-export const getEvents = () =>
-  read<SiteEvent>('public_events', (q) =>
-    q
-      .select('id, type, title, starts_at, ends_at, venue, participant_count, updated_at')
-      .not('starts_at', 'is', null)
-      .order('starts_at'),
-  );
+// select('*') rather than a column list: the detail fields arrive with a migration, and a build
+// against a database that does not have them yet still works, with the fields empty.
+export const getEvents = async (): Promise<SiteEvent[]> =>
+  (
+    await read<Partial<SiteEvent>>('public_events', (q) =>
+      q.select('*').not('starts_at', 'is', null).order('starts_at'),
+    )
+  ).map((e) => ({
+    ...(e as SiteEvent),
+    description: e.description ?? null,
+    capacity: e.capacity ?? null,
+    seats_taken: e.seats_taken ?? null,
+  }));
 
 export interface ApplicationCount {
   month: string;

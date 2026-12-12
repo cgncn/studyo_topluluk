@@ -58,6 +58,7 @@ Ortak parçalar (apps/site/src/styles.css):
 - `glass glass-btn`: düğme ve düğme gibi bağlantı, `radius-md`, en az 48 px; `glass-btn--lg` 56 px. React'te `<Button variant="glass">`.
 - `glass glass-card`: kart, kutu, boş durum, `radius-lg`.
 - `glass glass-bubble`: kısa etiket ya da başlık balonu (örnek: #nasil sahnesindeki "Nasıl girişim kuruyoruz"). Monospace büyük harf etiket kullanılmaz.
+- `ExpandCard` (components/ExpandCard.astro, 12/12/2026): listedeki kart tıklanınca bulunduğu yerden ekranın ortasında büyüyen koyu cam panel (footer teması). Üstte fotoğraf ve sağ üst köşesinde kapat düğmesi, altında gövde, alt solda küçük balon (`glass-bubble--sm`, örnek: kontenjan "72/110"), alt sağda ana düğme. Etkinlik ayrıntısı ve iz duvarı kullanır; adres çubuğu kartın kendi sayfasına geçer, geri tuşu kapatır.
 - `glass-switch glass-switch--local`: sayfa içi iki ya da daha çok sekme, üst bardaki anahtarın aynısı.
 - Ton zemine göre kendiliğinden seçilir: beyaz sayfada açık; yeşil tema, fotoğraf (`data-glass-dark`) ve koyu bölüm (`bg-surface-inverse`) üstünde koyu. `glass--dark` koyuyu zorlar.
 - Cam içinde cam olmaz: kart ya da panelin içindeki düğme ikinci kez bulanıklaşmaz, seçili parça dolgusunu alır (kutu içinde kutu görünmesin).

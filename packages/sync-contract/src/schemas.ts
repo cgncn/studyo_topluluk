@@ -39,6 +39,10 @@ export const pushEvent = strict({
   ends_at: z.iso.datetime({ offset: true }).nullable(),
   venue: nullableShort,
   participant_count: z.number().int().min(0),
+  // Event detail card (12/12/2026). Optional so a Yönetim that does not send them yet still syncs.
+  description: z.string().max(5000).nullable().optional(),
+  capacity: z.number().int().min(1).nullable().optional(),
+  seats_taken: z.number().int().min(0).nullable().optional(),
 });
 
 export const pushNews = strict({

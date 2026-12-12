@@ -17,10 +17,12 @@ import Why from '../components/home/Why.astro';
 import Base from '../layouts/Base.astro';
 import { SCENES } from '../lib/content';
 import { getEvents, getNews, getStartups } from '../lib/data';
+import { eventSlugs } from '../lib/events';
 
 const [events, startups, news] = await Promise.all([getEvents(), getStartups(), getNews()]);
 const now = new Date().toISOString();
 const upcoming = events.filter((e) => e.starts_at! >= now).slice(0, 3);
+const eventSlugMap = eventSlugs(events);
 // "Bu süreci ayrıntılı oku" appears once the article is published.
 const more = news.some((n) => n.slug === SCENES.moreSlug) ? `/haberler/${SCENES.moreSlug}` : null;
 ---
@@ -34,5 +36,5 @@ const more = news.some((n) => n.slug === SCENES.moreSlug) ? `/haberler/${SCENES.
   <IzWall />
   <Showcase startups={startups} />
   <Library />
-  <Events events={upcoming} />
+  <Events events={upcoming} slugs={eventSlugMap} />
 </Base>

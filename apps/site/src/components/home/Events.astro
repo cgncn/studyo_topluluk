@@ -4,11 +4,14 @@ import EventItem from '../EventItem.astro';
 import EmptyState from '../EmptyState.astro';
 import type { SiteEvent } from '../../lib/data';
 import { EVENTS } from '../../lib/content';
+import { eventHref } from '../../lib/events';
 
 interface Props {
   events: SiteEvent[];
+  /** event id → slug of its own page */
+  slugs: Map<string, string>;
 }
-const { events } = Astro.props;
+const { events, slugs } = Astro.props;
 ---
 
 <section
@@ -29,7 +32,7 @@ const { events } = Astro.props;
     {events.length ? (
       <ul class="m-0 grid list-none gap-16 p-0">
         {events.map((e) => (
-          <EventItem event={e} />
+          <EventItem event={e} href={eventHref(slugs.get(e.id)!)} />
         ))}
       </ul>
     ) : (
