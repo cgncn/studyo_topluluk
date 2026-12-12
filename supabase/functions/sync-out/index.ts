@@ -74,6 +74,16 @@ Deno.serve(async (req) => {
     founder_applications: unknown[];
   };
 
+  const followUps = await after(
+    db
+      .from('follow_ups')
+      .select('yonetim_id, answers, answered_at')
+      .not('answered_at', 'is', null)
+      .order('updated_at')
+      .limit(LIMIT),
+  );
+  if (followUps.error) return fail('follow_up_answers', followUps.error.message);
+
   const body = pullBody.safeParse({
     version: CONTRACT_VERSION,
     generated_at: new Date().toISOString(),
@@ -88,6 +98,10 @@ Deno.serve(async (req) => {
     request_counts: [],
     idea_submissions,
     founder_applications,
+    follow_up_answers: (followUps.data ?? []).map((f) => ({
+      ...f,
+      answered_at: new Date(f.answered_at as string).toISOString(),
+    })),
   });
   // Never send something the contract does not describe.
   if (!body.success) return json(500, { error: 'contract-violation' });

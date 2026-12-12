@@ -177,9 +177,10 @@ export function startMotion(): void {
  */
 
 /** Section headings that rise in word by word: h2 in the page, outside dialogs and blocks that
- *  already move (Reveal, TextReveal, pinned scenes). */
+ *  already move (Reveal, TextReveal, pinned scenes). Headings inside React islands are left
+ *  alone: React owns that DOM, and splitting it breaks hydration (the island repaints). */
 const HEADING_SELECTOR =
-  'main h2:not([data-no-reveal]):not(dialog h2):not([data-reveal] h2):not([data-text-reveal]):not([data-pin] h2):not(.sr-only)';
+  'main h2:not([data-no-reveal]):not(dialog h2):not([data-reveal] h2):not([data-text-reveal]):not([data-pin] h2):not(astro-island h2):not(.sr-only)';
 
 /** Words of a text, keeping the spaces between them as separate pieces. */
 export const splitWords = (text: string): string[] => text.split(/(\s+)/).filter((p) => p !== '');

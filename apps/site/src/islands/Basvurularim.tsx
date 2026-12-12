@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { browserClient } from '../lib/browser';
 import { formatDate } from '@topluluk/ui/src/format';
 import { STATUS_LABEL } from '../lib/founding';
+import { EkSorular } from './EkSorular';
 import { useSession } from './founding';
 import { withErrorBoundary } from './ErrorBoundary';
 
@@ -44,34 +45,37 @@ function Basvurularim() {
 
   if (!session || rows === null) return null;
   return (
-    <section id="basvurularim" aria-labelledby="basvurularim-baslik" className="grid gap-12">
-      <h2 id="basvurularim-baslik" className="m-0 font-display text-h3 text-ink">
-        Başvurularım
-      </h2>
-      {rows.length === 0 ? (
-        <p className="m-0 text-body-m text-ink-muted">
-          Henüz bir fikir ya da kurucu başvurusu göndermedin.{' '}
-          <a href="/fikrini-getir">Fikrini getir</a>.
-        </p>
-      ) : (
-        <ul className="m-0 grid list-none gap-8 p-0">
-          {rows.map((r) => (
-            <li
-              key={r.id}
-              className="flex flex-wrap items-center justify-between gap-12 rounded-sm border border-line p-16"
-            >
-              <span className="text-body-m text-ink">{r.label}</span>
-              <span className="text-body-s text-ink-muted">
-                {formatDate(r.created_at) ?? ''} ·{' '}
-                <strong className="font-semibold text-ink">
-                  {STATUS_LABEL[r.status] ?? r.status}
-                </strong>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <>
+      {rows.length > 0 && <EkSorular />}
+      <section id="basvurularim" aria-labelledby="basvurularim-baslik" className="grid gap-12">
+        <h2 id="basvurularim-baslik" className="m-0 font-display text-h3 text-ink">
+          Başvurularım
+        </h2>
+        {rows.length === 0 ? (
+          <p className="m-0 text-body-m text-ink-muted">
+            Henüz bir fikir ya da kurucu başvurusu göndermedin.{' '}
+            <a href="/fikrini-getir">Fikrini getir</a>.
+          </p>
+        ) : (
+          <ul className="m-0 grid list-none gap-8 p-0">
+            {rows.map((r) => (
+              <li
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-12 rounded-sm border border-line p-16"
+              >
+                <span className="text-body-m text-ink">{r.label}</span>
+                <span className="text-body-s text-ink-muted">
+                  {formatDate(r.created_at) ?? ''} ·{' '}
+                  <strong className="font-semibold text-ink">
+                    {STATUS_LABEL[r.status] ?? r.status}
+                  </strong>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }
 

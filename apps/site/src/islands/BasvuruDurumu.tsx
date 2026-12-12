@@ -2,13 +2,14 @@ import { Button } from '@topluluk/ui';
 import { STATUS_LABEL } from '@topluluk/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { browserClient } from '../lib/browser';
+import { EkSorular } from './EkSorular';
 import { Input } from './fields';
 import { withErrorBoundary } from './ErrorBoundary';
 
-/** Looks a tracking code up and shows only the status name. */
+/** Looks a tracking code up and shows the status name and any open questions from the team. */
 function BasvuruDurumu() {
   const [code, setCode] = useState('');
-  const [result, setResult] = useState<{ status: string | null } | null>(null);
+  const [result, setResult] = useState<{ status: string | null; code: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,7 +27,7 @@ function BasvuruDurumu() {
     });
     setBusy(false);
     if (e) setError('Sorgulanamadı. Yeniden dene.');
-    else setResult({ status: (data as string | null) ?? null });
+    else setResult({ status: (data as string | null) ?? null, code: trimmed });
   };
 
   useEffect(() => {
@@ -76,6 +77,7 @@ function BasvuruDurumu() {
             <p className="m-0 text-body-m text-ink-muted">Bu koda ait bir başvuru bulunamadı.</p>
           ))}
       </div>
+      {result?.status && <EkSorular key={result.code} code={result.code} />}
     </div>
   );
 }
