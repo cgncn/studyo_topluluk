@@ -1,0 +1,81 @@
+---
+/**
+ * The iz wall scene (Çağan, 12/12/2026): the photo of the office wall with the framed handprints
+ * fills the background, and the glass tombstone cards stand in front of it, four to a row on
+ * desktop. Used on the home page (a preview of four with "Tümünü gör") and on the İzler page
+ * (every card). Each card opens its story in place; see IzDetail.
+ */
+import ArtSlot from '../ArtSlot.astro';
+import EmptyState from '../EmptyState.astro';
+import Reveal from '../motion/Reveal.astro';
+import IzCard from './IzCard.astro';
+import IzDetail from './IzDetail.astro';
+import { CTA } from '../../lib/config';
+import { IZ_WALL } from '../../lib/content';
+import type { IzCard as Card } from '../../lib/izler';
+
+interface Props {
+  cards: Card[];
+  /** heading level of the scene title: h2 on the home page, h1 on the İzler page */
+  level?: 1 | 2;
+  title: string;
+  lead: string;
+  /** link under the cards ("Tümünü gör") */
+  more?: { label: string; href: string };
+  eager?: boolean;
+}
+const { cards, level = 2, title, lead, more, eager = false } = Astro.props;
+const Title = level === 1 ? 'h1' : 'h2';
+---
+
+<section
+  id="iz-duvari"
+  aria-labelledby="iz-baslik"
+  class="iz-wall relative isolate"
+>
+  <div class="absolute inset-0 -z-10">
+    <ArtSlot
+      name="iz-duvari-arka"
+      alt="Ofisteki çerçeveli el izleri duvarı"
+      fill
+      sizes="100vw"
+      eager={eager}
+      creditAt="top"
+    />
+  </div>
+  <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:px-40 desktop:px-64 desktop:py-96">
+    <header class="glass glass-card grid max-w-[640px] gap-12 p-24 tablet:p-32">
+      <Title id="iz-baslik" class="m-0 font-display text-display-l">
+        {title}
+      </Title>
+      <p class="m-0 text-body-l text-ink-muted">{lead}</p>
+    </header>
+    {cards.length ? (
+      <ul class="m-0 grid list-none grid-cols-2 gap-16 p-0 desktop:grid-cols-4 desktop:gap-24">
+        {cards.map((card, i) => (
+          <Reveal as="li" delay={i % 4}>
+            <IzCard card={card} />
+          </Reveal>
+        ))}
+      </ul>
+    ) : (
+      <EmptyState text={IZ_WALL.empty} action={{ label: IZ_WALL.emptyAction, href: CTA.href }} />
+    )}
+    {more && cards.length > 0 && (
+      <p class="m-0">
+        <a href={more.href} class="glass glass-btn glass-btn--lg">
+          {more.label}
+        </a>
+      </p>
+    )}
+  </div>
+  {cards.map((card) => (
+    <IzDetail card={card} />
+  ))}
+</section>
+
+<style>
+  .iz-wall {
+    min-height: min(100svh, 960px);
+  }
+</style>

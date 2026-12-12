@@ -1,0 +1,84 @@
+---
+/**
+ * One iz on its own page (Çağan, 12/12/2026): the address a card links to, for sharing and for
+ * visitors without JavaScript. The same story as the expanding card, in front of the wall photo.
+ */
+import { ArrowLeft, ExternalLink } from 'lucide-react';
+import ArtSlot from '../../components/ArtSlot.astro';
+import Logo from '../../components/Logo.astro';
+import IzStory from '../../components/iz/IzStory.astro';
+import Base from '../../layouts/Base.astro';
+import { IZ_WALL } from '../../lib/content';
+import { getIzCards, type IzCard } from '../../lib/izler';
+
+export async function getStaticPaths() {
+  return (await getIzCards()).map((card) => ({ params: { slug: card.slug }, props: { card } }));
+}
+
+const { card } = Astro.props as { card: IzCard };
+const description = card.story[0]?.slice(0, 160) ?? `${card.name}, ${IZ_WALL.title}`;
+---
+
+<Base title={card.name} description={description} bleed>
+  <section class="iz-page relative isolate" aria-labelledby="iz-sayfa-baslik">
+    <div class="absolute inset-0 -z-10">
+      <ArtSlot
+        name="iz-duvari-arka"
+        alt="Ofisteki çerçeveli el izleri duvarı"
+        fill
+        sizes="100vw"
+        eager
+        creditAt="top"
+      />
+    </div>
+    <div class="mx-auto grid max-w-[1200px] gap-24 px-24 py-64 tablet:px-40 desktop:px-64 desktop:py-96">
+      <p class="m-0">
+        <a href="/izler" class="glass glass-btn">
+          <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.75} />
+          {IZ_WALL.back}
+        </a>
+      </p>
+      <article class="glass glass-card grid gap-32 p-24 tablet:p-40 desktop:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div class="overflow-hidden rounded-md">
+          {card.src ? (
+            <img
+              src={card.src}
+              alt={IZ_WALL.photoAlt(card.founder)}
+              width="800"
+              height="1000"
+              decoding="async"
+              class="block aspect-[4/5] h-auto w-full object-cover"
+            />
+          ) : (
+            <span class="iz-page__mark grid aspect-[4/5] w-full place-items-center">
+              <Logo size={120} />
+            </span>
+          )}
+        </div>
+        <div class="grid content-start gap-32">
+          <IzStory card={card} titleId="iz-sayfa-baslik" level={1} />
+          {card.link && (
+            <p class="m-0">
+              <a href={card.link} rel="noopener" class="glass glass-btn">
+                <ExternalLink aria-hidden="true" size={18} strokeWidth={1.75} />
+                {IZ_WALL.visit}
+              </a>
+            </p>
+          )}
+        </div>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .iz-page {
+    min-height: 100svh;
+  }
+  .iz-page__mark {
+    background: color-mix(in srgb, var(--st-neutral-0) 85%, transparent);
+  }
+  .iz-page__mark :global(.logo__word) {
+    display: none;
+  }
+</style>

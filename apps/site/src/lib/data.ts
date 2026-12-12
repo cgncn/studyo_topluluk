@@ -186,12 +186,18 @@ export interface IzEntry {
   year: number | null;
   photo_path: string;
   sort: number;
+  sector: string | null;
+  story: string | null;
+  /** [{ date: 'YYYY-MM-DD', title }], checked again in lib/izler.ts */
+  milestones: unknown;
 }
 
 export const getIzWall = () =>
   read<IzEntry>('public_iz_wall', (q) =>
     q
-      .select('id, founder_name, startup_name, startup_url, year, photo_path, sort')
+      .select(
+        'id, founder_name, startup_name, startup_url, year, photo_path, sort, sector, story, milestones',
+      )
       .order('sort')
       .order('founder_name'),
   );

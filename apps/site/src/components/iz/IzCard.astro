@@ -1,0 +1,76 @@
+---
+/**
+ * One iz on the wall (Çağan, 12/12/2026): a glass tombstone, like the deal cards investment
+ * banks frame. The founder's handprint, the venture's name and, small under it, the sector.
+ * It links to the venture's own page; with JavaScript the story opens in place (ExpandCard).
+ */
+import Logo from '../Logo.astro';
+import { IZ_WALL } from '../../lib/content';
+import type { IzCard } from '../../lib/izler';
+
+interface Props {
+  card: IzCard;
+}
+const { card } = Astro.props;
+---
+
+<a
+  href={`/izler/${card.slug}`}
+  data-expand={`iz-${card.slug}`}
+  class="iz-card glass glass-card grid h-full content-start gap-16 p-16 no-underline tablet:p-20"
+>
+  <span class="iz-card__frame block overflow-hidden rounded-md">
+    {card.src ? (
+      <img
+        src={card.src}
+        alt={IZ_WALL.photoAlt(card.founder)}
+        width="800"
+        height="1000"
+        loading="lazy"
+        decoding="async"
+        class="block aspect-[4/5] h-auto w-full object-cover"
+      />
+    ) : (
+      <span class="iz-card__mark grid aspect-[4/5] w-full place-items-center">
+        <Logo size={72} />
+      </span>
+    )}
+  </span>
+  <span class="grid gap-4">
+    <span class="font-display text-h4">{card.name}</span>
+    {card.sector && <span class="text-body-s text-ink-muted">{card.sector}</span>}
+    <span class="sr-only">
+      , {IZ_WALL.founder}: {card.founder}, {IZ_WALL.open}
+    </span>
+  </span>
+  {card.sample && <span class="iz-card__sample glass glass-caption">{IZ_WALL.sample}</span>}
+</a>
+
+<style>
+  .iz-card {
+    position: relative;
+    color: var(--glass-ink);
+    transition: transform var(--st-motion-standard) var(--st-ease);
+  }
+  .iz-card:hover {
+    transform: translateY(-4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .iz-card:hover {
+      transform: none;
+    }
+  }
+  /* The sample card's handprint sits on a quiet paper tone, like an empty frame. */
+  .iz-card__mark {
+    background: color-mix(in srgb, var(--st-neutral-0) 85%, transparent);
+  }
+  /* hide the wordmark next to the handprint: only the print belongs in the frame */
+  .iz-card__mark :global(.logo__word) {
+    display: none;
+  }
+  .iz-card__sample {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+  }
+</style>

@@ -24,6 +24,13 @@ export const ART_SLOTS: ArtSlotSpec[] = [
     kind: "Eskişehir'den geniş, sade, koyu alanlı bir kare",
   },
   {
+    name: 'iz-duvari-arka',
+    where: 'Ana sayfa iz duvarı ve İzler sayfası arka planı (tam genişlik)',
+    ratio: '16:9',
+    mobileRatio: '4:5',
+    kind: 'Ofisteki çerçeveli el izleri duvarının fotoğrafı',
+  },
+  {
     name: 'sayfa-girisimler',
     where: 'Girişimler sayfa başı',
     ratio: '21:9',

@@ -31,7 +31,6 @@ describe.skipIf(!existsSync(INDEX))('home page', () => {
       SCENES.title,
       CALL.lead,
       'İz duvarı',
-      'Birlikte kurduklarımız',
       'Ekip aradığımız projeler',
       'Bir sonraki buluşma',
     ];
@@ -45,7 +44,12 @@ describe.skipIf(!existsSync(INDEX))('home page', () => {
 
   it('leaves out the sections 4B.12 removed', () => {
     const text = main().textContent!;
-    for (const gone of ['Kurucuları nerede buluyoruz', 'Neden Eskişehir?', 'Sayılarla Stüdyo'])
+    for (const gone of [
+      'Kurucuları nerede buluyoruz',
+      'Neden Eskişehir?',
+      'Sayılarla Stüdyo',
+      'Birlikte kurduklarımız',
+    ])
       expect(text, gone).not.toContain(gone);
     expect(doc.querySelectorAll('[data-pin-step]')).toHaveLength(0);
   });
@@ -142,5 +146,23 @@ describe.skipIf(!existsSync(STARTUPS))('Girişimler page', () => {
     expect(map.querySelector('.leaflet-container, [data-slot="girisimler-harita"]')).toBeNull();
     const credit = map.querySelector('a[href="https://www.openstreetmap.org/copyright"]')!;
     expect(credit.closest('.glass')).not.toBeNull();
+  });
+});
+
+describe.skipIf(!existsSync(INDEX))('home iz wall', () => {
+  const doc = load(INDEX);
+
+  it('shows at most four glass cards over the wall photo, each opening its story', () => {
+    const wall = doc.getElementById('iz-duvari')!;
+    expect(wall.querySelector('[data-slot="iz-duvari-arka"], .art-slot')).not.toBeNull();
+    const cards = wall.querySelectorAll('a.iz-card');
+    expect(cards.length).toBeLessThanOrEqual(4);
+    for (const card of cards) {
+      expect(card.getAttribute('href')).toMatch(/^\/izler\/[a-z0-9-]+$/);
+      expect(doc.getElementById(card.getAttribute('data-expand')!)).not.toBeNull();
+    }
+    const all = [...wall.querySelectorAll('a')].find((a) => a.textContent!.trim() === 'Tümünü gör');
+    if (cards.length) expect(all?.getAttribute('href')).toBe('/izler');
+    else expect(all).toBeUndefined();
   });
 });
