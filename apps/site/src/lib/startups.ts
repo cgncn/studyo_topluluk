@@ -24,8 +24,11 @@ export const hostOf = (url: string): string => {
   }
 };
 
+/** Adding is open to anyone; a change goes through the owner's corporate e-mail (12/12/2026). */
 export const listingHref = (action: 'add' | 'update' | 'remove', id?: string) =>
-  `/girisimler/kayit?islem=${action}${id ? `&kayit=${id}` : ''}`;
+  action === 'add'
+    ? '/girisimler/kayit'
+    : `/girisimler/kayit/duzenle?islem=${action}${id ? `&kayit=${id}` : ''}`;
 
 const TR: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
 

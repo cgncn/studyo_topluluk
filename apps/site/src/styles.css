@@ -670,3 +670,160 @@ a.glass-btn,
     transform: translate3d(0, calc(var(--parallax-speed, 0.2) * -100px), 0);
   }
 }
+
+/*
+ * Onboarding flows (Çağan, 12/12/2026): one question per screen in a dark glass card over a photo,
+ * a thin progress bar on top, large choice tiles, and a check that draws itself at the end.
+ * Same pane as the sign-in window (giris.astro); messages read white on the dimmed glass.
+ */
+.onb__inner {
+  min-height: 100svh;
+  padding-top: calc(var(--bar-h) + 32px);
+  padding-bottom: 64px;
+  gap: 16px;
+  /* the photo credit underneath keeps its clicks; the card takes them back */
+  pointer-events: none;
+}
+.onb__inner > * {
+  pointer-events: auto;
+}
+.onb-card {
+  border-radius: var(--radius-lg);
+  --st-error: var(--st-neutral-0);
+  --st-error-bg: var(--st-porsuk-800);
+  --color-error: var(--st-neutral-0);
+  --color-error-bg: var(--st-porsuk-800);
+}
+.onb-field {
+  background-color: color-mix(in srgb, var(--st-neutral-0) 12%, transparent);
+  border: 1px solid var(--glass-edge);
+  color: var(--glass-ink);
+}
+.onb-field::placeholder {
+  color: var(--glass-ink-muted);
+}
+.onb-field option {
+  color: var(--st-neutral-900);
+}
+.onb-progress {
+  height: 4px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--st-neutral-0) 18%, transparent);
+  overflow: hidden;
+}
+.onb-progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--st-neutral-0);
+  transition: width 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* A choice: a lighter pane inside the card (no second blur), brighter when picked. */
+.onb-choice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 4px 16px;
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-edge);
+  background-color: var(--glass-thumb);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--glass-ink);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    transform 120ms ease-out;
+}
+.onb-choice:hover {
+  background-color: color-mix(in srgb, var(--glass-thumb), var(--st-neutral-0) 12%);
+}
+.onb-choice:active {
+  transform: scale(0.99);
+}
+.onb-choice:has(input:checked) {
+  background-color: color-mix(in srgb, var(--st-neutral-0) 34%, transparent);
+  border-color: var(--st-neutral-0);
+}
+.onb-choice:has(input:focus-visible) {
+  outline: 2px solid var(--st-focus-ring);
+  outline-offset: 2px;
+}
+.onb-choice__mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid var(--glass-edge);
+  border-radius: var(--radius-sm);
+}
+.onb-choice__mark[data-shape='radio'] {
+  border-radius: 50%;
+}
+.onb-choice:has(input:checked) .onb-choice__mark {
+  background-color: var(--st-neutral-0);
+  border-color: var(--st-neutral-0);
+  color: var(--st-porsuk-900);
+}
+.onb-check circle,
+.onb-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media not (prefers-reduced-motion: reduce) {
+  .onb-step {
+    animation: onb-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .onb-step[data-dir='back'] {
+    animation-name: onb-in-back;
+  }
+  .onb-check circle {
+    stroke-dasharray: 152;
+    stroke-dashoffset: 152;
+    animation: onb-draw 560ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  .onb-check path {
+    stroke-dasharray: 36;
+    stroke-dashoffset: 36;
+    animation: onb-draw 320ms cubic-bezier(0.65, 0, 0.35, 1) 480ms forwards;
+  }
+  .onb-shake {
+    animation: onb-shake 360ms ease-in-out;
+  }
+}
+@keyframes onb-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes onb-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes onb-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes onb-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+/* The question takes focus on each new step for screen readers; a mouse user sees no ring. */
+.onb-question:focus:not(:focus-visible) {
+  outline: none;
+}

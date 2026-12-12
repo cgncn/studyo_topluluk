@@ -364,11 +364,11 @@ function GirisimHaritasi({ startups, compact = false, emptyText, add }: Props) {
                       </p>
                     )}
                     <p className="m-0 flex flex-wrap gap-16 text-caption">
-                      <a href={listingHref('update', s.id)}>
-                        Bilgimi güncelle<span className="sr-only">: {s.name}</span>
+                      <a href={`/basvuru?kayit=${s.id}`}>
+                        Stüdyo'yla çalış<span className="sr-only">: {s.name}</span>
                       </a>
-                      <a href={listingHref('remove', s.id)}>
-                        Kaydımı kaldır<span className="sr-only">: {s.name}</span>
+                      <a href={listingHref('update', s.id)}>
+                        Bu senin girişimin mi?<span className="sr-only"> {s.name}</span>
                       </a>
                     </p>
                   </li>

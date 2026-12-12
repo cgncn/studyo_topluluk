@@ -46,6 +46,18 @@ const CARDS = [
       </li>
     ))}
   </ul>
+
+  <div class="glass glass-card grid items-center gap-16 p-24 tablet:grid-cols-[1fr_auto] tablet:p-32">
+    <div class="grid gap-8">
+      <h3 class="m-0 font-display text-h3 text-ink">{FOUNDING.startup.title}</h3>
+      <p class="m-0 text-body-m text-ink-muted">{FOUNDING.startup.text}</p>
+    </div>
+    <p class="m-0">
+      <a href={FOUNDING.startup.href} class="glass glass-btn">
+        {FOUNDING.startup.button}
+      </a>
+    </p>
+  </div>
 </section>
 
 <script>

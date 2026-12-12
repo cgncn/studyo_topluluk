@@ -165,6 +165,13 @@ export const FOUNDING = {
     note: 'Profilin ve başvurun herkese açık görünmez; yalnızca Stüdyo ekibi görür.',
     submit: 'Başvurumu gönder',
   },
+  /** Girişiminle başvur (12/12/2026): incorporated startups, under the three founding paths. */
+  startup: {
+    title: 'Girişimin var mı?',
+    text: "Şirketleşmiş ve aktif çalışan girişimler Stüdyo'yla birlikte yeni bir ürün, pilot ya da iş hattı geliştirebilir veya girişim topluluğuna katılabilir. Tüm sektörlere açık.",
+    button: 'Girişiminle başvur',
+    href: '/basvuru',
+  },
 };
 
 /** Girişimler opening: one slogan in a glass bubble over three photos (10/12/2026). */
