@@ -3,6 +3,14 @@
  * the story in paragraphs and milestones oldest first; sample cards appear only on branch
  * previews of an empty wall, never in production.
  */
+import {
+  FRAMES,
+  hasWallPhoto,
+  matOf,
+  wallPaths,
+  wallTile,
+  wallTileUrl,
+} from '../src/lib/izBackdrop';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IzEntry } from '../src/lib/data';
 import { isPreviewBuild, paragraphs, toCards } from '../src/lib/izler';
@@ -81,5 +89,40 @@ describe('iz cards', () => {
     expect(isPreviewBuild()).toBe(false);
     vi.stubEnv('CF_PAGES_BRANCH', 'iz-wall-stories');
     expect(isPreviewBuild()).toBe(true);
+  });
+});
+
+describe('iz wall backdrop', () => {
+  it('draws the same wall on every build', () => {
+    expect(wallPaths()).toEqual(wallPaths());
+    expect(wallPaths()).toHaveLength(FRAMES.length * 4);
+    expect(wallPaths().every((d) => d.startsWith('M') && !d.includes('NaN'))).toBe(true);
+  });
+
+  it('keeps every frame on the wall', () => {
+    for (const f of FRAMES) {
+      expect(f.x).toBeGreaterThanOrEqual(0);
+      expect(f.y - 32).toBeGreaterThanOrEqual(0);
+      expect(f.x + f.w).toBeLessThanOrEqual(1600);
+      expect(f.y + f.h).toBeLessThanOrEqual(860);
+      const mat = matOf(f);
+      expect(mat.w).toBeGreaterThan(0);
+      expect(mat.h).toBeGreaterThan(0);
+    }
+  });
+
+  it('switches to the photo only when the file is there', () => {
+    expect(hasWallPhoto({ '../assets/gorseller/hero-eskisehir.jpg': {} })).toBe(false);
+    expect(hasWallPhoto({ '../assets/gorseller/iz-duvari-arka.jpg': {} })).toBe(true);
+    expect(hasWallPhoto({ '../assets/gorseller/iz-duvari-arka-mobil.jpg': {} })).toBe(false);
+  });
+});
+
+describe('iz wall tile', () => {
+  it('is a self-contained svg without colour codes', () => {
+    const svg = wallTile();
+    expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
+    expect(svg).not.toMatch(/#[0-9a-f]{3,6}\b|rgb\(/i);
+    expect(wallTileUrl()).toMatch(/^url\("data:image\/svg\+xml,/);
   });
 });
