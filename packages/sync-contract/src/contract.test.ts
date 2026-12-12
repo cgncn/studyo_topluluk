@@ -263,6 +263,25 @@ describe('İz duvarı (4B.12)', () => {
     expect(pushBody.safeParse({ version: CONTRACT_VERSION, iz_wall: [entry] }).success).toBe(true);
   });
 
+  it('carries the story, sector and milestones when Yonetim sends them', () => {
+    const story = {
+      ...entry,
+      sector: 'Enerji',
+      story: 'Örnek hikâye.',
+      milestones: [{ date: '2026-03-01', title: 'İlk prototip' }],
+    };
+    expect(pushBody.safeParse({ version: CONTRACT_VERSION, iz_wall: [story] }).success).toBe(true);
+    for (const milestones of [
+      [{ date: '01/03/2026', title: 'x' }],
+      [{ date: '2026-03-01', title: '' }],
+      [{ date: '2026-03-01', title: 'x', secret: 1 }],
+    ])
+      expect(
+        pushBody.safeParse({ version: CONTRACT_VERSION, iz_wall: [{ ...entry, milestones }] })
+          .success,
+      ).toBe(false);
+  });
+
   it('refuses extra fields, odd photo keys and non-web links', () => {
     const bad = [
       { ...entry, consent: true },
