@@ -94,6 +94,9 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
               {MONTHS[months[0]!.month - 1]} {months[0]!.year}
             </h3>
             <div class="flex gap-8">
+              <button type="button" class="glass-btn calendar__today" data-cal-today disabled>
+                Bugün
+              </button>
               <button
                 type="button"
                 class="glass-btn calendar__nav"
@@ -197,6 +200,10 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
   .calendar[open] > summary :global(svg) {
     rotate: 180deg;
   }
+  .calendar__today {
+    min-height: 44px;
+    padding-inline: 16px;
+  }
   .calendar__nav {
     width: 44px;
     min-height: 44px;
@@ -237,13 +244,20 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     const months = [...cal.querySelectorAll<HTMLElement>('[data-cal-month]')];
     const title = cal.querySelector<HTMLElement>('[data-cal-title]')!;
     const [prev, next] = cal.querySelectorAll<HTMLButtonElement>('[data-cal-step]');
+    const today = cal.querySelector<HTMLButtonElement>('[data-cal-today]')!;
     let at = 0;
     const show = () => {
       months.forEach((m, i) => m.toggleAttribute('data-current', i === at));
       title.textContent = months[at]!.dataset.calLabel!;
       prev!.disabled = at === 0;
       next!.disabled = at === months.length - 1;
+      today.disabled = at === 0;
     };
+    // The first month is this month: "Bugün" brings the visitor back to it.
+    today.addEventListener('click', () => {
+      at = 0;
+      show();
+    });
     for (const btn of [prev!, next!])
       btn.addEventListener('click', () => {
         at = Math.min(Math.max(at + Number(btn.dataset.calStep), 0), months.length - 1);
