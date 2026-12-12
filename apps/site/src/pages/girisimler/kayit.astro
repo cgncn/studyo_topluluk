@@ -1,22 +1,32 @@
 ---
-import Page from '../../components/Page.astro';
+/**
+ * Girişimini haritaya ekle (simplified 12/12/2026): the add flow only. Updating or removing a
+ * listing is one quiet line under the card and goes through the owner's corporate e-mail.
+ */
+import OnboardingShell from '../../components/OnboardingShell.astro';
 import HaritaKaydiForm from '../../islands/HaritaKaydiForm';
 import Base from '../../layouts/Base.astro';
-import { getStartups } from '../../lib/data';
-
-// Only id and name go to the browser: enough to pick a listing to update or remove.
-const listings = (await getStartups()).map(({ id, name }) => ({ id, name }));
+import { listingHref } from '../../lib/startups';
 ---
 
-<Base title="Harita kaydı" description="Girişim haritasına ekleme, güncelleme ve kaldırma isteği.">
-  <Page
-    overline="Girişim haritası"
-    title="Harita kaydı"
-    lead="Girişimini haritaya ekle, bilgilerini güncelle ya da kaydını kaldır. İsteğin ekibimiz onayladıktan sonra yayına girer."
+<Base
+  title="Girişimini haritaya ekle"
+  description="Eskişehir girişim haritasına girişimini ekle."
+  bleed
+>
+  <OnboardingShell
+    name="Girişimini haritaya ekle"
+    lead="İsteğin ekibimiz kontrol ettikten sonra yayına girer."
   >
-    <HaritaKaydiForm client:load listings={listings} />
-    <p class="m-0 text-body-s">
-      <a href="/girisimler">Haritaya dön</a>
+    <HaritaKaydiForm client:load />
+    <noscript>
+      <p class="m-0">Form için JavaScript gerekir.</p>
+    </noscript>
+    <p slot="after" class="glass-caption glass glass--dark m-0 justify-self-center">
+      Kaydın zaten haritada mı?&nbsp;
+      <a href={listingHref('update')}>
+        Güncellemek ya da kaldırmak için kurumsal e-postana bağlantı gönderelim
+      </a>
     </p>
-  </Page>
+  </OnboardingShell>
 </Base>

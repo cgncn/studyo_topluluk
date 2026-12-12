@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { mapListingSchema, toMapSubmission } from './mapListings';
+import {
+  listingChangeSchema,
+  mapListingSchema,
+  ownerDomains,
+  ownsListing,
+  toMapSubmission,
+  webHost,
+} from './mapListings';
 
 const base = {
   applicant_name: 'Örnek Kişi',
@@ -10,27 +17,24 @@ const base = {
 
 describe('mapListingSchema', () => {
   it('needs sector and address to add a listing', () => {
-    const r = mapListingSchema.safeParse({ ...base, action: 'add' });
+    const r = mapListingSchema.safeParse(base);
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => i.path[0])).toEqual(['sector', 'address']);
   });
 
-  it('needs the listing for update and remove', () => {
-    const r = mapListingSchema.safeParse({ ...base, action: 'remove' });
-    expect(r.error?.issues[0]?.path[0]).toBe('listing_id');
-    const ok = mapListingSchema.safeParse({
+  it('only adds: the public form cannot ask to remove', () => {
+    const r = mapListingSchema.safeParse({
       ...base,
       action: 'remove',
-      listing_id: '00000000-0000-4000-8000-00000000c001',
-      sector: '',
+      sector: 'Yazılım',
+      address: 'Odunpazarı',
     });
-    expect(ok.success).toBe(true);
+    expect(r.success).toBe(false);
   });
 
   it('keeps name and e-mail out of the payload', () => {
     const r = mapListingSchema.parse({
       ...base,
-      action: 'add',
       sector: 'Yazılım',
       address: 'Odunpazarı',
       website: 'https://ornek.test',
@@ -44,5 +48,33 @@ describe('mapListingSchema', () => {
       address: 'Odunpazarı',
       website: 'https://ornek.test',
     });
+  });
+
+  it('drops empty fields of a change', () => {
+    expect(listingChangeSchema.parse({ sector: '', address: 'Tepebaşı', website: '' })).toEqual({
+      address: 'Tepebaşı',
+    });
+  });
+});
+
+describe('listing ownership', () => {
+  const firm = { website: 'https://www.Ornekfirma.test/hakkimizda', contact_email: null };
+  const gmail = { website: null, contact_email: 'girisim@gmail.com' };
+
+  it('reads the host of a web address', () => {
+    expect(webHost(firm.website)).toBe('ornekfirma.test');
+    expect(webHost('ftp://x.test')).toBeNull();
+  });
+
+  it('accepts any address on the website domain', () => {
+    expect(ownsListing('ali@ornekfirma.test', firm)).toBe(true);
+    expect(ownsListing('ali@baska.test', firm)).toBe(false);
+    expect(ownerDomains(firm)).toEqual({ domains: ['ornekfirma.test'], exact: null });
+  });
+
+  it('on a free mail domain only the exact contact address counts', () => {
+    expect(ownsListing('Girisim@gmail.com', gmail)).toBe(true);
+    expect(ownsListing('birisi@gmail.com', gmail)).toBe(false);
+    expect(ownerDomains(gmail)).toEqual({ domains: [], exact: 'girisim@gmail.com' });
   });
 });

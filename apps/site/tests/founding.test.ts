@@ -8,16 +8,15 @@ import {
   portfolioItemSchema,
   splitList,
   storagePath,
+  suggestTitle,
 } from '../src/lib/founding';
 import { FOUNDING } from '../src/lib/content';
 
 const idea = {
+  kind: 'problem',
   title: 'Örnek fikir',
   problem: 'Örnek problem cümlesi.',
-  audience: 'Örnek kitle',
-  current_state: 'Yalnızca fikir',
-  owner_role: 'Ürün',
-  time_commitment: 'Yarı zamanlı',
+  link: '',
   kvkk: true,
   terms: true,
 };
@@ -35,18 +34,30 @@ describe('Kuruluş forms (4B.7)', () => {
     expect(Object.keys(founderSchema.shape)).not.toContain('city');
   });
 
-  it('needs a skill and checks the wished projects', () => {
+  it('asks one choice and one answer for an idea, and suggests a title', () => {
+    expect(ideaSchema.safeParse({ ...idea, kind: 'başka' }).success).toBe(false);
+    expect(ideaSchema.safeParse({ ...idea, link: 'javascript:x' }).success).toBe(false);
+    expect(suggestTitle('Küçük atölyeler yedek parçayı geç buluyor. Örnek ikinci cümle.')).toBe(
+      'Küçük atölyeler yedek parçayı geç buluyor',
+    );
+    const long = suggestTitle('Eskişehir'.repeat(3) + ' ' + 'örnek kelime '.repeat(10));
+    expect(long.length).toBeLessThanOrEqual(61);
+    expect(long.endsWith('…')).toBe(true);
+  });
+
+  it('needs a path and a role for a founder, and checks the wished projects', () => {
     const base = {
-      skills: splitList('yazılım, , tasarım '),
-      sectors: [],
-      time_commitment: 'Tam zamanlı',
+      path: 'own_idea',
+      role: 'Teknik',
+      idea_summary: 'Örnek tek cümlelik fikir.',
       interested_projects: [],
       kvkk: true,
       terms: true,
     };
-    expect(base.skills).toEqual(['yazılım', 'tasarım']);
+    expect(splitList('yazılım, , tasarım ')).toEqual(['yazılım', 'tasarım']);
     expect(founderSchema.safeParse(base).success).toBe(true);
-    expect(founderSchema.safeParse({ ...base, skills: [] }).success).toBe(false);
+    expect(founderSchema.safeParse({ ...base, role: '' }).success).toBe(false);
+    expect(founderSchema.safeParse({ ...base, path: 'başka' }).success).toBe(false);
     expect(founderSchema.safeParse({ ...base, interested_projects: ['x'] }).success).toBe(false);
   });
 
