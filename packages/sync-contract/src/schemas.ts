@@ -277,6 +277,10 @@ export const pullIdeaSubmission = strict({
   status: z.enum(FOUNDING_STATUSES),
   submitter_name: shortText.nullable(),
   submitter_email: z.string().max(320).nullable(),
+  // Onboarding flow (12/12/2026): the choice and an optional link; optional so that an older
+  // Topluluk still fits.
+  kind: z.enum(['problem', 'technology', 'idea']).nullable().optional(),
+  link: z.string().max(2000).nullable().optional(),
   created_at: stamp,
   updated_at: stamp,
 });
@@ -293,6 +297,12 @@ export const pullFounderApplication = strict({
   interested_projects: z.array(id).max(20),
   has_cv: z.boolean(),
   status: z.enum(FOUNDING_STATUSES),
+  // Onboarding flow (12/12/2026): path, wished role, idea summary or the member's own idea.
+  path: z.enum(['own_idea', 'studio_venture', 'call']).nullable().optional(),
+  role: z.string().max(100).nullable().optional(),
+  role_note: z.string().max(500).nullable().optional(),
+  idea_summary: z.string().max(300).nullable().optional(),
+  idea_id: id.nullable().optional(),
   portfolio: z
     .array(
       strict({

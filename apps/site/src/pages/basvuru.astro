@@ -1,59 +1,29 @@
 ---
-import Page from '../components/Page.astro';
+/**
+ * Girişiminle başvur (Çağan, 12/12/2026): the onboarding flow for incorporated startups. Reached
+ * from the Girişimler page ("Girişimin var mı?"), from a map listing and after adding a startup
+ * to the map. Coming from the map fills in the startup's name (?kayit=<listing>).
+ */
+import OnboardingShell from '../components/OnboardingShell.astro';
 import BasvuruForm from '../islands/BasvuruForm';
 import Base from '../layouts/Base.astro';
-import { MONTHS } from '../lib/calendar';
-import { getApplicationCounts } from '../lib/data';
-import { formatNumber } from '../lib/format';
+import { getStartups } from '../lib/data';
 
-const counts = (await getApplicationCounts()).slice(0, 12);
+const listings = (await getStartups()).map(({ id, name }) => ({ id, name }));
 ---
 
-<Base title="Birlikte kuralım" description="Girişim başvuru formu: yıl boyu açık.">
-  <Page
-    overline="Birlikte kuralım"
-    title="Girişim başvurusu"
-    lead="Başvurular yıl boyu açık. Formu doldur, durum takip kodunla başvurunu izle."
-  >
-    <BasvuruForm client:load />
-    <p class="m-0 text-body-s text-ink-muted">
-      Daha önce başvurdun mu? <a href="/basvuru-durumu">Başvuru durumunu sorgula</a>.
+<Base
+  title="Girişiminle başvur"
+  description="Şirketleşmiş ve aktif çalışan girişimler için: Stüdyo'yla birlikte geliştirin ya da girişim topluluğuna katılın."
+  bleed
+>
+  <OnboardingShell name="Girişiminle başvur">
+    <BasvuruForm client:load listings={listings} />
+    <noscript>
+      <p class="m-0">Form için JavaScript gerekir.</p>
+    </noscript>
+    <p slot="after" class="glass-caption glass glass--dark m-0 justify-self-center">
+      Daha önce başvurdun mu?&nbsp;<a href="/basvuru-durumu">Durumunu sorgula</a>
     </p>
-    {counts.length > 0 && (
-      <section class="grid gap-12">
-        <h2 class="m-0 font-display text-h3">Aylık başvuru sayıları</h2>
-        <table class="w-full max-w-[420px] border-collapse text-body-s">
-          <caption class="sr-only">Aylara göre girişim başvurusu sayısı</caption>
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                class="h-48 bg-surface-inverse px-16 text-left text-label text-ink-inverse"
-              >
-                Ay
-              </th>
-              <th
-                scope="col"
-                class="h-48 bg-surface-inverse px-16 text-right text-label text-ink-inverse"
-              >
-                Başvuru
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {counts.map((c) => (
-              <tr class="border-b border-line">
-                <td class="h-48 px-16">
-                  {MONTHS[Number(c.month.slice(5)) - 1]} {c.month.slice(0, 4)}
-                </td>
-                <td class="h-48 px-16 text-right tabular-nums">
-                  {formatNumber(Number(c.applications))}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    )}
-  </Page>
+  </OnboardingShell>
 </Base>

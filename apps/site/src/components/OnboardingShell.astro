@@ -1,0 +1,50 @@
+---
+/**
+ * The frame of every onboarding flow (Çağan, 12/12/2026: "ödemeli sistemlerin onboarding'i gibi
+ * davetkâr"): a full-bleed Eskişehir photo with one dark glass card in the middle, the same
+ * language as the sign-in window. The flow itself (one question per screen, progress bar, the
+ * self-drawing check at the end) is the React island in the default slot.
+ */
+import ArtSlot from './ArtSlot.astro';
+
+interface Props {
+  /** the flow's name, small above the questions */
+  name: string;
+  /** one short line under the name, on the first paint only */
+  lead?: string;
+  photo?: string;
+  alt?: string;
+}
+
+const {
+  name,
+  lead,
+  photo = 'giris-arka',
+  alt = 'Porsuk Çayı kıyısında yeşillikler ve köprü, Eskişehir',
+} = Astro.props;
+---
+
+<section data-glass-dark class="onb relative isolate overflow-hidden bg-surface-inverse">
+  <div class="absolute inset-0 -z-10">
+    <ArtSlot
+      name={photo}
+      alt={alt}
+      sizes="100vw"
+      focus="50% 75%"
+      creditAt="bottom"
+      eager
+      fill
+      class="rounded-none"
+    />
+  </div>
+  <div class="onb__inner mx-auto grid w-full max-w-[640px] content-center px-16 tablet:px-24">
+    <div class="onb-card glass glass--dark grid gap-24 p-24 tablet:p-40">
+      <header class="grid gap-4">
+        <h1 class="m-0 font-text text-label uppercase tracking-[0.08em] text-ink-muted">{name}</h1>
+        {lead && <p class="m-0 text-body-s text-ink-muted">{lead}</p>}
+      </header>
+      <slot />
+    </div>
+    <slot name="after" />
+  </div>
+</section>

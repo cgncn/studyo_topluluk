@@ -1,28 +1,27 @@
 ---
 /**
- * Kurucu başvurusu on its own page (4B.14). Reached from the profile's "Kurucu başvurusuna devam
- * et" button and from "Bu ekibe katıl" on Açık çağrılar (?proje=<id> ticks that project).
+ * Kurucu olarak başvur (EIR, 12/12/2026). Reached from the Girişimler card through the profile,
+ * from "Bu ekibe katıl" on Açık çağrılar (?proje=<id>) and after sharing an idea (?fikir=<id>);
+ * whatever the visitor arrived with is not asked again.
  */
-import Page from '../components/Page.astro';
+import OnboardingShell from '../components/OnboardingShell.astro';
 import LazyForm from '../islands/LazyForm';
 import Base from '../layouts/Base.astro';
 import { FOUNDING } from '../lib/content';
 import { getLibraryProjects } from '../lib/data';
 
-const projects = (await getLibraryProjects()).map((p) => ({ id: p.id, title: p.title }));
+const projects = (await getLibraryProjects()).map((p) => ({
+  id: p.id,
+  title: p.title,
+  roles: p.roles,
+}));
 ---
 
-<Base theme="porsuk" title="Kurucu başvurusu" description={FOUNDING.founder.text}>
-  <Page overline="Girişimler" title={FOUNDING.founder.tab} lead={FOUNDING.founder.lead}>
-    <LazyForm
-      client:load
-      form="kurucu"
-      projects={projects}
-      note={FOUNDING.founder.note}
-      submit={FOUNDING.founder.submit}
-    />
+<Base title="Kurucu olarak başvur" description={FOUNDING.founder.text} bleed>
+  <OnboardingShell name="Kurucu olarak başvur" lead={FOUNDING.founder.note}>
+    <LazyForm client:load form="kurucu" projects={projects} />
     <noscript>
       <p class="m-0">Form için JavaScript gerekir.</p>
     </noscript>
-  </Page>
+  </OnboardingShell>
 </Base>

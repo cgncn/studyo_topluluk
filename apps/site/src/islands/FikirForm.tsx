@@ -1,130 +1,195 @@
-import { Button } from '@topluluk/ui';
-import { CheckCircle2 } from 'lucide-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, Lock } from 'lucide-react';
+import { useState } from 'react';
 import { browserClient } from '../lib/browser';
-import { FOUNDING_ERRORS, TIME_OPTIONS, ideaSchema } from '../lib/founding';
-import { Input, SelectField, TextArea, dbMessage } from './fields';
-import { Consents, Gate, firstErrors, useFormsOpen, useSession } from './founding';
+import { FOUNDING_ERRORS, IDEA_KINDS, ideaSchema, suggestTitle } from '../lib/founding';
+import { dbMessage } from './fields';
+import { Gate, useFormsOpen, useSession } from './founding';
 import { withErrorBoundary } from './ErrorBoundary';
+import { Choices, ConsentBox, Field, Flow, type Step } from './onboarding/Flow';
 
-interface Props {
-  note: string;
-  submit: string;
+/**
+ * Fikrini getir (Çağan, 12/12/2026): what kind of thing to share, then one open question for that
+ * choice; the title is suggested from the first sentence. Sector, stage, cost, competitors and IP
+ * are asked by the team later, only for ideas worth looking into. Only the Stüdyo team sees it.
+ * After sending, the member can carry the idea straight into a founder application.
+ */
+interface State {
+  kind: string;
+  problem: string;
+  link: string;
+  title: string;
+  /** the member typed a title of their own; stop suggesting */
+  titleTouched: boolean;
+  kvkk: boolean;
+  terms: boolean;
 }
 
-/** Kuruluş, tab 2: a signed-in member sends an idea; only the Stüdyo team sees it. */
-function FikirForm({ note, submit: submitLabel }: Props) {
+const EMPTY: State = {
+  kind: '',
+  problem: '',
+  link: '',
+  title: '',
+  titleTouched: false,
+  kvkk: false,
+  terms: false,
+};
+
+const fieldError = (field: 'kind' | 'problem' | 'link' | 'title', s: State) => {
+  const r = ideaSchema.shape[field].safeParse(s[field]);
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Bu alanı doldur.');
+};
+
+function FikirForm() {
   const session = useSession();
   const open = useFormsOpen();
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sending, setSending] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  const doneRef = useRef<HTMLDivElement>(null);
+  const [s, setS] = useState<State>(EMPTY);
+  const [ideaId, setIdeaId] = useState<string | null>(null);
+  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
 
-  if (!session || !open) return <Gate session={session} open={open} action="Fikrini göndermek" />;
+  if (!session || !open) return <Gate session={session} open={open} action="Fikrini paylaşmak" />;
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFailure(null);
-    const data = new FormData(event.currentTarget);
-    const parsed = ideaSchema.safeParse({
-      ...Object.fromEntries(data.entries()),
-      kvkk: data.get('kvkk') === 'on',
-      terms: data.get('terms') === 'on',
-    });
-    if (!parsed.success) {
-      setErrors(firstErrors(parsed.error.issues));
-      const first = String(parsed.error.issues[0]?.path[0]);
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-      return;
-    }
-    setErrors({});
-    setSending(true);
+  const kind = IDEA_KINDS.find((k) => k.value === s.kind);
+
+  const steps: Step<State>[] = [
+    {
+      id: 'tur',
+      question: 'Ne paylaşmak istiyorsun?',
+      check: (st) => fieldError('kind', st),
+      render: (st) => (
+        <Choices
+          name="kind"
+          labelledBy="soru-tur"
+          options={IDEA_KINDS}
+          value={st.kind}
+          onChange={(v) => set({ kind: v as string })}
+        />
+      ),
+    },
+    {
+      id: 'cevap',
+      question: kind?.question ?? 'Anlat',
+      lead: kind?.lead,
+      check: (st) => fieldError('problem', st) ?? fieldError('link', st),
+      render: (st) => (
+        <>
+          <Field
+            id="problem"
+            label={kind?.question ?? 'Anlat'}
+            hideLabel
+            multiline
+            rows={6}
+            value={st.problem}
+            onChange={(e) => {
+              const problem = e.target.value;
+              set(st.titleTouched ? { problem } : { problem, title: suggestTitle(problem) });
+            }}
+            maxLength={4000}
+          />
+          {kind?.linkLabel && (
+            <Field
+              id="link"
+              label={kind.linkLabel}
+              type="url"
+              inputMode="url"
+              placeholder="https://"
+              value={st.link}
+              onChange={(e) => set({ link: e.target.value })}
+              maxLength={2000}
+            />
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'baslik',
+      question: 'Fikrine bir ad verelim',
+      lead: 'İlk cümlenden bir ad önerdik. İstersen değiştir.',
+      check: (st) =>
+        fieldError('title', st) ??
+        (st.kvkk ? null : 'Devam etmek için KVKK onayı gerekir.') ??
+        (st.terms ? null : 'Devam etmek için gizlilik ve fikri haklar şartlarını kabul etmelisin.'),
+      render: (st) => (
+        <>
+          <Field
+            id="title"
+            label="Fikrinin adı"
+            hideLabel
+            value={st.title}
+            onChange={(e) => set({ title: e.target.value, titleTouched: true })}
+            maxLength={200}
+          />
+          <ConsentBox checked={st.kvkk} onChange={(v) => set({ kvkk: v })}>
+            <a href="/kvkk" className="underline underline-offset-4">
+              KVKK aydınlatma metnini
+            </a>{' '}
+            okudum; kişisel verilerimin bu başvuru için işlenmesine açık rıza veriyorum.
+          </ConsentBox>
+          <ConsentBox checked={st.terms} onChange={(v) => set({ terms: v })}>
+            <a href="/kullanim-sartlari#kurulus" className="underline underline-offset-4">
+              Gizlilik ve fikri haklar şartlarını
+            </a>{' '}
+            okudum ve kabul ediyorum.
+          </ConsentBox>
+        </>
+      ),
+    },
+  ];
+
+  const submit = async (): Promise<string | null> => {
+    const parsed = ideaSchema.safeParse(s);
+    if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Eksik bir yanıt var.';
     const d = parsed.data;
     const now = new Date().toISOString();
-    const { error } = await browserClient()
+    const { data, error } = await browserClient()
       .from('idea_submissions')
       .insert({
+        kind: d.kind,
         title: d.title,
         problem: d.problem,
-        audience: d.audience,
-        sector: d.sector || null,
-        current_state: d.current_state,
-        owner_role: d.owner_role,
-        time_commitment: d.time_commitment,
+        link: d.link || null,
         kvkk_consent_at: now,
         terms_accepted_at: now,
-      });
-    setSending(false);
-    if (error) {
-      setFailure(dbMessage(error.message, FOUNDING_ERRORS));
-      return;
-    }
-    setDone(true);
-    requestAnimationFrame(() => doneRef.current?.focus());
+      })
+      .select('id')
+      .single();
+    if (error) return dbMessage(error.message, FOUNDING_ERRORS);
+    setIdeaId((data as { id: string }).id);
+    return null;
   };
 
-  if (done)
-    return (
-      <div
-        ref={doneRef}
-        tabIndex={-1}
-        role="status"
-        className="grid gap-12 rounded-md bg-success-bg p-24 text-success"
-      >
-        <p className="m-0 flex items-center gap-8 text-h4 font-display">
-          <CheckCircle2 aria-hidden="true" size={22} strokeWidth={1.75} /> Fikrin alındı
-        </p>
-        <p className="m-0 text-body-s text-ink">
-          Durumunu <a href="/profil#basvurularim">profilinde</a> görebilirsin.
-        </p>
-      </div>
-    );
-
   return (
-    <form
-      ref={formRef}
-      noValidate
+    <Flow
+      label="Fikir formu"
+      steps={steps}
+      state={s}
+      submitLabel="Fikrimi gönder"
       onSubmit={submit}
-      className="grid gap-20"
-      aria-label="Fikir formu"
-    >
-      <Input id="title" label="Fikrinin adı" error={errors.title} />
-      <TextArea id="problem" label="Hangi problemi çözüyor?" error={errors.problem} />
-      <Input id="audience" label="Kimin için?" error={errors.audience} />
-      <Input id="sector" label="Sektör (isteğe bağlı)" error={errors.sector} />
-      <TextArea
-        id="current_state"
-        label="Şu an nerede?"
-        hint="Örnek: yalnızca fikir, ilk görüşmeler yapıldı, bir taslak var."
-        error={errors.current_state}
-      />
-      <Input
-        id="owner_role"
-        label="Bu işte hangi rolü üstlenmek istersin?"
-        error={errors.owner_role}
-      />
-      <SelectField
-        id="time_commitment"
-        label="Ne kadar zaman ayırabilirsin?"
-        options={TIME_OPTIONS}
-        error={errors.time_commitment}
-      />
-      <Consents errors={errors} />
-      <p className="m-0 text-body-s text-ink-muted">{note}</p>
-      {failure && (
-        <p role="alert" className="m-0 rounded-sm bg-error-bg p-12 text-body-s text-error">
-          {failure}
+      intro={
+        <p className="m-0 flex items-center gap-8 text-body-s text-ink-muted">
+          <Lock aria-hidden="true" size={16} strokeWidth={1.75} /> Yalnızca Stüdyo ekibi görür.
         </p>
-      )}
-      <div>
-        <Button type="submit" variant="glass" loading={sending}>
-          {submitLabel}
-        </Button>
-      </div>
-    </form>
+      }
+      done={
+        <>
+          <p className="m-0 font-display text-h3">Fikrin bize ulaştı.</p>
+          <p className="m-0 text-body-m">
+            Yalnızca Stüdyo ekibi görecek. Araştırmaya değer bulursak sana birkaç soru sorarız.
+            Durumunu <a href="/profil#basvurularim">profilinde</a> görebilirsin.
+          </p>
+          {ideaId && (
+            <p className="m-0 pt-8">
+              <a
+                href={`/kurucu-basvurusu?fikir=${ideaId}`}
+                className="glass-btn justify-self-start"
+              >
+                Bu fikirle kurucu olarak ilerlemek istiyorum
+                <ArrowRight aria-hidden="true" size={18} strokeWidth={1.75} />
+              </a>
+            </p>
+          )}
+        </>
+      }
+    />
   );
 }
 

@@ -10,12 +10,6 @@ export const STATUS_LABEL: Record<string, string> = {
   closed: 'Kapandı',
 };
 
-export const TIME_OPTIONS = [
-  { value: 'Haftada birkaç saat', label: 'Haftada birkaç saat' },
-  { value: 'Yarı zamanlı', label: 'Yarı zamanlı' },
-  { value: 'Tam zamanlı', label: 'Tam zamanlı' },
-] as const;
-
 const text = (min: number, max: number, message: string) =>
   z.string().trim().min(min, message).max(max, `En fazla ${max} karakter.`);
 
@@ -24,17 +18,62 @@ const consents = {
   terms: z.literal(true, { error: 'Devam etmek için kullanım şartlarını kabul etmelisin.' }),
 };
 
+/** Fikrini getir (12/12/2026): one choice, then one open question that depends on it. */
+export const IDEA_KINDS = [
+  {
+    value: 'problem',
+    label: 'Bir problem',
+    question: 'Kim, hangi problemi yaşıyor?',
+    lead: 'Aklına gelen somut bir örnek varsa ekle.',
+    linkLabel: null,
+  },
+  {
+    value: 'technology',
+    label: 'Bir teknoloji veya araştırma',
+    question: 'Ne geliştirdiniz ve nerede işe yarayabilir?',
+    lead: 'Teknik ayrıntıya girmen gerekmiyor; neyi mümkün kıldığını anlat.',
+    linkLabel: 'Paylaşılabilir bir bağlantı (isteğe bağlı)',
+  },
+  {
+    value: 'idea',
+    label: 'Bir girişim fikri',
+    question: 'Kimin için ne yapmak istiyorsun?',
+    lead: 'Varsa şimdiye kadar denediğin bir şeyi de ekle.',
+    linkLabel: 'Denediğin şeyin bağlantısı (isteğe bağlı)',
+  },
+] as const;
+export type IdeaKind = (typeof IDEA_KINDS)[number]['value'];
+
+const optionalLink = z
+  .string()
+  .trim()
+  .regex(/^https?:\/\/[^\s/]+\.[^\s]+$/i, 'Bağlantı https:// ile başlamalı.')
+  .max(2000)
+  .optional()
+  .or(z.literal(''));
+
 export const ideaSchema = z.object({
+  kind: z.enum(['problem', 'technology', 'idea'], { error: 'Birini seç.' }),
+  problem: text(10, 4000, 'Birkaç cümleyle anlat.'),
+  link: optionalLink,
   title: text(3, 200, 'Fikrine kısa bir ad ver.'),
-  problem: text(10, 4000, 'Problemi en az 10 karakterle anlat.'),
-  audience: text(2, 1000, 'Kimin için olduğunu yaz.'),
-  sector: z.string().trim().max(200, 'En fazla 200 karakter.').optional(),
-  current_state: text(2, 2000, 'Şu an nerede olduğunu yaz.'),
-  owner_role: text(2, 500, 'Bu işte hangi rolü üstlenmek istediğini yaz.'),
-  time_commitment: text(1, 200, 'Ayırabileceğin zamanı seç.'),
   ...consents,
 });
 export type IdeaInput = z.infer<typeof ideaSchema>;
+
+/** A title from the first sentence of the answer: at most 60 characters, cut at a word. */
+export function suggestTitle(answer: string): string {
+  const first =
+    answer
+      .trim()
+      .split(/(?<=[.!?])\s|\n/)[0]
+      ?.trim() ?? '';
+  const clean = first.replace(/[.!?…]+$/, '');
+  if (clean.length <= 60) return clean;
+  const cut = clean.slice(0, 60);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 30 ? cut.slice(0, space) : cut).trim()}…`;
+}
 
 /** "a, b, c" → ["a", "b", "c"], trimmed, empty items dropped. */
 export const splitList = (value: string): string[] =>
@@ -43,14 +82,56 @@ export const splitList = (value: string): string[] =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+/** Kurucu olarak başvur (12/12/2026): which path, which role, the idea in one sentence. */
+export const FOUNDER_PATHS = [
+  { value: 'own_idea', label: 'Kendi fikrimle', description: 'Aklındaki fikri birlikte kuralım.' },
+  {
+    value: 'studio_venture',
+    label: "Stüdyo'nun geliştirdiği bir girişimde",
+    description: 'Projelendirdiğimiz girişimlerden birinin kurucu ekibine katıl.',
+  },
+  {
+    value: 'call',
+    label: 'Belirli bir proje çağrısına',
+    description: 'Açık çağrılardan birine başvur.',
+  },
+] as const;
+export type FounderPath = (typeof FOUNDER_PATHS)[number]['value'];
+
+export const FOUNDER_ROLES = [
+  {
+    value: 'Teknik',
+    label: 'Teknik',
+    description: 'Yazılım, donanım ya da ürünün kendisini geliştirmek.',
+  },
+  {
+    value: 'Ürün ve tasarım',
+    label: 'Ürün ve tasarım',
+    description: 'Kullanıcıyı anlamak, ürünü şekillendirmek.',
+  },
+  {
+    value: 'İş geliştirme ve satış',
+    label: 'İş geliştirme ve satış',
+    description: 'Müşteri bulmak, ortaklık kurmak, satmak.',
+  },
+  {
+    value: 'Operasyon ve finans',
+    label: 'Operasyon ve finans',
+    description: 'Şirketi işletmek, parayı ve süreçleri yönetmek.',
+  },
+  {
+    value: 'Henüz emin değilim',
+    label: 'Henüz emin değilim',
+    description: 'İlk görüşmede birlikte bakalım.',
+  },
+] as const;
+
 export const founderSchema = z.object({
-  about: z.string().trim().max(4000, 'En fazla 4000 karakter.').optional(),
-  skills: z
-    .array(z.string().max(100))
-    .min(1, 'En az bir beceri yaz.')
-    .max(30, 'En fazla 30 beceri.'),
-  sectors: z.array(z.string().max(100)).max(20, 'En fazla 20 sektör.'),
-  time_commitment: text(1, 200, 'Ayırabileceğin zamanı seç.'),
+  path: z.enum(['own_idea', 'studio_venture', 'call'], { error: 'Bir yol seç.' }),
+  role: z.string().trim().min(1, 'Bir sorumluluk seç.').max(100),
+  role_note: z.string().trim().max(500, 'En fazla 500 karakter.').optional(),
+  idea_summary: z.string().trim().max(300, 'En fazla 300 karakter.').optional(),
+  idea_id: z.uuid().nullable().optional(),
   interested_projects: z.array(z.uuid()).max(20),
   ...consents,
 });
@@ -86,4 +167,5 @@ export const portfolioItemSchema = z.object({
 /** Maps database errors from the founding tables to a message. */
 export const FOUNDING_ERRORS: Record<string, string> = {
   forms_closed: 'Başvurular şu an kapalı.',
+  idea_not_yours: 'Bu fikir senin hesabına ait değil.',
 };

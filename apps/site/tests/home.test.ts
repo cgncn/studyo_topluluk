@@ -140,7 +140,7 @@ describe.skipIf(!existsSync(STARTUPS))('Girişimler page', () => {
     const add = [...map.querySelectorAll('a.glass.glass-btn')].find(
       (a) => a.textContent!.trim() === 'Girişimini haritaya ekle',
     )!;
-    expect(add.getAttribute('href')).toBe('/girisimler/kayit?islem=add');
+    expect(add.getAttribute('href')).toBe('/girisimler/kayit');
     expect(add.parentElement!.closest('.glass')).toBeNull();
     expect(map.querySelector('.st-smap svg')).not.toBeNull();
     expect(map.querySelector('.leaflet-container, [data-slot="girisimler-harita"]')).toBeNull();

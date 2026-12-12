@@ -1,16 +1,16 @@
 ---
-/** Fikrini getir: the idea form on its own page, the target of "Fikrimi paylaş" (4B.14). */
-import Page from '../components/Page.astro';
+/** Fikrini getir (12/12/2026): one choice, one open question, a suggested title. */
+import OnboardingShell from '../components/OnboardingShell.astro';
 import LazyForm from '../islands/LazyForm';
 import Base from '../layouts/Base.astro';
 import { FOUNDING } from '../lib/content';
 ---
 
-<Base theme="porsuk" title={FOUNDING.idea.tab} description={FOUNDING.idea.text}>
-  <Page overline="Girişimler" title={FOUNDING.idea.tab} lead={FOUNDING.idea.lead}>
-    <LazyForm client:load form="fikir" note={FOUNDING.idea.note} submit={FOUNDING.idea.submit} />
+<Base title={FOUNDING.idea.tab} description={FOUNDING.idea.text} bleed>
+  <OnboardingShell name={FOUNDING.idea.tab}>
+    <LazyForm client:load form="fikir" />
     <noscript>
       <p class="m-0">Form için JavaScript gerekir.</p>
     </noscript>
-  </Page>
+  </OnboardingShell>
 </Base>

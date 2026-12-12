@@ -1,0 +1,37 @@
+---
+/**
+ * Updating or removing a map listing (12/12/2026): only with a sign-in on the listing's own
+ * domain, checked again in the database (submit_listing_change).
+ */
+import OnboardingShell from '../../../components/OnboardingShell.astro';
+import KayitDuzenle from '../../../islands/KayitDuzenle';
+import Base from '../../../layouts/Base.astro';
+import { getStartups } from '../../../lib/data';
+
+// Website and contact address are public on the map already; they tell who may change a listing.
+const listings = (await getStartups()).map(({ id, name, website, contact_email }) => ({
+  id,
+  name,
+  website,
+  contact_email,
+}));
+---
+
+<Base
+  title="Harita kaydını değiştir"
+  description="Girişim haritasındaki kaydını güncelle ya da kaldır."
+  bleed
+>
+  <OnboardingShell
+    name="Harita kaydı"
+    lead="Kaydını yalnızca kurumsal e-postanla değiştirebilirsin."
+  >
+    <KayitDuzenle client:load listings={listings} />
+    <noscript>
+      <p class="m-0">Form için JavaScript gerekir.</p>
+    </noscript>
+    <p slot="after" class="glass-caption glass glass--dark m-0 justify-self-center">
+      <a href="/girisimler#harita">Haritaya dön</a>
+    </p>
+  </OnboardingShell>
+</Base>
