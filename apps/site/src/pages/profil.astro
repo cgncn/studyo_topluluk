@@ -12,7 +12,10 @@ import Base from '../layouts/Base.astro';
     lead="Bilgilerini ve herkese açık kartını buradan yönet."
   >
     <Profil client:only="react" />
-    <Basvurularim client:only="react" />
+    <!-- static anchor for the bar's account menu ("Başvurularım") -->
+    <div id="basvurular" class="scroll-mt-[96px]">
+      <Basvurularim client:only="react" />
+    </div>
     <noscript>
       <p class="m-0">Profil sayfası için JavaScript gerekir.</p>
     </noscript>
