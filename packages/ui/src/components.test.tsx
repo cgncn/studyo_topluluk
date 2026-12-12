@@ -21,6 +21,9 @@ import {
   Select,
   Sidebar,
   Skeleton,
+  SuccessCheck,
+  shake,
+  toast,
   StageBadge,
   Tabs,
   TextField,
@@ -325,6 +328,36 @@ describe('Checkbox, Card, Badge', () => {
       screen.getByLabelText('KVKK aydınlatma metnini okudum.').getAttribute('aria-invalid'),
     ).toBe('true');
     expect(screen.getByText('Beklemede')).toBeTruthy();
+  });
+});
+
+describe('micro-interactions (12/12/2026)', () => {
+  it('SuccessCheck is a named image, or hidden when the text says it', async () => {
+    await renderAccessible(
+      <div>
+        <SuccessCheck label="Başvurun alındı" />
+        <SuccessCheck label="" />
+      </div>,
+    );
+    expect(screen.getByRole('img', { name: 'Başvurun alındı' })).toBeTruthy();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
+  it('shake restarts its class and ignores a missing element', () => {
+    const el = document.createElement('div');
+    shake(el);
+    expect(el.classList.contains('st-shake')).toBe(true);
+    fireEvent.animationEnd(el);
+    expect(el.classList.contains('st-shake')).toBe(false);
+    expect(() => shake(null)).not.toThrow();
+  });
+  it('toast speaks politely, errors as alerts, and closes', async () => {
+    toast({ message: 'Kaydedildi.' });
+    const close = toast({ tone: 'error', title: 'Hata', message: 'Kaydedilemedi.' });
+    expect(screen.getByRole('status').textContent).toContain('Kaydedildi.');
+    expect(screen.getByRole('alert').textContent).toContain('Kaydedilemedi.');
+    expect(screen.getByRole('region', { name: 'Bildirimler' })).toBeTruthy();
+    close();
+    await vi.waitFor(() => expect(screen.queryByRole('alert')).toBeNull(), { timeout: 1000 });
   });
 });
 

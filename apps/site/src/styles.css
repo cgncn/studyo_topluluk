@@ -670,3 +670,441 @@ a.glass-btn,
     transform: translate3d(0, calc(var(--parallax-speed, 0.2) * -100px), 0);
   }
 }
+
+/*
+ * Micro-interactions (12/12/2026, feedback part 5). Picked from the "high craft transitions"
+ * list for this design language: quick, small, handmade; nothing that glows, bounces or sparkles.
+ * Times and the curve come from the motion tokens (design system 08). Every movement is off
+ * under prefers-reduced-motion; the end state is always shown.
+ */
+
+/* Success check: the ring closes with a small overshoot, then the tick draws itself. */
+.st-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-check__ring {
+    animation: st-draw var(--st-motion-reveal) var(--st-ease) both;
+  }
+  .st-check__tick {
+    animation: st-draw var(--st-motion-slow) var(--st-ease) calc(var(--st-motion-reveal) * 0.75)
+      both;
+  }
+}
+@keyframes st-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Error shake: three short, damped moves; 6 px at most. Call shake(el) from @topluluk/ui. */
+@media (prefers-reduced-motion: no-preference) {
+  .st-shake {
+    animation: st-shake var(--st-motion-slow) var(--st-ease);
+  }
+}
+@keyframes st-shake {
+  15% {
+    transform: translateX(-6px);
+  }
+  35% {
+    transform: translateX(5px);
+  }
+  55% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Checkbox: square box (radius xs), brand fill when checked and the tick draws itself. */
+.st-checkbox__box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--color-line-strong, var(--st-line-strong));
+  border-radius: var(--radius-xs);
+  background-color: var(--st-surface);
+  color: var(--st-on-brand);
+  pointer-events: none;
+  transition:
+    background-color var(--st-motion-fast) var(--st-ease),
+    border-color var(--st-motion-fast) var(--st-ease);
+}
+.st-checkbox__box svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-checkbox__box path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.st-checkbox__input:checked + .st-checkbox__box {
+  border-color: var(--st-brand);
+  background-color: var(--st-brand);
+}
+.st-checkbox__input:checked + .st-checkbox__box path {
+  stroke-dashoffset: 0;
+}
+.st-checkbox__input:hover:not(:disabled) + .st-checkbox__box {
+  border-color: var(--st-ink);
+}
+.st-checkbox__input:checked:hover:not(:disabled) + .st-checkbox__box {
+  border-color: var(--st-brand-hover);
+  background-color: var(--st-brand-hover);
+}
+.st-checkbox__input[aria-invalid='true'] + .st-checkbox__box {
+  border-color: var(--st-error);
+}
+.st-checkbox__input:focus-visible + .st-checkbox__box {
+  outline: 2px solid var(--st-focus-ring);
+  outline-offset: 2px;
+}
+.st-checkbox__input:disabled + .st-checkbox__box {
+  opacity: 55%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-checkbox__input:checked + .st-checkbox__box path {
+    transition: stroke-dashoffset var(--st-motion-standard) var(--st-ease) 40ms;
+  }
+  .st-checkbox__input:active:not(:disabled) + .st-checkbox__box {
+    transform: scale(0.92);
+  }
+  .st-checkbox__box {
+    transition:
+      background-color var(--st-motion-fast) var(--st-ease),
+      border-color var(--st-motion-fast) var(--st-ease),
+      transform var(--st-motion-fast) var(--st-ease);
+  }
+}
+
+/* Skeleton: a slow, soft breath; no shimmer sweep (it would fight the glass sheen). */
+@media (prefers-reduced-motion: no-preference) {
+  .st-skeleton,
+  .st-skel-frame {
+    animation: st-breathe 1.6s var(--st-ease) infinite alternate;
+  }
+}
+.st-skel-frame {
+  background-color: var(--st-surface-subtle);
+}
+@keyframes st-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+/* A lazy photo fades in over its breathing frame once it has loaded. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-on img[data-skel] {
+    transition: opacity var(--st-motion-reveal) var(--st-ease);
+  }
+  .motion-on img.st-img-wait {
+    opacity: 0;
+  }
+}
+
+/* Toast: a glass note that rises in at the bottom centre and slips down when it leaves. */
+.st-toasts {
+  position: fixed;
+  inset: auto 0 calc(16px + env(safe-area-inset-bottom)) 0;
+  z-index: 400;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+.st-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 14px 8px 14px 18px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 22px;
+  pointer-events: auto;
+}
+.st-toast__text {
+  flex: 1;
+  padding-top: 9px;
+}
+.st-toast__text p {
+  margin: 0;
+}
+.st-toast__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.st-toast__close:hover {
+  background-color: var(--glass-thumb);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-toast,
+  .st-toast-in {
+    animation: st-toast-in var(--st-motion-slow) var(--st-ease) both;
+  }
+  .st-toast[data-state='out'] {
+    animation: st-toast-out var(--st-motion-standard) var(--st-ease) both;
+  }
+}
+@keyframes st-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes st-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* Number pop-in: the digits rise into place one after another (seat bubble, "Son X"). */
+/* inline-flex: the whitespace between the digit spans is not drawn */
+.st-pop__digits {
+  display: inline-flex;
+}
+.st-pop__ch {
+  display: inline-block;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-on [data-pop='visible']:not(.is-visible) .st-pop__ch {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+  [data-pop='visible'].is-visible .st-pop__ch,
+  [data-pop='shown'] .st-pop__ch {
+    animation: st-pop var(--st-motion-slow) var(--st-ease) calc(var(--i, 0) * 45ms + 120ms) both;
+  }
+}
+@keyframes st-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+/* Heading reveal: section headings rise word by word out of a mask as they come into view. */
+.st-word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.st-word__in {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-on [data-heading-reveal] .st-word__in {
+    transform: translateY(110%);
+    transition: transform var(--st-motion-reveal) var(--st-ease) calc(var(--i, 0) * 60ms);
+  }
+  .motion-on [data-heading-reveal].is-visible .st-word__in {
+    transform: none;
+  }
+}
+
+/* Icon swap: two icons in one place; one turns out as the other turns in. */
+.st-iconswap {
+  display: inline-grid;
+  place-items: center;
+}
+.st-iconswap > * {
+  display: grid;
+  grid-area: 1 / 1;
+}
+.st-iconswap__b,
+[aria-expanded='true'] .st-iconswap__a,
+.st-iconswap[data-swapped] .st-iconswap__a {
+  visibility: hidden;
+}
+[aria-expanded='true'] .st-iconswap__b,
+.st-iconswap[data-swapped] .st-iconswap__b {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-iconswap > * {
+    transition:
+      opacity var(--st-motion-fast) var(--st-ease),
+      transform var(--st-motion-standard) var(--st-ease),
+      visibility 0s linear var(--st-motion-fast);
+  }
+  .st-iconswap__b {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  [aria-expanded='true'] .st-iconswap__a,
+  .st-iconswap[data-swapped] .st-iconswap__a {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+  [aria-expanded='true'] .st-iconswap__b,
+  .st-iconswap[data-swapped] .st-iconswap__b {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+/* Profile menu: the round button grows into a glass panel from its corner (dropdown morph). */
+.profile-menu {
+  position: relative;
+}
+.profile-menu .glass-profile {
+  position: relative;
+  z-index: 2;
+}
+.profile-menu__panel {
+  --glass-alpha: 82%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 216px;
+  padding: 60px 6px 6px;
+  visibility: hidden;
+  clip-path: inset(0 0 calc(100% - 48px) calc(100% - 48px) round 24px);
+}
+.site-header[data-over='dark'] .profile-menu__panel,
+.theme-porsuk .profile-menu__panel {
+  --glass-alpha: 40%;
+}
+.profile-menu[data-open] .profile-menu__panel {
+  visibility: visible;
+  clip-path: inset(0 0 0 0 round var(--radius-lg));
+}
+.profile-menu__item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--glass-ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.profile-menu__item {
+  color: var(--glass-ink);
+  text-decoration: none;
+}
+.profile-menu__item:hover {
+  background-color: var(--glass-thumb);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-menu__panel {
+    opacity: 0;
+    transition:
+      clip-path var(--st-motion-slow) cubic-bezier(0.32, 0.72, 0, 1),
+      opacity var(--st-motion-fast) var(--st-ease),
+      visibility 0s linear var(--st-motion-slow);
+  }
+  .profile-menu[data-open] .profile-menu__panel {
+    opacity: 1;
+    transition:
+      clip-path var(--st-motion-slow) cubic-bezier(0.32, 0.72, 0, 1),
+      opacity var(--st-motion-instant) var(--st-ease),
+      visibility 0s;
+  }
+  .profile-menu__item {
+    transition: background-color var(--st-motion-fast) var(--st-ease);
+  }
+  .profile-menu[data-open] .profile-menu__item {
+    animation: st-menu-item var(--st-motion-standard) var(--st-ease) both;
+  }
+  .profile-menu[data-open] .profile-menu__item:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .profile-menu[data-open] .profile-menu__item:nth-child(3) {
+    animation-delay: 80ms;
+  }
+}
+@keyframes st-menu-item {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Learn-more hover: plain text links redraw their underline from the left; arrows nudge. */
+main a:not([class]),
+.link-more {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  padding-bottom: 2px;
+}
+.link-more__arrow {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  main a:not([class]),
+  .link-more {
+    transition: background-size var(--st-motion-standard) var(--st-ease);
+  }
+  main a:not([class]):hover,
+  .link-more:hover {
+    animation: st-underline var(--st-motion-reveal) var(--st-ease);
+  }
+  .link-more__arrow {
+    transition: transform var(--st-motion-fast) var(--st-ease);
+  }
+  .link-more:hover .link-more__arrow {
+    transform: translateX(3px);
+  }
+}
+@keyframes st-underline {
+  0% {
+    background-position: 100% 100%;
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+  46% {
+    background-position: 0 100%;
+    background-size: 0 1px;
+  }
+  100% {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+}
