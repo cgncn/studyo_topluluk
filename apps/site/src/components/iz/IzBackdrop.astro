@@ -1,0 +1,43 @@
+---
+/**
+ * Drawn backdrop of the iz wall (Çağan, 12/12/2026): until the office wall photo exists, a white
+ * pencil drawing of empty frames on the dark brand ground, the frames that will hold the
+ * handprints. Same line language as the sketch scenes (Scenes.astro): round strokes with a light
+ * pencil texture. The wall is a repeating tile, so frames keep their size however tall the
+ * section grows. Decorative only, so it is hidden from screen readers.
+ */
+import { wallTileUrl } from '../../lib/izBackdrop';
+---
+
+<div class="iz-backdrop" aria-hidden="true">
+  <div class="iz-backdrop__lines" style={`--iz-wall: ${wallTileUrl()}`}></div>
+</div>
+
+<style>
+  .iz-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--color-surface-inverse);
+  }
+  .iz-backdrop__lines {
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink-inverse);
+    opacity: 0.28;
+    -webkit-mask: var(--iz-wall) center top / 800px 450px repeat;
+    mask: var(--iz-wall) center top / 800px 450px repeat;
+  }
+  @media (min-width: 768px) {
+    .iz-backdrop__lines {
+      -webkit-mask-size: 1200px 675px;
+      mask-size: 1200px 675px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .iz-backdrop__lines {
+      -webkit-mask-size: 1600px 900px;
+      mask-size: 1600px 900px;
+    }
+  }
+</style>
