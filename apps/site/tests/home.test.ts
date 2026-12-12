@@ -152,9 +152,12 @@ describe.skipIf(!existsSync(STARTUPS))('Girişimler page', () => {
 describe.skipIf(!existsSync(INDEX))('home iz wall', () => {
   const doc = load(INDEX);
 
-  it('shows at most four glass cards over the wall photo, each opening its story', () => {
+  it('shows at most four glass cards over the wall, each opening its story', () => {
     const wall = doc.getElementById('iz-duvari')!;
-    expect(wall.querySelector('[data-slot="iz-duvari-arka"], .art-slot')).not.toBeNull();
+    // the office wall photo, or until it exists its drawing of empty frames
+    expect(
+      wall.querySelector('[data-slot="iz-duvari-arka"], .art-slot, .iz-backdrop'),
+    ).not.toBeNull();
     const cards = wall.querySelectorAll('a.iz-card');
     expect(cards.length).toBeLessThanOrEqual(4);
     for (const card of cards) {

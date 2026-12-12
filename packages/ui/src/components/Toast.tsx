@@ -15,7 +15,7 @@ export function Toast({ tone = 'info', title, children, onClose }: ToastProps) {
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cx(
-        'flex max-w-[420px] items-start gap-12 rounded-md p-16 text-body-s shadow-md',
+        'st-toast-in flex max-w-[420px] items-start gap-12 rounded-md p-16 text-body-s shadow-md',
         box,
       )}
     >

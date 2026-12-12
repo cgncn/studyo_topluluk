@@ -1,0 +1,27 @@
+---
+/**
+ * Number pop-in (12/12/2026): each digit rises into place, one after another, like a counter
+ * that settles. Used on the seat bubble and the "Son X" badge. Screen readers get the plain
+ * text; the split digits are hidden from them.
+ * - when="visible": plays once when it scrolls into view (motion script);
+ * - when="shown": plays whenever it is displayed, e.g. each time the detail card opens.
+ * Without JavaScript or under reduced motion the number just stands there.
+ */
+interface Props {
+  value: string;
+  when?: 'visible' | 'shown';
+}
+const { value, when = 'visible' } = Astro.props;
+const chars = [...value];
+---
+
+<span class="st-pop" data-pop={when}>
+  <span class="sr-only">{value}</span>
+  <span class="st-pop__digits" aria-hidden="true">
+    {chars.map((c, i) => (
+      <span class="st-pop__ch" style={`--i: ${i}`}>
+        {c}
+      </span>
+    ))}
+  </span>
+</span>

@@ -8,6 +8,7 @@
  * page. From the last ten seats on a "Son X" bubble sits in the photo's top-right corner.
  */
 import ArtSlot from './ArtSlot.astro';
+import PopNumber from './motion/PopNumber.astro';
 import type { SiteEvent } from '../lib/data';
 import { EVENT_TYPE_LABEL } from '../lib/content';
 import { lastSeatsLabel } from '../lib/events';
@@ -41,7 +42,15 @@ const sameDay = !e.ends_at || date(e.ends_at) === date(e.starts_at);
       sizes="(min-width: 1024px) 20vw, (min-width: 768px) 40vw, 100vw"
     />
     {badge && (
-      <span class="event-card__badge glass glass--dark glass-bubble tabular-nums">{badge}</span>
+      <span class="event-card__badge glass glass--dark glass-bubble tabular-nums">
+        {badge.startsWith('Son ') ? (
+          <>
+            Son <PopNumber value={badge.slice(4)} />
+          </>
+        ) : (
+          badge
+        )}
+      </span>
     )}
   </div>
   <div class="grid content-start gap-12 p-20 tablet:p-24">
