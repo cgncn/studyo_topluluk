@@ -1,5 +1,5 @@
 ---
-import { CalendarPlus, ChevronDown } from 'lucide-react';
+import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import EventCard from '../components/EventCard.astro';
 import EventItem from '../components/EventItem.astro';
 import Base from '../layouts/Base.astro';
@@ -87,10 +87,40 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
           <ChevronDown size={18} aria-hidden="true" />
           {T.calendar}
         </summary>
-        <div class="grid gap-24 pt-16">
-          {months.map((m) => (
-            <table class="calendar__month glass glass-card w-full table-fixed border-separate border-spacing-4 p-12 text-body-s tablet:p-16">
-              <caption class="pb-8 text-left font-display text-h4 text-ink">
+        {/* One month at a time; the arrows step through the coming months (12/12/2026). */}
+        <div class="calendar__card glass glass-card grid gap-12 p-12 tablet:p-16" data-calendar>
+          <div class="flex items-center justify-between gap-12 ps-4">
+            <h3 class="m-0 font-display text-h4 text-ink" aria-live="polite" data-cal-title>
+              {MONTHS[months[0]!.month - 1]} {months[0]!.year}
+            </h3>
+            <div class="flex gap-8">
+              <button
+                type="button"
+                class="glass-btn calendar__nav"
+                data-cal-step="-1"
+                aria-label="Önceki ay"
+                disabled
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="glass-btn calendar__nav"
+                data-cal-step="1"
+                aria-label="Sonraki ay"
+                disabled={months.length < 2}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          {months.map((m, i) => (
+            <table
+              class="calendar__month w-full table-fixed border-separate border-spacing-4 text-body-s"
+              data-cal-month={i}
+              data-cal-label={`${MONTHS[m.month - 1]} ${m.year}`}
+            >
+              <caption class="sr-only">
                 {MONTHS[m.month - 1]} {m.year}
               </caption>
               <thead>
@@ -167,8 +197,13 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
   .calendar[open] > summary :global(svg) {
     rotate: 180deg;
   }
-  .calendar__month caption {
-    padding-inline: 4px;
+  .calendar__nav {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .calendar__card[data-ready] .calendar__month:not([data-current]) {
+    display: none;
   }
   .calendar__day {
     background-color: color-mix(in srgb, var(--st-porsuk-50) 70%, transparent);
@@ -194,3 +229,27 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     }
   }
 </style>
+
+<script>
+  // Calendar view: show one month, the arrows move between the coming months. Without the
+  // script every month stays visible, one under the other.
+  for (const cal of document.querySelectorAll<HTMLElement>('[data-calendar]')) {
+    const months = [...cal.querySelectorAll<HTMLElement>('[data-cal-month]')];
+    const title = cal.querySelector<HTMLElement>('[data-cal-title]')!;
+    const [prev, next] = cal.querySelectorAll<HTMLButtonElement>('[data-cal-step]');
+    let at = 0;
+    const show = () => {
+      months.forEach((m, i) => m.toggleAttribute('data-current', i === at));
+      title.textContent = months[at]!.dataset.calLabel!;
+      prev!.disabled = at === 0;
+      next!.disabled = at === months.length - 1;
+    };
+    for (const btn of [prev!, next!])
+      btn.addEventListener('click', () => {
+        at = Math.min(Math.max(at + Number(btn.dataset.calStep), 0), months.length - 1);
+        show();
+      });
+    cal.setAttribute('data-ready', '');
+    show();
+  }
+</script>
