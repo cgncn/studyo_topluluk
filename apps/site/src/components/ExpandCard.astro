@@ -131,10 +131,16 @@ const Tag = standalone ? 'article' : 'dialog';
     border-radius: var(--radius-lg);
     transform-origin: 0 0;
   }
+  /* A wide, short photo band (Çağan 12/12/2026): the details get most of the panel. */
   .expand-card__media {
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 5 / 2;
     overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .expand-card__media {
+      aspect-ratio: 3 / 1;
+    }
   }
   /* The close button sits on the photo: it keeps its own blur (it is not inside the panel's
      glass, it is on a picture), square with the system radius. */
