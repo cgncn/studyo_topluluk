@@ -1,21 +1,28 @@
 /**
  * Single sign-in (task 4B.8): one window for everyone. A provider button shows only when that
  * provider is switched on in Supabase Auth (GET /auth/v1/settings); the e-mail link is always on.
+ * There is no separate sign-up: one "Giriş yap" button signs in, or opens the account first and
+ * says a confirmation mail went out (feedback 12/12/2026).
  */
 export const SIGN_IN = {
   title: "Stüdyo'ya hoş geldin",
+  lead: 'E-posta adresini yaz, gerisini biz hallederiz.',
   githubNote: 'yazılımcılara öneriyoruz',
   footer:
     'Hesabın yoksa otomatik oluşturulur. Devam ederek KVKK aydınlatma metnini okuduğunu kabul edersin.',
-  email: 'E-posta ile bağlantı gönder',
+  /** the one button of the window (feedback 12/12/2026) */
+  submit: 'Giriş yap',
+  /** an account was found: a sign-in link went out */
+  sentTitle: 'Giriş bağlantısı gönderildi',
+  sentBody: 'adresine bir giriş bağlantısı gönderdik. Bağlantıya tıklayınca içeride olacaksın.',
+  /** no account yet: one was opened and the confirmation went out */
+  newTitle: 'Doğrulama maili gönderildi',
+  newBody:
+    'adresiyle bir hesap bulamadık, senin için açtık. Mailindeki bağlantıya tıklayınca hesabın doğrulanır ve içeride olursun.',
+  spamNote: 'Gelmediyse gereksiz klasörüne bak.',
+  retry: 'Başka bir adres yaz',
   welcomeNote: "CV'ni, portföyünü ve diğer ayrıntıları sonra profiline ekleyebilirsin.",
-  /** account screen opened from a Girişimler card (?kayit=1) */
-  signupTitle: 'Hesap oluştur',
-  haveAccount: 'Zaten üye misin?',
-  signIn: 'Giriş yap',
-  noAccount: 'Hesabın yok mu?',
-  signUp: 'Hesap oluştur',
-  nextNote: 'Hesabın hazır olunca kaldığın yerden devam edeceksin.',
+  nextNote: 'Girişten sonra kaldığın yerden devam edeceksin.',
 };
 
 export const PROVIDERS = [
@@ -33,6 +40,13 @@ export function enabledProviders(settings: unknown): ProviderId[] {
 }
 
 /** Where a sign-in lands: the profile, which shows the welcome step until it is done. */
+/**
+ * Supabase answers a passwordless sign-in for an unknown address with this error while sign-ups
+ * through it are switched off for the call (shouldCreateUser: false).
+ */
+export const isNoAccount = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === 'otp_disabled' || /signups? not allowed/i.test(e.message ?? ''));
+
 export const redirectTo = (origin: string) => `${origin.replace(/\/$/, '')}/profil`;
 
 /** "a, b, c" → up to 20 trimmed, distinct interests of at most 60 characters. */

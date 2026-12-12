@@ -51,6 +51,13 @@ export const ART_SLOTS: ArtSlotSpec[] = [
     kind: 'Ekip ve yaptıkları iş aynı karede',
   },
   {
+    name: 'giris-arka',
+    where: 'Giriş ekranı arka planı (tam ekran, cam kartın arkasında)',
+    ratio: '16:9',
+    mobileRatio: '9:16',
+    kind: "Eskişehir'den yeşili bol bir kare: park, ağaçlar, Porsuk kıyısı",
+  },
+  {
     name: 'footer-manzara',
     where: 'Her sayfanın footer arkası (açık buzlu cam panelin arkasında devam eder)',
     ratio: '21:9',

@@ -1,7 +1,20 @@
-import { Button } from '@topluluk/ui';
-import { MailCheck } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { PROVIDERS, SIGN_IN, enabledProviders, redirectTo, type ProviderId } from '../lib/signin';
+import { Loader2, MailCheck } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
+import {
+  PROVIDERS,
+  SIGN_IN,
+  enabledProviders,
+  isNoAccount,
+  redirectTo,
+  type ProviderId,
+} from '../lib/signin';
 import { Input } from './fields';
 import { withErrorBoundary } from './ErrorBoundary';
 
@@ -41,13 +54,40 @@ function HandArrow() {
   );
 }
 
-/** Single sign-in window (task 4B.8): providers that are switched on, then the e-mail link. */
+/** The one glass button of the window: the same clear pane as the bar and the footer. */
+function GlassButton({
+  loading,
+  children,
+  ...rest
+}: { loading?: boolean; children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      {...rest}
+      aria-busy={loading || undefined}
+      className="giris-btn glass glass--dark inline-flex min-h-[48px] w-full items-center justify-center gap-8 rounded-sm px-20 font-text text-[15px] font-semibold"
+    >
+      {loading && (
+        <Loader2 aria-hidden="true" size={18} strokeWidth={1.75} className="animate-spin" />
+      )}
+      {children}
+    </button>
+  );
+}
+
+type Sent = { to: string; created: boolean };
+
+/**
+ * Single sign-in window (task 4B.8, feedback 12/12/2026): one e-mail field and one "Giriş yap"
+ * button. The address is tried as a sign-in first; when there is no account yet, the account is
+ * opened and the window says a confirmation mail went out. Providers that are switched on in
+ * Supabase Auth show above the field in the same glass language.
+ */
 function Giris() {
   const [providers, setProviders] = useState<ProviderId[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sent, setSent] = useState<Sent | null>(null);
   const doneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -74,7 +114,7 @@ function Giris() {
     });
     if (e) {
       setBusy(null);
-      setFailure('Bağlanılamadı. Yeniden dene ya da e-posta bağlantısını kullan.');
+      setFailure('Bağlanılamadı. Yeniden dene ya da e-posta adresinle giriş yap.');
     }
   };
 
@@ -90,40 +130,52 @@ function Giris() {
     }
     setError(null);
     setBusy('email');
-    const { error: e } = await (
-      await signInClient()
-    ).auth.signInWithOtp({
+    const auth = (await signInClient()).auth;
+    const options = { emailRedirectTo: redirectTo(window.location.origin) };
+    // 1) sign in to an account that exists; 2) none yet: open it, the mail confirms it.
+    let { error: e } = await auth.signInWithOtp({
       email: parsed.data,
-      options: { emailRedirectTo: redirectTo(window.location.origin), shouldCreateUser: true },
+      options: { ...options, shouldCreateUser: false },
     });
+    let created = false;
+    if (isNoAccount(e)) {
+      created = true;
+      ({ error: e } = await auth.signInWithOtp({
+        email: parsed.data,
+        options: { ...options, shouldCreateUser: true },
+      }));
+    }
     setBusy(null);
     if (e) {
       setFailure(
         /rate|seconds/i.test(e.message)
           ? 'Çok sık deneme yapıldı. Biraz bekleyip yeniden dene.'
-          : 'Bağlantı gönderilemedi. Bağlantını kontrol edip yeniden dene.',
+          : 'Mail gönderilemedi. Bağlantını kontrol edip yeniden dene.',
       );
       return;
     }
-    setSentTo(parsed.data);
+    setSent({ to: parsed.data, created });
     requestAnimationFrame(() => doneRef.current?.focus());
   };
 
-  if (sentTo)
+  if (sent)
     return (
-      <div
-        ref={doneRef}
-        tabIndex={-1}
-        role="status"
-        className="grid gap-12 rounded-md bg-success-bg p-24 text-success"
-      >
+      <div ref={doneRef} tabIndex={-1} role="status" className="grid gap-16">
         <p className="m-0 flex items-center gap-8 font-display text-h4">
-          <MailCheck aria-hidden="true" size={22} strokeWidth={1.75} /> E-postanı kontrol et
+          <MailCheck aria-hidden="true" size={22} strokeWidth={1.75} />
+          {sent.created ? SIGN_IN.newTitle : SIGN_IN.sentTitle}
         </p>
-        <p className="m-0 text-body-m text-ink">
-          <strong>{sentTo}</strong> adresine bir giriş bağlantısı gönderdik. Gelmediyse gereksiz
-          klasörüne bak.
+        <p className="m-0 text-body-m">
+          <strong>{sent.to}</strong> {sent.created ? SIGN_IN.newBody : SIGN_IN.sentBody}
         </p>
+        <p className="m-0 text-body-s text-ink-muted">{SIGN_IN.spamNote}</p>
+        <button
+          type="button"
+          onClick={() => setSent(null)}
+          className="justify-self-start bg-transparent p-0 text-body-s text-inherit underline underline-offset-4"
+        >
+          {SIGN_IN.retry}
+        </button>
       </div>
     );
 
@@ -133,16 +185,15 @@ function Giris() {
         <ul className="m-0 grid list-none gap-12 p-0">
           {PROVIDERS.filter((p) => providers.includes(p.id)).map((p) => (
             <li key={p.id} className="flex items-center gap-12">
-              <div className="min-w-0 flex-1 [&>button]:w-full">
-                <Button
+              <div className="min-w-0 flex-1">
+                <GlassButton
                   type="button"
-                  variant="secondary"
                   loading={busy === p.id}
                   disabled={busy !== null && busy !== p.id}
                   onClick={() => void withProvider(p.id)}
                 >
                   {p.label}
-                </Button>
+                </GlassButton>
               </div>
               {p.id === 'github' && (
                 <span className="hidden items-center gap-4 font-text text-body-s italic text-ink-muted tablet:flex">
@@ -154,19 +205,18 @@ function Giris() {
           ))}
         </ul>
       )}
-      <form noValidate onSubmit={withEmail} className="grid gap-16" aria-label="E-posta ile giriş">
+      <form noValidate onSubmit={withEmail} className="grid gap-16" aria-label="Giriş">
         <Input
           id="email"
           label="E-posta adresin"
           type="email"
           autoComplete="email"
           error={error ?? undefined}
+          className="giris-field min-h-[48px] w-full rounded-sm px-16 font-text text-body-m"
         />
-        <div className="[&>button]:w-full">
-          <Button type="submit" loading={busy === 'email'}>
-            {SIGN_IN.email}
-          </Button>
-        </div>
+        <GlassButton type="submit" loading={busy === 'email'} disabled={busy !== null}>
+          {SIGN_IN.submit}
+        </GlassButton>
       </form>
       {failure && (
         <p role="alert" className="m-0 rounded-sm bg-error-bg p-12 text-body-s text-error">
@@ -175,7 +225,9 @@ function Giris() {
       )}
       <p className="m-0 text-body-s text-ink-muted">
         {SIGN_IN.footer.split('KVKK aydınlatma metnini')[0]}
-        <a href="/kvkk">KVKK aydınlatma metnini</a>
+        <a href="/kvkk" className="underline underline-offset-4">
+          KVKK aydınlatma metnini
+        </a>
         {SIGN_IN.footer.split('KVKK aydınlatma metnini')[1]}
       </p>
     </div>

@@ -225,7 +225,7 @@ describe.skipIf(!built)('built site', () => {
   it('one sign-in window, no separate sign-up (4B.8)', () => {
     const doc = new JSDOM(readFileSync(`${DIST}/giris/index.html`, 'utf8')).window.document;
     expect(doc.querySelector('h1')?.textContent).toBe("Stüdyo'ya hoş geldin");
-    expect(doc.body.textContent).not.toMatch(/Üye ol/);
+    expect(doc.body.textContent).not.toMatch(/Üye ol|Zaten üye|Hesabın yok mu/);
   });
   it('keeps a visible focus ring and a natural tab order (4B.6)', () => {
     const css = readdirSync(join(DIST, '_astro'))

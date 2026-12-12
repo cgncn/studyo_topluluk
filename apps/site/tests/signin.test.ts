@@ -4,6 +4,7 @@ import {
   PROVIDERS,
   SIGN_IN,
   enabledProviders,
+  isNoAccount,
   parseInterests,
   redirectTo,
 } from '../src/lib/signin';
@@ -32,8 +33,18 @@ describe('single sign-in (4B.8)', () => {
     ]);
     expect(SIGN_IN.title).toBe("Stüdyo'ya hoş geldin");
     expect(SIGN_IN.githubNote).toBe('yazılımcılara öneriyoruz');
-    expect(SIGN_IN.email).toBe('E-posta ile bağlantı gönder');
+    expect(SIGN_IN.submit).toBe('Giriş yap');
+    expect(SIGN_IN.newTitle).toBe('Doğrulama maili gönderildi');
     expect(JSON.stringify(SIGN_IN)).not.toMatch(/yarat|var et|ödül/i);
+  });
+
+  it('tells an unknown address from other errors', () => {
+    expect(isNoAccount({ code: 'otp_disabled', message: 'Signups not allowed for otp' })).toBe(
+      true,
+    );
+    expect(isNoAccount({ message: 'Signups not allowed for otp' })).toBe(true);
+    expect(isNoAccount({ code: 'over_email_send_rate_limit', message: 'rate limit' })).toBe(false);
+    expect(isNoAccount(null)).toBe(false);
   });
 
   it('lands on the profile, where the welcome step waits', () => {
