@@ -20,6 +20,7 @@ Kural (Çağan, 11/12/2026): sitedeki her görselin ve içeriğin kimin yaptığ
 | [Doğukan Kıralı](https://www.pexels.com/photo/38772798/) | `hero-eskisehir-mobil` | Pexels | Pexels Lisansı |
 | [Erdem GÖRAL](https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-MILIgDnoVRs) | `footer-manzara` | Unsplash | Unsplash Lisansı |
 | [Berna](https://www.pexels.com/photo/18344872/) | `footer-manzara-mobil` | Pexels | Pexels Lisansı |
+| [FİU](https://www.pexels.com/photo/32576943/) | `giris-arka` | Pexels | Pexels Lisansı |
 
 ## Sketch sahneleri (ana sayfa, "Nasıl girişim kuruyoruz")
 
@@ -60,6 +61,7 @@ Başarılı girişimcilerin el izi: el boyaya bandırılır, kâğıda basılır
 | `girisimler-atolye` | Girişimler açılışı, kare 1: mekân (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir atölyenin geniş planı; sol orta bölge sade olsun, cam slogan balonu oraya gelir |
 | `girisimler-eller` | Girişimler açılışı, kare 2: insan (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir prototip üzerinde çalışan eller, yakın plan |
 | `girisimler-ekip` | Girişimler açılışı, kare 3: ürün (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Ekip ve yaptıkları iş aynı fotoğrafta; açılış bu karede durur ve üst orta kısmı cam balonun arkasında kalır, alt kısmı görünür |
+| `giris-arka` | Giriş ekranı arka planı (tam ekran) | 16:9 masaüstü, 9:16 mobil kırpım | 3840 × 2160 | Eskişehir'den yeşili bol bir kare: park, ağaçlar, Porsuk kıyısı; ortası cam kartın arkasında kalır |
 | `footer-manzara` | Her sayfa, footer arkası | 21:9 | 3200 × 1371 | Eskişehir manzarası (gökyüzü, su, yeşil); üst bandı net görünür, altı açık buzlu cam panelin arkasında renk alanlarına döner; orta tonlu bir kare en iyisi |
 | `sayfa-etkinlikler` | Etkinlikler sayfa başı | 21:9 | 3200 × 1371 | Etkinlik ya da yarışma anı |
 | `sayfa-yazilar` | Yazılar sayfa başı | 21:9 | 3200 × 1371 | Defter, masa, okuma anı |

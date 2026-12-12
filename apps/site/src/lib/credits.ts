@@ -40,6 +40,12 @@ export const CREDITS: Record<string, Credit> = {
     url: 'https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-MILIgDnoVRs',
     license: 'Unsplash Lisansı',
   },
+  'giris-arka': {
+    author: 'FİU',
+    source: 'Pexels',
+    url: 'https://www.pexels.com/photo/32576943/',
+    license: 'Pexels Lisansı',
+  },
 };
 
 /** The credit of a slot; template slots (girisim-<ad>-kapak) are looked up by their full name. */

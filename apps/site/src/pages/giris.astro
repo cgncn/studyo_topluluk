@@ -1,63 +1,96 @@
 ---
 /**
- * Single sign-in (task 4B.8): one window for members, founders and startups alike. Opened from a
- * Girişimler card (?kayit=1&next=<target>) it reads "Hesap oluştur" and offers "Giriş yap" for
- * members; either way the target is kept (lib/next.ts) and the profile opens it once the account
- * is ready. An account is created on first sign-in, so both choices use the same buttons.
+ * Single sign-in (task 4B.8, feedback 12/12/2026): one window for members, founders and startups
+ * alike, with one "Giriş yap" button. The window is a dark glass card over a green Eskişehir
+ * photo, in the same clear glass as the bar and the footer. An account is opened on the first
+ * sign-in, so there is no separate sign-up; a Girişimler card may still open /giris?kayit=1&next=
+ * and the target is kept (lib/next.ts) for the profile to open once the account is ready.
  */
+import ArtSlot from '../components/ArtSlot.astro';
 import Giris from '../islands/Giris';
 import Base from '../layouts/Base.astro';
 import { SIGN_IN } from '../lib/signin';
 ---
 
-<Base title="Giriş" description="Google, LinkedIn, GitHub ya da e-posta bağlantısıyla giriş.">
-  <section class="mx-auto grid min-h-[100svh] w-full max-w-[560px] content-center px-24 py-64 desktop:py-96">
-    <div class="grid gap-24 rounded-md border border-line bg-surface p-24 tablet:p-40">
-      <div class="grid gap-8">
-        <h1
-          id="giris-baslik"
-          class="m-0 font-display text-h2 text-ink"
-          data-signup={SIGN_IN.signupTitle}
-        >
-          {SIGN_IN.title}
-        </h1>
-        <p id="giris-sonra" class="m-0 text-body-s text-ink-muted" hidden>
-          {SIGN_IN.nextNote}
-        </p>
+<Base title="Giriş" description="E-posta adresinle tek adımda giriş yap ya da hesabını aç." bleed>
+  <section data-glass-dark class="giris relative isolate overflow-hidden bg-surface-inverse">
+    <div class="absolute inset-0 -z-10">
+      <ArtSlot
+        name="giris-arka"
+        alt="Porsuk Çayı kıyısında yeşillikler ve köprü, Eskişehir"
+        sizes="100vw"
+        focus="50% 75%"
+        creditAt="bottom"
+        eager
+        fill
+        class="rounded-none"
+      />
+    </div>
+    <div class="giris__inner mx-auto grid w-full max-w-[560px] content-center px-16 tablet:px-24">
+      <div class="giris-card glass glass--dark grid gap-24 p-24 tablet:p-40">
+        <div class="grid gap-8">
+          <h1 id="giris-baslik" class="m-0 font-display text-h2">
+            {SIGN_IN.title}
+          </h1>
+          <p class="m-0 text-body-m">{SIGN_IN.lead}</p>
+          <p id="giris-sonra" class="m-0 text-body-s text-ink-muted" hidden>
+            {SIGN_IN.nextNote}
+          </p>
+        </div>
+        <Giris client:load />
       </div>
-      <Giris client:load />
-      <p id="giris-gecis" class="m-0 text-body-s text-ink" hidden>
-        <span data-signup-text={SIGN_IN.haveAccount} data-signin-text={SIGN_IN.noAccount}></span>{' '}
-        <a
-          href="/giris"
-          data-signup-text={SIGN_IN.signIn}
-          data-signin-text={SIGN_IN.signUp}
-          class="font-semibold"
-        >
-          {SIGN_IN.signIn}
-        </a>
-      </p>
     </div>
   </section>
 </Base>
 
+<style is:global>
+  .giris__inner {
+    min-height: 100svh;
+    padding-top: calc(var(--bar-h) + 32px);
+    padding-bottom: 64px;
+    /* lets the photo credit underneath take clicks; the card takes them back */
+    pointer-events: none;
+  }
+  .giris-card {
+    pointer-events: auto;
+    border-radius: var(--radius-lg);
+    /* messages read white on the dimmed glass, as on the green pages */
+    --st-error: var(--st-neutral-0);
+    --st-error-bg: var(--st-porsuk-800);
+    --color-error: var(--st-neutral-0);
+    --color-error-bg: var(--st-porsuk-800);
+  }
+  /* The e-mail field: a lighter pane inside the card, with the glass edge. */
+  .giris-field {
+    background-color: color-mix(in srgb, var(--st-neutral-0) 12%, transparent);
+    border: 1px solid var(--glass-edge);
+    color: var(--glass-ink);
+  }
+  .giris-field::placeholder {
+    color: var(--glass-ink-muted);
+  }
+  /* The button: one clear pane, a little brighter on hover and press. */
+  .giris-btn {
+    cursor: pointer;
+    --glass-alpha: 22%;
+  }
+  .giris-btn:hover:not(:disabled) {
+    --glass-alpha: 32%;
+  }
+  .giris-btn:active:not(:disabled) {
+    --glass-alpha: 40%;
+  }
+  .giris-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+</style>
+
 <script is:inline>
-  // Before the first paint: title and the "Giriş yap / Hesap oluştur" switch follow ?kayit=1.
+  // Before the first paint: a target to return to shows the "kaldığın yerden" note.
   (() => {
-    const q = new URLSearchParams(location.search);
-    const next = q.get('next');
-    const signup = q.get('kayit') === '1';
-    const h1 = document.getElementById('giris-baslik');
-    if (signup) h1.textContent = h1.dataset.signup;
-    if (next) document.getElementById('giris-sonra').hidden = false;
-    if (!next && !signup) return;
-    const sw = document.getElementById('giris-gecis');
-    const mode = signup ? 'signupText' : 'signinText';
-    for (const el of sw.querySelectorAll('[data-signup-text]')) el.textContent = el.dataset[mode];
-    const to = new URLSearchParams(next ? { next } : {});
-    if (!signup) to.set('kayit', '1');
-    sw.querySelector('a').href = `/giris?${to}`;
-    sw.hidden = false;
+    if (new URLSearchParams(location.search).get('next'))
+      document.getElementById('giris-sonra').hidden = false;
   })();
 </script>
 
