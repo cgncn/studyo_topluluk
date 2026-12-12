@@ -106,7 +106,14 @@ Deno.serve(async (req) => {
             counts,
           });
       }
-      rows.push({ ...entry, photo_path });
+      // Story fields are optional in the contract; a missing one is stored empty.
+      rows.push({
+        ...entry,
+        sector: entry.sector ?? null,
+        story: entry.story ?? null,
+        milestones: entry.milestones ?? [],
+        photo_path,
+      });
     }
     const failed = await mirror('pub_iz_wall', 'yonetim_id', rows);
     if (failed) return failed;

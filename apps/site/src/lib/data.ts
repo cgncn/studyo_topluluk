@@ -186,15 +186,30 @@ export interface IzEntry {
   year: number | null;
   photo_path: string;
   sort: number;
+  sector: string | null;
+  story: string | null;
+  /** [{ date: 'YYYY-MM-DD', title }], checked again in lib/izler.ts */
+  milestones: unknown;
 }
 
-export const getIzWall = () =>
-  read<IzEntry>('public_iz_wall', (q) =>
-    q
-      .select('id, founder_name, startup_name, startup_url, year, photo_path, sort')
-      .order('sort')
-      .order('founder_name'),
-  );
+const IZ_BASE = 'id, founder_name, startup_name, startup_url, year, photo_path, sort';
+const IZ_STORY = `${IZ_BASE}, sector, story, milestones`;
+
+/**
+ * The story columns (12/12/2026) arrive with a migration; until it runs on a database the wall
+ * is read without them, so a build never fails on the order of deploys.
+ */
+export async function getIzWall(): Promise<IzEntry[]> {
+  const order = (q: any) => q.order('sort').order('founder_name'); // eslint-disable-line @typescript-eslint/no-explicit-any
+  try {
+    return await read<IzEntry>('public_iz_wall', (q) => order(q.select(IZ_STORY)));
+  } catch (error) {
+    if (!/sector|story|milestones|column/i.test(String(error))) throw error;
+    console.warn('[site] public_iz_wall: hikâye sütunları yok, migration bekleniyor.');
+    const rows = await read<IzEntry>('public_iz_wall', (q) => order(q.select(IZ_BASE)));
+    return rows.map((r) => ({ ...r, sector: null, story: null, milestones: [] }));
+  }
+}
 
 /** Public address of a photo in the "iz" bucket (only published photos are there). */
 export function izPhotoUrl(path: string): string | null {

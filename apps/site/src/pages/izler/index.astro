@@ -1,0 +1,16 @@
+---
+/**
+ * İzler (Çağan, 12/12/2026): every iz on one page, the wall of venture stories. The home page
+ * shows the first four; "Tümünü gör" leads here. Each card opens its story in place.
+ */
+import IzWallScene from '../../components/iz/IzWallScene.astro';
+import Base from '../../layouts/Base.astro';
+import { IZ_WALL } from '../../lib/content';
+import { getIzCards } from '../../lib/izler';
+
+const cards = await getIzCards();
+---
+
+<Base title={IZ_WALL.pageTitle} description={IZ_WALL.pageLead} bleed>
+  <IzWallScene cards={cards} level={1} title={IZ_WALL.pageTitle} lead={IZ_WALL.pageLead} eager />
+</Base>

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { StartupListing } from '../src/lib/data';
-import { nextScroll } from '../src/lib/showcase';
 import { pageSlug, ventureHref } from '../src/lib/startups';
 import {
   links,
@@ -72,10 +71,5 @@ describe('venture pages (4B.10)', () => {
     expect(ld.sameAs).toEqual(links(full));
     expect(JSON.stringify(ld)).not.toMatch(/valuation|funding|investor|equity/i);
     expect(organizationJsonLd(bare, 'https://example.test/x')).not.toHaveProperty('member');
-  });
-
-  it('showcase scroll starts over at the end', () => {
-    expect(nextScroll(10, 100, 1)).toBe(11);
-    expect(nextScroll(99.8, 100, 0.4)).toBe(0);
   });
 });

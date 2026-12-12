@@ -1,0 +1,79 @@
+---
+/**
+ * The story of one iz (Çağan, 12/12/2026): venture name, founder and year, sector, the story in
+ * paragraphs and the key milestones oldest first. Printed inside the expanding card on the wall
+ * and on the venture's own /izler page. Dates DD/MM/YYYY.
+ */
+import { IZ_WALL } from '../../lib/content';
+import { date } from '../../lib/format';
+import type { IzCard } from '../../lib/izler';
+
+interface Props {
+  card: IzCard;
+  /** id of the heading, for aria-labelledby */
+  titleId: string;
+  /** heading level: h2 in the dialog, h1 on the page */
+  level?: 1 | 2;
+}
+const { card, titleId, level = 2 } = Astro.props;
+const Title = level === 1 ? 'h1' : 'h2';
+const Sub = level === 1 ? 'h2' : 'h3';
+---
+
+<div class="iz-story grid gap-24">
+  <header class="grid gap-8">
+    {card.sample && <p class="m-0 text-label text-ink-muted">{IZ_WALL.sample}</p>}
+    <Title id={titleId} class="m-0 font-display text-h2 text-ink">
+      {card.name}
+    </Title>
+    <p class="m-0 text-body-m text-ink-muted">
+      {IZ_WALL.founder}: {card.founder}
+      {card.year && <span class="tabular-nums"> · {card.year}</span>}
+      {card.sector && <span> · {card.sector}</span>}
+    </p>
+  </header>
+
+  {card.story.length > 0 && (
+    <section aria-label={IZ_WALL.story} class="grid max-w-[68ch] gap-12">
+      {card.story.map((p) => (
+        <p class="m-0 whitespace-pre-line text-body-l text-ink">{p}</p>
+      ))}
+    </section>
+  )}
+
+  {card.milestones.length > 0 && (
+    <section class="grid gap-16">
+      <Sub class="m-0 font-display text-h4 text-ink">{IZ_WALL.milestones}</Sub>
+      <ol class="iz-story__steps m-0 grid list-none gap-0 p-0">
+        {card.milestones.map((m) => (
+          <li class="relative grid gap-4 pb-20 pl-24">
+            <span aria-hidden="true" class="iz-story__dot" />
+            <time datetime={m.date} class="text-body-s tabular-nums text-ink-muted">
+              {date(m.date)}
+            </time>
+            <span class="text-body-m text-ink">{m.title}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+</div>
+
+<style>
+  .iz-story__steps {
+    border-left: 1px solid var(--color-line);
+  }
+  .iz-story__steps li:last-child {
+    padding-bottom: 0;
+  }
+  .iz-story__dot {
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: currentColor;
+    color: var(--color-ink);
+  }
+</style>

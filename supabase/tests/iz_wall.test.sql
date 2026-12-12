@@ -1,7 +1,7 @@
 -- Task 4B.12: the iz wall is public only through its view; nobody but the secret key writes the
 -- table or the bucket.
 begin;
-select plan(8);
+select plan(10);
 
 insert into public.pub_iz_wall (yonetim_id, founder_name, startup_name, year, photo_path)
 values ('00000000-0000-4000-8000-0000000c4c01', 'Örnek Girişimci', 'Örnek Girişim', 2026,
@@ -25,6 +25,13 @@ select throws_ok($$update public.pub_iz_wall set founder_name = 'Değişti'$$, '
   'a member cannot change the table');
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('iz', 'x/abcdefgh.jpg')$$,
   '42501', null, 'a member cannot upload to the iz bucket');
+reset role;
+
+select throws_ok($$update public.pub_iz_wall set milestones = '{"a": 1}'$$, '23514', null,
+  'milestones are a list');
+set local role anon;
+select is((select sector from public.public_iz_wall where id = '00000000-0000-4000-8000-0000000c4c01'),
+  null, 'anon reads the story fields through the view');
 reset role;
 
 select is((select public from storage.buckets where id = 'iz'), true, 'the iz bucket is public');

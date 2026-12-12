@@ -2,8 +2,8 @@
 /**
  * Home page (task 4B.12, replaces the 4B.3 order). Only what, why and how; the details live in
  * articles. Order and texts follow docs/site-metinleri.md (4th version): welcome, what/why/how,
- * short manifesto, the sketch scenes (#nasil), the call and signature, the iz wall, the short
- * showcase, open projects, upcoming events.
+ * short manifesto, the sketch scenes (#nasil), the call and signature, the iz wall (a preview
+ * of four, Çağan 12/12/2026; "Birlikte kurduklarımız" left with it), open projects, upcoming events.
  */
 import Hero from '../components/Hero.astro';
 import Call from '../components/home/Call.astro';
@@ -12,14 +12,13 @@ import IzWall from '../components/home/IzWall.astro';
 import Library from '../components/home/Library.astro';
 import Manifesto from '../components/home/Manifesto.astro';
 import Scenes from '../components/home/Scenes.astro';
-import Showcase from '../components/home/Showcase.astro';
 import Why from '../components/home/Why.astro';
 import Base from '../layouts/Base.astro';
 import { SCENES } from '../lib/content';
-import { getEvents, getNews, getStartups } from '../lib/data';
+import { getEvents, getNews } from '../lib/data';
 import { eventSlugs } from '../lib/events';
 
-const [events, startups, news] = await Promise.all([getEvents(), getStartups(), getNews()]);
+const [events, news] = await Promise.all([getEvents(), getNews()]);
 const now = new Date().toISOString();
 const upcoming = events.filter((e) => e.starts_at! >= now).slice(0, 3);
 const eventSlugMap = eventSlugs(events);
@@ -34,7 +33,6 @@ const more = news.some((n) => n.slug === SCENES.moreSlug) ? `/haberler/${SCENES.
   <Scenes more={more} />
   <Call />
   <IzWall />
-  <Showcase startups={startups} />
   <Library />
   <Events events={upcoming} slugs={eventSlugMap} />
 </Base>

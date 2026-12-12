@@ -63,16 +63,28 @@ export const IZ_WALL = {
   lead: 'Bir şey kuranların el izleri. Her biri boyaya bandırılıp çerçevelendi.',
   empty: 'Duvardaki ilk iz senin olabilir.',
   emptyAction: 'Beraber kuralım',
+  /** home preview → the İzler page (Çağan, 12/12/2026) */
+  all: 'Tümünü gör',
+  pageTitle: 'İzler',
+  pageLead:
+    'Stüdyo’yla birlikte kurulan girişimler ve onları kuranların el izleri. Bir ize dokun, girişimin hikâyesini oku.',
+  open: 'hikâyesini oku',
+  story: 'Hikâye',
+  milestones: 'Önemli adımlar',
+  founder: 'Kurucu',
+  visit: 'Girişimi ziyaret et',
+  back: 'Tüm izler',
+  sample: 'Örnek',
+  photoAlt: (founder: string) => `${founder} adlı kurucunun çerçeveli el izi`,
 };
 
-/** Section 7: Girişimler vitrini. Empty state from section 16. */
+/**
+ * Empty map text on the Girişimler page (section 16). The home showcase "Birlikte
+ * kurduklarımız" was removed on 12/12/2026: the iz wall tells that story now.
+ */
 export const SHOWCASE = {
-  title: 'Birlikte kurduklarımız',
-  lead: "Stüdyo'nun ortağı olduğu ve Eskişehir merkezli girişimler.",
-  all: 'Tüm girişimler ve harita',
   empty:
     'Haritaya ilk girişimler ekleniyor. Eskişehir merkezli bir girişimin varsa listede yerini al.',
-  emptyAction: 'Girişimini ekle',
 };
 
 /** Section 8: Açık çağrılar (renamed from Açık projeler, 10/12/2026). */

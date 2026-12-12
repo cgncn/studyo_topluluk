@@ -173,6 +173,12 @@ export const pushFoundingDecision = strict({
   status: z.enum(FOUNDING_STATUSES),
 });
 
+/** One key milestone of a venture on the iz wall: a calendar day and a short line. */
+export const izMilestone = strict({
+  date: z.iso.date(),
+  title: shortText.min(1),
+});
+
 /**
  * İz duvarı (task 4B.12): a framed handprint of a founder. Yonetim sends only entries with the
  * founder's written consent and a photo. The photo travels as a short-lived signed link to
@@ -191,6 +197,11 @@ export const pushIzWall = strict({
   photo_key: z.string().regex(/^[a-z0-9-]{8,80}\.(?:jpg|jpeg|png|webp)$/),
   photo_url: z.url({ protocol: /^https?$/ }).max(4000),
   sort: z.number().int(),
+  // The venture's story card (Çağan, 12/12/2026): sector under the name, the story and its key
+  // milestones. Optional, so a Yonetim that does not send them yet still passes.
+  sector: nullableShort.optional(),
+  story: z.string().max(8000).nullable().optional(),
+  milestones: z.array(izMilestone).max(20).optional(),
 });
 
 /**
