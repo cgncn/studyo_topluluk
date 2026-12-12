@@ -167,6 +167,21 @@ export const FOUNDING_STATUSES = [
 ] as const;
 
 /** Status of a member's idea or founder application, set in Yönetim (4B.7). */
+/** Ek bilgi (12/12/2026): one or two questions from the team about one submission. */
+export const pushFollowUp = strict({
+  yonetim_id: id,
+  kind: z.enum(['application', 'idea', 'founder']),
+  source_id: id,
+  questions: z.array(z.string().trim().min(1).max(500)).min(1).max(2),
+});
+
+/** The answers to a follow-up, once given. */
+export const pullFollowUpAnswer = strict({
+  yonetim_id: id,
+  answers: z.array(z.string().max(2000)).min(1).max(2),
+  answered_at: z.iso.datetime({ offset: true }),
+});
+
 export const pushFoundingDecision = strict({
   kind: z.enum(['idea', 'founder']),
   id,
@@ -223,6 +238,7 @@ export const pushBody = strict({
   application_decisions: z.array(pushApplicationDecision).max(5000).optional(),
   library_projects: z.array(pushLibraryProject).max(5000).optional(),
   founding_decisions: z.array(pushFoundingDecision).max(5000).optional(),
+  follow_ups: z.array(pushFollowUp).max(5000).optional(),
   iz_wall: z.array(pushIzWall).max(5000).optional(),
 });
 
@@ -345,6 +361,8 @@ export const pullBody = strict({
   // 4B.7; optional so that an older Topluluk still fits.
   idea_submissions: z.array(pullIdeaSubmission).max(5000).optional(),
   founder_applications: z.array(pullFounderApplication).max(5000).optional(),
+  // Ek bilgi (12/12/2026); optional so that an older Topluluk still fits.
+  follow_up_answers: z.array(pullFollowUpAnswer).max(5000).optional(),
 });
 
 export type PullBody = z.infer<typeof pullBody>;

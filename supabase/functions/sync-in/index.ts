@@ -180,5 +180,27 @@ Deno.serve(async (req) => {
     counts.founding_decisions = (counts.founding_decisions ?? 0) + 1;
   }
 
+  // Ek bilgi (12/12/2026): open questions; an answered one is never overwritten.
+  if (push.follow_ups && push.follow_ups.length > 0) {
+    const { data: answered, error } = await db
+      .from('follow_ups')
+      .select('yonetim_id')
+      .in(
+        'yonetim_id',
+        push.follow_ups.map((f) => f.yonetim_id),
+      )
+      .not('answered_at', 'is', null);
+    if (error) return fail('follow_ups', error);
+    const closed = new Set((answered ?? []).map((r) => r.yonetim_id as string));
+    const rows = push.follow_ups.filter((f) => !closed.has(f.yonetim_id));
+    if (rows.length > 0) {
+      const { error: upsertError } = await db
+        .from('follow_ups')
+        .upsert(rows, { onConflict: 'yonetim_id' });
+      if (upsertError) return fail('follow_ups', upsertError);
+    }
+    counts.follow_ups = rows.length;
+  }
+
   return json(200, { ok: true, counts });
 });
