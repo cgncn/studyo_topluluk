@@ -2,12 +2,14 @@
 /**
  * One iz on its own page (Çağan, 12/12/2026): the address a card links to, for sharing and for
  * visitors without JavaScript. The same glass panel as the expanding card, standing in front
- * of the wall photo; close leads back to the İzler page.
+ * of the wall photo (or its drawing); close leads back to the İzler page.
  */
 import ArtSlot from '../../components/ArtSlot.astro';
+import IzBackdrop from '../../components/iz/IzBackdrop.astro';
 import IzDetail from '../../components/iz/IzDetail.astro';
 import Base from '../../layouts/Base.astro';
 import { IZ_WALL } from '../../lib/content';
+import { hasWallPhoto } from '../../lib/izBackdrop';
 import { getIzCards, type IzCard } from '../../lib/izler';
 
 export async function getStaticPaths() {
@@ -15,20 +17,25 @@ export async function getStaticPaths() {
 }
 
 const { card } = Astro.props as { card: IzCard };
+const photo = hasWallPhoto();
 const description = card.story[0]?.slice(0, 160) ?? `${card.name}, ${IZ_WALL.title}`;
 ---
 
 <Base title={card.name} description={description} bleed>
-  <section class="iz-page relative isolate">
+  <section class="iz-page relative isolate" data-glass-dark={photo ? undefined : ''}>
     <div class="absolute inset-0 -z-10">
-      <ArtSlot
-        name="iz-duvari-arka"
-        alt="Ofisteki çerçeveli el izleri duvarı"
-        fill
-        sizes="100vw"
-        eager
-        creditAt="top"
-      />
+      {photo ? (
+        <ArtSlot
+          name="iz-duvari-arka"
+          alt="Ofisteki çerçeveli el izleri duvarı"
+          fill
+          sizes="100vw"
+          eager
+          creditAt="top"
+        />
+      ) : (
+        <IzBackdrop />
+      )}
     </div>
     <div class="mx-auto w-full max-w-[1440px] px-16 pb-64 pt-96 tablet:px-40 desktop:pb-96">
       <IzDetail card={card} standalone />

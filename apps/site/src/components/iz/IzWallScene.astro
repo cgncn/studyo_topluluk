@@ -1,17 +1,19 @@
 ---
 /**
  * The iz wall scene (Çağan, 12/12/2026): the photo of the office wall with the framed handprints
- * fills the background, and the glass tombstone cards stand in front of it, four to a row on
+ * fills the background (until it exists, a pencil drawing of empty frames, IzBackdrop), and the glass tombstone cards stand in front of it, four to a row on
  * desktop. Used on the home page (a preview of four with "Tümünü gör") and on the İzler page
  * (every card). Each card opens its story in place; see IzDetail.
  */
 import ArtSlot from '../ArtSlot.astro';
 import EmptyState from '../EmptyState.astro';
 import Reveal from '../motion/Reveal.astro';
+import IzBackdrop from './IzBackdrop.astro';
 import IzCard from './IzCard.astro';
 import IzDetail from './IzDetail.astro';
 import { CTA } from '../../lib/config';
 import { IZ_WALL } from '../../lib/content';
+import { hasWallPhoto } from '../../lib/izBackdrop';
 import type { IzCard as Card } from '../../lib/izler';
 
 interface Props {
@@ -26,18 +28,28 @@ interface Props {
 }
 const { cards, level = 2, title, lead, more, eager = false } = Astro.props;
 const Title = level === 1 ? 'h1' : 'h2';
+const photo = hasWallPhoto();
 ---
 
-<section id="iz-duvari" aria-labelledby="iz-baslik" class="iz-wall relative isolate">
+<section
+  id="iz-duvari"
+  aria-labelledby="iz-baslik"
+  class="iz-wall relative isolate"
+  data-glass-dark={photo ? undefined : ''}
+>
   <div class="absolute inset-0 -z-10">
-    <ArtSlot
-      name="iz-duvari-arka"
-      alt="Ofisteki çerçeveli el izleri duvarı"
-      fill
-      sizes="100vw"
-      eager={eager}
-      creditAt="top"
-    />
+    {photo ? (
+      <ArtSlot
+        name="iz-duvari-arka"
+        alt="Ofisteki çerçeveli el izleri duvarı"
+        fill
+        sizes="100vw"
+        eager={eager}
+        creditAt="top"
+      />
+    ) : (
+      <IzBackdrop />
+    )}
   </div>
   <div class="mx-auto grid max-w-[1440px] gap-40 px-24 py-64 tablet:px-40 desktop:px-64 desktop:py-96">
     <header class="glass glass-card grid max-w-[640px] gap-12 p-24 tablet:p-32">
