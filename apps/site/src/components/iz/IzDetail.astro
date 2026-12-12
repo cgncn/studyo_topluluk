@@ -13,13 +13,22 @@ import type { IzCard } from '../../lib/izler';
 
 interface Props {
   card: IzCard;
+  /** on the iz's own page: the panel is the page body and close leads back to the wall */
+  standalone?: boolean;
 }
-const { card } = Astro.props;
+const { card, standalone = false } = Astro.props;
 const id = `iz-${card.slug}`;
 const titleId = `${id}-baslik`;
 ---
 
-<ExpandCard id={id} labelledby={titleId}>
+<ExpandCard
+  id={id}
+  labelledby={titleId}
+  title={`${card.name} · ${IZ_WALL.title}`}
+  standalone={standalone}
+  closeHref="/izler"
+  closeLabel={standalone ? IZ_WALL.back : 'Kapat'}
+>
   <div slot="media" class="iz-detail__media">
     {card.src ? (
       <img
@@ -29,7 +38,7 @@ const titleId = `${id}-baslik`;
         height="1000"
         loading="lazy"
         decoding="async"
-        class="block h-full w-full object-cover"
+        class="block h-full w-full object-contain"
       />
     ) : (
       <span class="iz-detail__mark grid h-full w-full place-items-center">
@@ -37,7 +46,7 @@ const titleId = `${id}-baslik`;
       </span>
     )}
   </div>
-  <IzStory card={card} titleId={titleId} />
+  <IzStory card={card} titleId={titleId} level={standalone ? 1 : 2} />
   {card.sector && (
     <span slot="footer-start" class="glass glass-caption">
       {card.sector}
@@ -52,9 +61,14 @@ const titleId = `${id}-baslik`;
 </ExpandCard>
 
 <style>
+  /* A framed handprint is portrait: the photo stands whole in the top of the panel. */
+  :global(.expand-card:has(.iz-detail__media) .expand-card__media) {
+    aspect-ratio: auto;
+    height: min(40svh, 360px);
+  }
   .iz-detail__media {
     height: 100%;
-    min-height: 240px;
+    background: color-mix(in srgb, var(--st-neutral-0) 8%, transparent);
   }
   .iz-detail__mark {
     background: color-mix(in srgb, var(--st-neutral-0) 85%, transparent);

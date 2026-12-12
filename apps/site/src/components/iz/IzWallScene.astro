@@ -28,11 +28,7 @@ const { cards, level = 2, title, lead, more, eager = false } = Astro.props;
 const Title = level === 1 ? 'h1' : 'h2';
 ---
 
-<section
-  id="iz-duvari"
-  aria-labelledby="iz-baslik"
-  class="iz-wall relative isolate"
->
+<section id="iz-duvari" aria-labelledby="iz-baslik" class="iz-wall relative isolate">
   <div class="absolute inset-0 -z-10">
     <ArtSlot
       name="iz-duvari-arka"

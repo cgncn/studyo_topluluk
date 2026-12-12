@@ -17,6 +17,7 @@ const { card } = Astro.props;
 <a
   href={`/izler/${card.slug}`}
   data-expand={`iz-${card.slug}`}
+  data-expand-from
   class="iz-card glass glass-card grid h-full content-start gap-16 p-16 no-underline tablet:p-20"
 >
   <span class="iz-card__frame block overflow-hidden rounded-md">
