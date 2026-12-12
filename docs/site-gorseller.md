@@ -57,7 +57,7 @@ Başarılı girişimcilerin el izi: el boyaya bandırılır, kâğıda basılır
 | Dosya adı | Sayfa ve bölüm | Oran | En az çözünürlük | Ne tür görsel |
 | --- | --- | --- | --- | --- |
 | `hero-eskisehir` | Ana sayfa, karşılama (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Eskişehir'den geniş, sade, koyu alanlı bir kare; üzerine "Bir iz bırak." gelecek. Bunun yerine el izi logosu üzerinde sade zemin de olabilir |
-| `iz-duvari-arka` | Ana sayfa iz duvarı ve İzler sayfası arka planı (tam genişlik) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Ofisteki çerçeveli el izleri duvarının fotoğrafı (Çağan çekecek); önünde 4 cam kart durur, duvarın kendisi kartların arkasından görünür |
+| `iz-duvari-arka` | Ana sayfa iz duvarı ve İzler sayfası arka planı (tam genişlik) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Ofisteki çerçeveli el izleri duvarının fotoğrafı (Çağan çekecek, uzun süre yok); dosya gelene kadar koyu zeminde beyaz kalem boş çerçeveler çizimi gösterilir (IzBackdrop); önünde 4 cam kart durur, duvarın kendisi kartların arkasından görünür |
 | `sayfa-girisimler` | Girişimler sayfa başı | 21:9 | 3200 × 1371 | Şu an kullanılmıyor (yedek). Çalışan bir ekip ya da ürün yakın planı |
 | `girisimler-atolye` | Girişimler açılışı, kare 1: mekân (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir atölyenin geniş planı; sol orta bölge sade olsun, cam slogan balonu oraya gelir |
 | `girisimler-eller` | Girişimler açılışı, kare 2: insan (tam ekran) | 16:9 masaüstü, 4:5 mobil kırpım | 3840 × 2160 | Bir prototip üzerinde çalışan eller, yakın plan |

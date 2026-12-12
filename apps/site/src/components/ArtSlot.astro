@@ -81,6 +81,7 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
 <div
   class:list={['art-slot relative overflow-hidden', { 'art-slot--fill': fill }, className]}
   style={`--art-ratio: ${cssRatio(ratio)}; --art-ratio-m: ${cssRatio(mobileRatio)}`}
+  data-skel-frame
 >
   {image ? (
     directed ? (
@@ -96,6 +97,7 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
           loading={eager ? 'eager' : 'lazy'}
           fetchpriority={eager ? 'high' : 'auto'}
           decoding="async"
+          data-skel
           class="absolute inset-0 h-full w-full object-cover"
           style={`object-position: ${focus}`}
         />
@@ -109,6 +111,7 @@ const id = `art-${name.replace(/[^a-z0-9-]/gi, '')}`;
         sizes={sizes}
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={eager ? 'high' : 'auto'}
+        data-skel
         class="absolute inset-0 h-full w-full object-cover"
         style={`object-position: ${focus}`}
       />
