@@ -3,6 +3,9 @@
  * One iz on the wall (Çağan, 12/12/2026): a glass tombstone, like the deal cards investment
  * banks frame. The founder's handprint, the venture's name and, small under it, the sector.
  * It links to the venture's own page; with JavaScript the story opens in place (ExpandCard).
+ * Hover (12/12/2026): two quiet sheets fan out behind it, like a stack of frames, and the card
+ * leans a few degrees toward the pointer (data-tilt, lib/motion.ts). Mouse only, never under
+ * reduced motion.
  */
 import Logo from '../Logo.astro';
 import { IZ_WALL } from '../../lib/content';
@@ -14,51 +17,88 @@ interface Props {
 const { card } = Astro.props;
 ---
 
-<a
-  href={`/izler/${card.slug}`}
-  data-expand={`iz-${card.slug}`}
-  data-expand-from
-  class="iz-card glass glass-card grid h-full content-start gap-16 p-16 no-underline tablet:p-20"
->
-  <span class="iz-card__frame block overflow-hidden rounded-md">
-    {card.src ? (
-      <img
-        src={card.src}
-        alt={IZ_WALL.photoAlt(card.founder)}
-        width="800"
-        height="1000"
-        loading="lazy"
-        decoding="async"
-        class="block aspect-[4/5] h-auto w-full object-cover"
-      />
-    ) : (
-      <span class="iz-card__mark grid aspect-[4/5] w-full place-items-center">
-        <Logo size={72} />
-      </span>
-    )}
-  </span>
-  <span class="grid gap-4">
-    <span class="font-display text-h4">{card.name}</span>
-    {card.sector && <span class="text-body-s text-ink-muted">{card.sector}</span>}
-    <span class="sr-only">
-      , {IZ_WALL.founder}: {card.founder}, {IZ_WALL.open}
+<div class="iz-stack h-full" data-tilt>
+  <span class="iz-stack__sheet" aria-hidden="true"></span>
+  <span class="iz-stack__sheet iz-stack__sheet--2" aria-hidden="true"></span>
+  <a
+    href={`/izler/${card.slug}`}
+    data-expand={`iz-${card.slug}`}
+    data-expand-from
+    class="iz-card glass glass-card grid h-full content-start gap-16 p-16 no-underline tablet:p-20"
+  >
+    <span class="iz-card__frame block overflow-hidden rounded-md" data-skel-frame>
+      {card.src ? (
+        <img
+          src={card.src}
+          alt={IZ_WALL.photoAlt(card.founder)}
+          width="800"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+          data-skel
+          class="block aspect-[4/5] h-auto w-full object-cover"
+        />
+      ) : (
+        <span class="iz-card__mark grid aspect-[4/5] w-full place-items-center">
+          <Logo size={72} />
+        </span>
+      )}
     </span>
-  </span>
-  {card.sample && <span class="iz-card__sample glass glass-caption">{IZ_WALL.sample}</span>}
-</a>
+    <span class="grid gap-4">
+      <span class="font-display text-h4">{card.name}</span>
+      {card.sector && <span class="text-body-s text-ink-muted">{card.sector}</span>}
+      <span class="sr-only">
+        , {IZ_WALL.founder}: {card.founder}, {IZ_WALL.open}
+      </span>
+    </span>
+    {card.sample && <span class="iz-card__sample glass glass-caption">{IZ_WALL.sample}</span>}
+  </a>
+</div>
 
 <style>
+  .iz-stack {
+    position: relative;
+  }
   .iz-card {
     position: relative;
+    z-index: 1;
     color: var(--glass-ink);
-    transition: transform var(--st-motion-standard) var(--st-ease);
   }
-  .iz-card:hover {
-    transform: translateY(-4px);
+  .iz-stack__sheet {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--st-neutral-0) 38%, transparent);
+    background-color: color-mix(in srgb, var(--st-neutral-0) 16%, transparent);
+    opacity: 0;
+    pointer-events: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .iz-card:hover {
-      transform: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .iz-card {
+      transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+        translateY(var(--lift, 0px));
+      transition: transform var(--st-motion-standard) var(--st-ease);
+    }
+    .iz-stack[data-tilting] .iz-card {
+      transition: transform var(--st-motion-instant) linear;
+    }
+    .iz-stack__sheet {
+      transition:
+        transform var(--st-motion-standard) var(--st-ease),
+        opacity var(--st-motion-fast) var(--st-ease);
+    }
+    .iz-stack:hover .iz-card,
+    .iz-stack:focus-within .iz-card {
+      --lift: -4px;
+    }
+    .iz-stack:hover .iz-stack__sheet,
+    .iz-stack:focus-within .iz-stack__sheet {
+      opacity: 1;
+      transform: translate(-6px, 4px) rotate(-2.5deg);
+    }
+    .iz-stack:hover .iz-stack__sheet--2,
+    .iz-stack:focus-within .iz-stack__sheet--2 {
+      transform: translate(6px, 7px) rotate(2deg);
     }
   }
   /* The sample card's handprint sits on a quiet paper tone, like an empty frame. */

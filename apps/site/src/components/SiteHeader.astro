@@ -4,11 +4,14 @@
  * no bar behind them: the logo alone in a bubble on the left, the Girişimler / Etkinlikler switch
  * in the middle (Girişimler is the default side on the home page), a round profile button on the
  * right. Everything is CSS; the only script moves the switch thumb on click and points the
- * profile button at /profil once a session is stored. Cross-page motion is the browser's own view
+ * profile button at /profil once a session is stored.
+ * Signed in (12/12/2026), the round button opens a small menu instead: the circle grows into a
+ * glass panel from its corner (dropdown morph) and its person icon turns into a close mark
+ * (icon swap). Profilim, Başvurularım, Çıkış yap. Cross-page motion is the browser's own view
  * transition (styles.css), so the thumb slides between the two pages without a client router.
  */
-import { UserRound } from 'lucide-react';
-import { LOGIN, NAV, navSide } from '../lib/config';
+import { UserRound, X } from 'lucide-react';
+import { LOGIN, NAV, PROFILE, navSide } from '../lib/config';
 import Logo from './Logo.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -35,15 +38,35 @@ const side = navSide(path);
       ))}
     </nav>
 
-    <a
-      href={LOGIN.href}
-      id="profile-button"
-      class="glass glass-profile no-underline"
-      aria-label={LOGIN.label}
-      title={LOGIN.label}
-    >
-      <UserRound size={20} strokeWidth={1.75} aria-hidden="true" />
-    </a>
+    <div class="profile-menu" id="profile-menu-root">
+      <a
+        href={LOGIN.href}
+        id="profile-button"
+        class="glass glass-profile no-underline"
+        aria-label={LOGIN.label}
+        title={LOGIN.label}
+      >
+        <span class="st-iconswap" aria-hidden="true">
+          <span class="st-iconswap__a">
+            <UserRound size={20} strokeWidth={1.75} />
+          </span>
+          <span class="st-iconswap__b">
+            <X size={20} strokeWidth={1.75} />
+          </span>
+        </span>
+      </a>
+      <div id="profile-menu" class="profile-menu__panel glass glass-card" inert>
+        <a href={PROFILE.href} class="profile-menu__item">
+          {PROFILE.label}
+        </a>
+        <a href={`${PROFILE.href}#basvurular`} class="profile-menu__item">
+          Başvurularım
+        </a>
+        <button type="button" class="profile-menu__item" data-signout>
+          Çıkış yap
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -117,17 +140,59 @@ const side = navSide(path);
   });
 
   // Supabase keeps the session in localStorage as sb-<project>-auth-token.
+  let signedIn = false;
   try {
-    const signedIn = Object.keys(localStorage).some(
+    signedIn = Object.keys(localStorage).some(
       (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
     );
-    const button = document.getElementById('profile-button') as HTMLAnchorElement | null;
-    if (signedIn && button) {
-      button.href = PROFILE.href;
-      button.setAttribute('aria-label', PROFILE.label);
-      button.title = PROFILE.label;
-    }
   } catch {
     // Storage blocked: keep the sign-in link.
+  }
+  const button = document.getElementById('profile-button') as HTMLAnchorElement | null;
+  const root = document.getElementById('profile-menu-root');
+  const panel = document.getElementById('profile-menu');
+  if (signedIn && button && root && panel) {
+    // The button becomes a disclosure button for the menu; its link still works without JS.
+    button.href = PROFILE.href;
+    button.setAttribute('role', 'button');
+    button.setAttribute('aria-label', 'Hesap menüsü');
+    button.setAttribute('aria-controls', 'profile-menu');
+    button.setAttribute('aria-expanded', 'false');
+    button.removeAttribute('title');
+    root.dataset.ready = '';
+    const setOpen = (open: boolean, focusButton = false) => {
+      button.setAttribute('aria-expanded', String(open));
+      root.toggleAttribute('data-open', open);
+      panel.inert = !open;
+      if (open)
+        panel.querySelector<HTMLElement>('.profile-menu__item')?.focus({ preventScroll: true });
+      else if (focusButton) button.focus();
+    };
+    const toggle = () => setOpen(!root.hasAttribute('data-open'));
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggle();
+    });
+    button.addEventListener('keydown', (e) => {
+      if (e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.hasAttribute('data-open')) setOpen(false, true);
+    });
+    document.addEventListener('click', (e) => {
+      if (root.hasAttribute('data-open') && !root.contains(e.target as Node)) setOpen(false);
+    });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node | null) && e.relatedTarget) setOpen(false);
+    });
+    panel.querySelector('[data-signout]')?.addEventListener('click', async () => {
+      // Loaded only here, so the Supabase client stays off every other page view.
+      const { browserClient } = await import('../lib/browser');
+      await browserClient().auth.signOut();
+      window.location.assign('/');
+    });
   }
 </script>

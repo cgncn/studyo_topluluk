@@ -1,7 +1,8 @@
 import { cx } from '../cx';
 import type { SkeletonProps } from '../types';
 
-const BLOCK = 'bg-surface-subtle rounded-xs motion-safe:animate-pulse';
+// .st-skeleton: a slow, soft breath (no shimmer sweep: it would clash with the glass sheen).
+const BLOCK = 'st-skeleton bg-surface-subtle rounded-xs';
 
 export function Skeleton({ lines = 3, media, label = 'Yükleniyor' }: SkeletonProps) {
   return (

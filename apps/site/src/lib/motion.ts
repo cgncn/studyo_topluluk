@@ -84,7 +84,11 @@ export function startMotion(): void {
   root.classList.add('motion-on');
   if (cssScroll()) root.classList.add('motion-css');
 
-  // Reveal (IntersectionObserver fallback) and CountUp: once, when visible.
+  // Headings rise in word by word (12/12/2026); split before the observer starts watching.
+  splitHeadings();
+
+  // Reveal (IntersectionObserver fallback), CountUp, number pop-in and heading reveal: once,
+  // when visible.
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -100,9 +104,11 @@ export function startMotion(): void {
   const watchReveal = !root.classList.contains('motion-css');
   document
     .querySelectorAll<HTMLElement>(
-      `${watchReveal ? '[data-reveal],' : ''}[data-countup]:not([data-pin-step] [data-countup])`,
+      `${watchReveal ? '[data-reveal],' : ''}[data-countup]:not([data-pin-step] [data-countup]),[data-pop='visible'],[data-heading-reveal]`,
     )
     .forEach((el) => io.observe(el));
+
+  startMicro();
 
   // Parallax (fallback), Pin and TextReveal follow the scroll position.
   const parallax = watchReveal
@@ -163,4 +169,107 @@ export function startMotion(): void {
   update();
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
+}
+
+/*
+ * Micro-interactions (12/12/2026, feedback part 5). Small and quick, in the glass and handmade
+ * language of the site; all of it off under prefers-reduced-motion (startMotion returns early).
+ */
+
+/** Section headings that rise in word by word: h2 in the page, outside dialogs and blocks that
+ *  already move (Reveal, TextReveal, pinned scenes). */
+const HEADING_SELECTOR =
+  'main h2:not([data-no-reveal]):not(dialog h2):not([data-reveal] h2):not([data-text-reveal]):not([data-pin] h2):not(.sr-only)';
+
+/** Words of a text, keeping the spaces between them as separate pieces. */
+export const splitWords = (text: string): string[] => text.split(/(\s+)/).filter((p) => p !== '');
+
+function splitHeadings() {
+  document.querySelectorAll<HTMLElement>(HEADING_SELECTOR).forEach((h) => {
+    if (h.dataset.headingReveal !== undefined) return;
+    // Headings already on screen stay as they are, so nothing flickers while the page loads.
+    if (h.getBoundingClientRect().top < window.innerHeight) return;
+    let i = 0;
+    const wrap = (node: Node): Node => {
+      const outer = document.createElement('span');
+      outer.className = 'st-word';
+      const inner = document.createElement('span');
+      inner.className = 'st-word__in';
+      inner.style.setProperty('--i', String(i++));
+      inner.append(node);
+      outer.append(inner);
+      return outer;
+    };
+    for (const child of [...h.childNodes]) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment();
+        for (const part of splitWords(child.textContent ?? '')) {
+          frag.append(
+            /^\s+$/.test(part)
+              ? document.createTextNode(part)
+              : wrap(document.createTextNode(part)),
+          );
+        }
+        child.replaceWith(frag);
+      } else if (child.nodeType === Node.ELEMENT_NODE && !(child as Element).matches('br')) {
+        // An inline element (an orange phrase, a link) moves as one piece.
+        const marker = document.createComment('');
+        child.replaceWith(marker);
+        marker.replaceWith(wrap(child));
+      }
+    }
+    h.dataset.headingReveal = '';
+  });
+}
+
+/** Tilt in degrees for a pointer at (x, y) inside a box, at most `max` on each axis. */
+export function tiltFor(x: number, y: number, width: number, height: number, max = 4) {
+  if (width <= 0 || height <= 0) return { x: 0, y: 0 };
+  const dx = clamp(x / width) - 0.5;
+  const dy = clamp(y / height) - 0.5;
+  return { x: Number((-dy * 2 * max).toFixed(2)), y: Number((dx * 2 * max).toFixed(2)) };
+}
+
+function startMicro() {
+  // Card tilt (iz wall): only with a fine pointer that hovers, never on touch.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((stack) => {
+      const card = (stack.querySelector<HTMLElement>('.iz-card') ?? stack) as HTMLElement;
+      let frame = 0;
+      stack.addEventListener('pointermove', (e) => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const r = stack.getBoundingClientRect();
+          const t = tiltFor(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+          stack.dataset.tilting = '';
+          card.style.setProperty('--tilt-x', `${t.x}deg`);
+          card.style.setProperty('--tilt-y', `${t.y}deg`);
+        });
+      });
+      const reset = () => {
+        cancelAnimationFrame(frame);
+        delete stack.dataset.tilting;
+        card.style.removeProperty('--tilt-x');
+        card.style.removeProperty('--tilt-y');
+      };
+      stack.addEventListener('pointerleave', reset);
+      // Straight before the card grows into its story, so it grows from a flat box.
+      stack.addEventListener('pointerdown', reset);
+    });
+  }
+
+  // Skeleton reveal for lazy photos: the frame breathes softly until the photo has loaded, then
+  // the photo fades in. Eager photos (the page's largest one) are never hidden.
+  document.querySelectorAll<HTMLImageElement>('img[data-skel], [data-skel] img').forEach((img) => {
+    if (img.loading !== 'lazy' || (img.complete && img.naturalWidth > 0)) return;
+    const frame = (img.closest('[data-skel-frame]') ?? img.parentElement) as HTMLElement | null;
+    img.classList.add('st-img-wait');
+    frame?.classList.add('st-skel-frame');
+    const done = () => {
+      img.classList.remove('st-img-wait');
+      frame?.classList.remove('st-skel-frame');
+    };
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  });
 }

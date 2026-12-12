@@ -19,14 +19,23 @@ export function Checkbox({ id, label, hint, error, className, ...rest }: Checkbo
         htmlFor={id}
         className="flex min-h-[44px] cursor-pointer items-center gap-12 text-body-m text-ink"
       >
-        <input
-          {...rest}
-          id={id}
-          type="checkbox"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={msg}
-          className="size-24 flex-none cursor-pointer accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-        />
+        {/* Native input on top (invisible) keeps keyboard, form and screen-reader behaviour;
+            the box under it draws its tick (12/12/2026, .st-checkbox in the site styles). */}
+        <span className="st-checkbox relative grid size-24 flex-none place-items-center">
+          <input
+            {...rest}
+            id={id}
+            type="checkbox"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={msg}
+            className="st-checkbox__input absolute inset-0 m-0 size-full cursor-pointer opacity-0"
+          />
+          <span aria-hidden="true" className="st-checkbox__box">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path pathLength={1} d="M6.5 12.6l3.6 3.7 7.6-8.4" />
+            </svg>
+          </span>
+        </span>
         <span>{label}</span>
       </label>
       {error ? (
