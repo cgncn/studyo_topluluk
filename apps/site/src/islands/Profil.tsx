@@ -222,20 +222,13 @@ function Profil() {
 
   return (
     <div className="grid gap-32">
-      <section
-        aria-labelledby="kurucu-devam-baslik"
-        className={`grid gap-12 rounded-md border p-24 ${resume ? 'border-ink' : 'border-line'}`}
-      >
+      <section aria-labelledby="kurucu-devam-baslik" className="glass glass-card grid gap-12 p-24">
         <h2 id="kurucu-devam-baslik" className="m-0 font-display text-h3 text-ink">
           Kurucu başvurusu
         </h2>
         <p className="m-0 text-body-m text-ink-muted">{FOUNDING.founder.text}</p>
         <p className="m-0">
-          <a
-            ref={resumeRef}
-            href={FOUNDING.founder.form}
-            className="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
-          >
+          <a ref={resumeRef} href={FOUNDING.founder.form} className="glass glass-btn">
             {FOUNDING.founder.resume}
           </a>
         </p>
@@ -375,10 +368,10 @@ function Profil() {
           </p>
         )}
         <div className="flex flex-wrap gap-16">
-          <Button type="submit" loading={saving}>
+          <Button type="submit" variant="glass" loading={saving}>
             Kaydet
           </Button>
-          <Button type="button" variant="secondary" onClick={signOut}>
+          <Button type="button" variant="glass" onClick={signOut}>
             Çıkış yap
           </Button>
         </div>
@@ -415,7 +408,7 @@ function Cv() {
       </h2>
       {path ? (
         <div>
-          <Button type="button" variant="secondary" onClick={() => void open()}>
+          <Button type="button" variant="glass" onClick={() => void open()}>
             CV'ni aç
           </Button>
         </div>

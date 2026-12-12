@@ -1,16 +1,14 @@
 ---
 /**
- * Home page, section 5: the call to join and the signature (task 4B.12). The lines arrive one
- * by one; as the last line, "İlk iz insandan.", rises through the screen it turns from white to
- * the handprint colour (the mark token), then the handprint appears, drawn from the wrist up.
+ * Home page, section 5: the call to join (Çağan 12/12/2026). One sentence; as it rises through
+ * the screen its last words, "iz bırakalım", turn from white to the handprint colour (the mark
+ * token), then the handprint appears, drawn from the wrist up. One glass button under it.
  * The motion module sets --scrub (0 to 1) on [data-scrub]; with reduced motion or without JS
- * the line is in the handprint colour and the mark is shown. The concept mark is a picture;
- * when the final SVG mark arrives its strokes can be drawn with stroke-dashoffset instead.
+ * the words are in the handprint colour and the mark is shown.
  */
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { MARK_SRC } from '@topluluk/ui/src/logo-assets';
-import Reveal from '../motion/Reveal.astro';
 import { CTA } from '../../lib/config';
 import { CALL } from '../../lib/content';
 
@@ -21,23 +19,14 @@ const mark = await getImage({
 });
 const markSource = MARK_SRC.vermilion as unknown as ImageMetadata;
 const markWidth = Math.round((markSource.width / markSource.height) * 120);
-const [first, ...rest] = CALL.lines;
 ---
 
 <section aria-labelledby="cagri-baslik" class="bg-surface-inverse text-ink-inverse">
   <div class="mx-auto grid max-w-[1440px] gap-32 px-24 py-96 tablet:px-40 desktop:px-64 desktop:py-[160px]">
-    <Reveal>
-      <h2 id="cagri-baslik" class="m-0 font-display text-display-l">
-        {first}
-      </h2>
-    </Reveal>
-    {rest.map((line, i) => (
-      <Reveal delay={i + 1}>
-        <p class="m-0 font-display text-display-l">{line}</p>
-      </Reveal>
-    ))}
     <div class="call__sign grid justify-items-start gap-32" data-scrub>
-      <p class="call__signature m-0 font-display text-display-xl">{CALL.signature}</p>
+      <h2 id="cagri-baslik" class="m-0 max-w-[1100px] font-display text-display-l">
+        {CALL.lead} <span class="call__accent">{CALL.accent}</span>.
+      </h2>
       <img
         src={mark.src}
         alt=""
@@ -49,11 +38,8 @@ const [first, ...rest] = CALL.lines;
       />
     </div>
     <p class="m-0">
-      <a
-        href={CTA.href}
-        class="inline-flex min-h-[48px] items-center rounded-sm bg-surface px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
-      >
-        {CTA.label}
+      <a href={CTA.href} class="glass glass-btn glass-btn--lg">
+        {CALL.button}
       </a>
     </p>
   </div>
@@ -65,7 +51,7 @@ const [first, ...rest] = CALL.lines;
     --tint: clamp(0, calc(var(--scrub) * 2), 1);
     --reveal: clamp(0, calc(var(--scrub) * 2 - 1), 1);
   }
-  .call__signature {
+  .call__accent {
     color: color-mix(in srgb, var(--st-mark) calc(var(--tint) * 100%), var(--st-ink-inverse));
   }
   .call__mark {

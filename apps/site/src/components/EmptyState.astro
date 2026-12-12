@@ -13,18 +13,10 @@ interface Props {
 const { text, action, class: className } = Astro.props;
 ---
 
-<Reveal
-  class:list={[
-    'grid gap-24 rounded-md border border-dashed border-line-strong p-24 tablet:p-40',
-    className,
-  ]}
->
+<Reveal class:list={['glass glass-card grid gap-24 p-24 tablet:p-40', className]}>
   <p class="m-0 max-w-[720px] font-display text-h3 text-ink">{text}</p>
   <p class="m-0">
-    <a
-      href={action.href}
-      class="inline-flex min-h-[48px] items-center rounded-sm border border-ink px-20 font-text text-[15px] font-semibold text-ink no-underline hover:bg-surface-subtle"
-    >
+    <a href={action.href} class="glass-btn">
       {action.label}
     </a>
   </p>

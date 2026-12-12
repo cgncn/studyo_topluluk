@@ -120,7 +120,7 @@ function FikirForm({ note, submit: submitLabel }: Props) {
         </p>
       )}
       <div>
-        <Button type="submit" loading={sending}>
+        <Button type="submit" variant="glass" loading={sending}>
           {submitLabel}
         </Button>
       </div>

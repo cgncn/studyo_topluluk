@@ -9,25 +9,25 @@ const items = SECTION_TABS[Astro.props.section] ?? [];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 // The section's own page is current only on itself, not on its sub-pages.
 const current = (href: string) => (href === items[0]?.href ? path === href : isActive(href, path));
+const side = items.findIndex((item) => current(item.href));
 ---
 
-<nav aria-label="Bölüm sekmeleri" class="border-b border-line">
-  <ul class="m-0 flex list-none gap-24 p-0">
-    {items.map((item) => (
-      <li>
-        <a
-          href={item.href}
-          aria-current={current(item.href) ? 'page' : undefined}
-          class:list={[
-            '-mb-px inline-flex min-h-[44px] items-center border-b-2 py-12 font-text text-[15px] font-medium no-underline',
-            current(item.href)
-              ? 'border-brand text-ink'
-              : 'border-transparent text-ink-muted hover:text-ink',
-          ]}
-        >
-          {item.label}
-        </a>
-      </li>
-    ))}
-  </ul>
+<!-- The same glass switch as the bar (12/12/2026), without its page-change animation name. -->
+<nav
+  aria-label="Bölüm sekmeleri"
+  class="glass glass-switch glass-switch--local w-fit"
+  data-side={side < 0 ? undefined : side}
+  style={`grid-template-columns: repeat(${items.length}, 1fr)`}
+>
+  <span class="glass-switch__thumb" aria-hidden="true"></span>
+  {items.map((item, i) => (
+    <a
+      href={item.href}
+      data-switch={i}
+      aria-current={current(item.href) ? 'page' : undefined}
+      class="glass-switch__item"
+    >
+      {item.label}
+    </a>
+  ))}
 </nav>

@@ -51,7 +51,16 @@ Fotoğraflar çerçevesiz ve köşesizdir; sayfa başı görselleri ekran kenar�
 
 Liquid glass (Çağan 11/12/2026, iOS kontrol merkezi referansı): berrak, ışıklı kenarlı cam. Arkasındaki görüntü renkleriyle camın içinden görünür; ayrıntısı yumuşakça bulanıklaşır. İnce açık kenar ve üst kenarda ışık çizgisi camı belli eder. Önceki füme ve mat buzlu cam denemeleri bu kuralla değişti.
 
-Nerede: footer (görselin alt kısmıyla örtüşen, neredeyse tam genişlikte panel); üstte yüzen logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; harita kontrolleri; fotoğraf üstündeki açıklama ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki karşılama ve slogan panelleri. Kartlar ve uzun metin blokları cam olmaz. Üst bar şeritsizdir; içerik camın altından geçer.
+Nerede (Çağan 12/12/2026: "ana sayfadaki sistemi bütün siteye yay"): footer (görselin alt kısmıyla örtüşen, neredeyse tam genişlikte panel); üstte yüzen logo balonu, gezinme anahtarı, yuvarlak profil düğmesi; harita kontrolleri; fotoğraf üstündeki açıklama ve görsel sahibi yazıları; tam ekran fotoğrafın üstündeki karşılama ve slogan panelleri; Topluluk sitesindeki bütün düğmeler, kartlar, kutular, boş durumlar ve bölüm sekmeleri. Uzun metin gövdesi (yazı içeriği) cam olmaz. Üst bar şeritsizdir; içerik camın altından geçer.
+
+Ortak parçalar (apps/site/src/styles.css):
+
+- `glass glass-btn`: düğme ve düğme gibi bağlantı, `radius-md`, en az 48 px; `glass-btn--lg` 56 px. React'te `<Button variant="glass">`.
+- `glass glass-card`: kart, kutu, boş durum, `radius-lg`.
+- `glass glass-bubble`: kısa etiket ya da başlık balonu (örnek: #nasil sahnesindeki "Nasıl girişim kuruyoruz"). Monospace büyük harf etiket kullanılmaz.
+- `glass-switch glass-switch--local`: sayfa içi iki ya da daha çok sekme, üst bardaki anahtarın aynısı.
+- Ton zemine göre kendiliğinden seçilir: beyaz sayfada açık; yeşil tema, fotoğraf (`data-glass-dark`) ve koyu bölüm (`bg-surface-inverse`) üstünde koyu. `glass--dark` koyuyu zorlar.
+- Cam içinde cam olmaz: kart ya da panelin içindeki düğme ikinci kez bulanıklaşmaz, seçili parça dolgusunu alır (kutu içinde kutu görünmesin).
 
 | Özellik | Açık ton (beyaz sayfalar) | Koyu ton (fotoğraf ve yeşil sayfalar) |
 |---|---|---|

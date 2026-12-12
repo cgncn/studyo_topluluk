@@ -38,7 +38,7 @@ const stage = (starts: string | null, ends: string | null) =>
     ) : (
       <ul class="m-0 grid list-none gap-16 p-0">
         {competitions.map((c) => (
-          <Reveal as="li" class="grid gap-8 rounded-md border border-line p-24">
+          <Reveal as="li" class="glass glass-card grid gap-8 p-24">
             <h2 class="m-0 font-display text-h3">{c.title}</h2>
             <p class="m-0 text-body-m tabular-nums text-ink-muted">
               {date(c.starts_at)}

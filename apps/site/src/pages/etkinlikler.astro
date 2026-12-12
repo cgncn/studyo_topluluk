@@ -37,13 +37,10 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
 
     <aside
       aria-labelledby="abone-baslik"
-      class="subscribe grid content-start gap-8 self-start rounded-md border border-line p-12 desktop:col-span-4 desktop:max-w-[320px] desktop:justify-self-end desktop:p-20"
+      class="subscribe glass glass-card grid content-start gap-12 self-start p-12 desktop:col-span-4 desktop:max-w-[340px] desktop:justify-self-end desktop:p-20"
     >
       <h2 id="abone-baslik" class="m-0">
-        <a
-          href="/events.ics"
-          class="inline-flex min-h-[44px] items-center gap-8 font-text text-[15px] font-semibold"
-        >
+        <a href="/events.ics" class="glass-btn w-full">
           <CalendarPlus size={18} aria-hidden="true" />
           {T.subscribe}
         </a>
@@ -57,9 +54,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
           {T.events}
         </h2>
         {upcomingEvents.length === 0 ? (
-          <p class="m-0 rounded-md border border-dashed border-line-strong p-24 text-body-m text-ink">
-            {T.noEvents}
-          </p>
+          <p class="glass glass-card m-0 p-24 text-body-m">{T.noEvents}</p>
         ) : (
           <ul class="m-0 grid list-none gap-16 p-0">
             {upcomingEvents.map((e) => (
@@ -75,9 +70,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
           </a>
         </h2>
         {competitions.length === 0 ? (
-          <p class="m-0 rounded-md border border-dashed border-line-strong p-24 text-body-m text-ink">
-            {T.noCompetitions}
-          </p>
+          <p class="glass glass-card m-0 p-24 text-body-m">{T.noCompetitions}</p>
         ) : (
           <ul class="m-0 grid list-none gap-16 p-0">
             {competitions.map((e) => (

@@ -18,7 +18,7 @@ const repos: { name: string; info: RepoInfo | null }[] = await Promise.all(
     lead="Bu sitenin ve topluluk sisteminin kaynak kodu açık. Depoları inceleyebilir, hata bildirebilir ve katkıda bulunabilirsin."
   >
     {repos.map(({ name, info }) => (
-      <section class="grid gap-12 rounded-md border border-line p-24">
+      <section class="glass glass-card grid gap-12 p-24">
         <h2 class="m-0 font-display text-h3">
           <a href={info?.url ?? `https://github.com/${name}`}>{name}</a>
         </h2>

@@ -220,7 +220,7 @@ function HaritaKaydiForm({ listings }: Props) {
         </p>
       )}
       <div>
-        <Button type="submit" loading={sending}>
+        <Button type="submit" variant="glass" loading={sending}>
           {MAP_ACTION_LABEL[action]}
         </Button>
       </div>

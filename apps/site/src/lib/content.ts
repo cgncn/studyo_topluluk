@@ -50,9 +50,11 @@ export const SCENES = {
 };
 
 /** Section 5: Katılım çağrısı ve imza. The last line turns to the handprint colour. */
+/** Section 5 (Çağan 12/12/2026): one sentence, the last words in the handprint colour, one button. */
 export const CALL = {
-  lines: ['Bize katıl.', 'İster fikrinle, ister yeteneğinle.', 'Beraber iz bırakalım. Çünkü'],
-  signature: 'İlk iz insandan.',
+  lead: 'İster yeteneğinle, ister fikrinle bize katıl; tarihe birlikte',
+  accent: 'iz bırakalım',
+  button: 'Beraber kuralım',
 };
 
 /** Section 6: İz duvarı. Empty-state action from section 16. */

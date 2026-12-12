@@ -29,7 +29,7 @@ describe.skipIf(!existsSync(INDEX))('home page', () => {
       'Ne, neden, nasıl',
       'Manifesto',
       SCENES.title,
-      'Bize katıl.',
+      CALL.lead,
       'İz duvarı',
       'Birlikte kurduklarımız',
       'Ekip aradığımız projeler',
@@ -74,10 +74,14 @@ describe.skipIf(!existsSync(INDEX))('home page', () => {
     expect(MANIFESTO).toHaveLength(3);
   });
 
-  it('ends the call with the signature line and the handprint', () => {
+  it('ends the call with the join sentence, the handprint and one glass button', () => {
     const sign = doc.querySelector('.call__sign')!;
-    expect(sign.textContent).toContain(CALL.signature);
+    expect(sign.querySelector('.call__accent')!.textContent).toBe(CALL.accent);
+    expect(sign.textContent).toContain(CALL.lead);
+    expect(sign.textContent).not.toContain('İlk iz insandan');
     expect(sign.hasAttribute('data-scrub')).toBe(true);
+    const button = sign.parentElement!.querySelector('a.glass-btn')!;
+    expect(button.textContent!.trim()).toBe(CALL.button);
   });
 
   it('shows the iz wall or its empty state', () => {
@@ -127,12 +131,13 @@ describe.skipIf(!existsSync(STARTUPS))('Girişimler page', () => {
     expect(intro.compareDocumentPosition(doc.querySelector('#kurulus')!) & 4).toBe(4);
   });
 
-  it('draws its own static map with the add button in a glass box', () => {
+  it('draws its own static map with one glass add button, no box around it', () => {
     const map = doc.querySelector('#harita')!;
-    const add = [...map.querySelectorAll('.glass a')].find(
+    const add = [...map.querySelectorAll('a.glass.glass-btn')].find(
       (a) => a.textContent!.trim() === 'Girişimini haritaya ekle',
     )!;
     expect(add.getAttribute('href')).toBe('/girisimler/kayit?islem=add');
+    expect(add.parentElement!.closest('.glass')).toBeNull();
     expect(map.querySelector('.st-smap svg')).not.toBeNull();
     expect(map.querySelector('.leaflet-container, [data-slot="girisimler-harita"]')).toBeNull();
     const credit = map.querySelector('a[href="https://www.openstreetmap.org/copyright"]')!;

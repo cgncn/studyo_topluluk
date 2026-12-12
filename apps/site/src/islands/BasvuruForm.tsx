@@ -160,7 +160,7 @@ function BasvuruForm() {
         </p>
       )}
       <div>
-        <Button type="submit" loading={sending}>
+        <Button type="submit" variant="glass" loading={sending}>
           Başvuruyu gönder
         </Button>
       </div>

@@ -2,7 +2,7 @@ import type * as React from 'react';
 export type Stage = 'research' | 'validation' | 'building' | 'launched' | 'scaling';
 export interface LogoProps { layout?: 'horizontal' | 'vertical' | 'mark' | 'word'; tone?: 'vermilion' | 'white' | 'ink'; size?: number; descriptor?: string; label?: string; className?: string }
 export declare function Logo(props: LogoProps): React.ReactElement;
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { variant?: 'primary' | 'secondary' | 'tertiary'; icon?: React.ReactNode; loading?: boolean }
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { variant?: 'primary' | 'secondary' | 'tertiary' | 'glass'; icon?: React.ReactNode; loading?: boolean }
 export declare function Button(props: ButtonProps): React.ReactElement;
 export interface HeaderProps { items?: string[]; active?: number; cta?: string | false }
 export declare function Header(props: HeaderProps): React.ReactElement;

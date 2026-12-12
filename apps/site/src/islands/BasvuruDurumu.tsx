@@ -61,7 +61,7 @@ function BasvuruDurumu() {
           error={error ?? undefined}
         />
         <div>
-          <Button type="submit" loading={busy}>
+          <Button type="submit" variant="glass" loading={busy}>
             Sorgula
           </Button>
         </div>

@@ -120,7 +120,7 @@ export default function Karsilama({ fullName, headline, onDone }: Props) {
         </p>
       )}
       <div>
-        <Button type="submit" loading={sending}>
+        <Button type="submit" variant="glass" loading={sending}>
           Devam et
         </Button>
       </div>
