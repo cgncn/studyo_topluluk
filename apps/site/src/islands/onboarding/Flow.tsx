@@ -43,7 +43,8 @@ interface FlowProps<S> {
 export function Flow<S>({ label, steps, state, submitLabel, onSubmit, done, intro }: FlowProps<S>) {
   const visible = steps.filter((s) => !s.skip?.(state));
   const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState<'next' | 'back'>('next');
+  // the first step is on the first paint: no entrance, so it counts as painted at once (LCP)
+  const [dir, setDir] = useState<'first' | 'next' | 'back'>('first');
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [sending, setSending] = useState(false);

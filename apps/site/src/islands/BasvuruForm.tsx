@@ -68,7 +68,13 @@ function BasvuruForm({ listings }: Props) {
     const yol = params.get('yol');
     if (yol && STARTUP_TRACKS.some((t) => t.value === yol)) set({ tracks: [yol] });
 
-    const db = browserClient();
+    // Filling in the member's name is a convenience: the form works without it.
+    let db: ReturnType<typeof browserClient>;
+    try {
+      db = browserClient();
+    } catch {
+      return;
+    }
     void db.auth.getSession().then(async ({ data }) => {
       const user = data.session?.user;
       if (!user) return;

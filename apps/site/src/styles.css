@@ -782,6 +782,9 @@ a.glass-btn,
   .onb-step[data-dir='back'] {
     animation-name: onb-in-back;
   }
+  .onb-step[data-dir='first'] {
+    animation: none;
+  }
   .onb-check circle {
     stroke-dasharray: 152;
     stroke-dashoffset: 152;
