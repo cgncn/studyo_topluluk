@@ -166,7 +166,6 @@ export const FOUNDING_STATUSES = [
   'closed',
 ] as const;
 
-/** Status of a member's idea or founder application, set in Yönetim (4B.7). */
 /** Ek bilgi (12/12/2026): one or two questions from the team about one submission. */
 export const pushFollowUp = strict({
   yonetim_id: id,
@@ -182,6 +181,7 @@ export const pullFollowUpAnswer = strict({
   answered_at: z.iso.datetime({ offset: true }),
 });
 
+/** Status of a member's idea or founder application, set in Yönetim (4B.7). */
 export const pushFoundingDecision = strict({
   kind: z.enum(['idea', 'founder']),
   id,

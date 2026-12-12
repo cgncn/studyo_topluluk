@@ -180,15 +180,13 @@ Deno.serve(async (req) => {
     counts.founding_decisions = (counts.founding_decisions ?? 0) + 1;
   }
 
-  // Ek bilgi (12/12/2026): open questions; an answered one is never overwritten.
-  if (push.follow_ups && push.follow_ups.length > 0) {
+  // Ek bilgi (12/12/2026): the push carries every open question. An answered one is never
+  // overwritten; an open one Yönetim took back is removed.
+  if (push.follow_ups) {
+    const ids = push.follow_ups.map((f) => f.yonetim_id);
     const { data: answered, error } = await db
       .from('follow_ups')
       .select('yonetim_id')
-      .in(
-        'yonetim_id',
-        push.follow_ups.map((f) => f.yonetim_id),
-      )
       .not('answered_at', 'is', null);
     if (error) return fail('follow_ups', error);
     const closed = new Set((answered ?? []).map((r) => r.yonetim_id as string));
@@ -199,6 +197,10 @@ Deno.serve(async (req) => {
         .upsert(rows, { onConflict: 'yonetim_id' });
       if (upsertError) return fail('follow_ups', upsertError);
     }
+    let gone = db.from('follow_ups').delete().is('answered_at', null);
+    if (ids.length > 0) gone = gone.not('yonetim_id', 'in', `(${ids.join(',')})`);
+    const { error: deleteError } = await gone;
+    if (deleteError) return fail('follow_ups:delete', deleteError);
     counts.follow_ups = rows.length;
   }
 
