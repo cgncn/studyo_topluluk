@@ -20,6 +20,7 @@ Kural (Çağan, 11/12/2026): sitedeki her görselin ve içeriğin kimin yaptığ
 | [Doğukan Kıralı](https://www.pexels.com/photo/38772798/) | `hero-eskisehir-mobil` | Pexels | Pexels Lisansı |
 | [Erdem GÖRAL](https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-MILIgDnoVRs) | `footer-manzara` | Unsplash | Unsplash Lisansı |
 | [Berna](https://www.pexels.com/photo/18344872/) | `footer-manzara-mobil` | Pexels | Pexels Lisansı |
+| [FİU](https://www.pexels.com/photo/32576943/) | `giris-arka` | Pexels | Pexels Lisansı |
 
 ## Sketch sahneleri (ana sayfa, "Nasıl girişim kuruyoruz")
 
