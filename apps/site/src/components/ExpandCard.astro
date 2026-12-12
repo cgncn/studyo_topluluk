@@ -95,9 +95,10 @@ const Tag = standalone ? 'article' : 'dialog';
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  /* margin: auto on the panel centres it, and when it is taller than the screen it starts at
+     the top and scrolls (place-items: center would push its top out of reach). */
   dialog.expand-card[open] {
     display: grid;
-    place-items: center;
   }
   dialog.expand-card::backdrop {
     background-color: color-mix(in srgb, var(--st-porsuk-900) 60%, transparent);
@@ -120,12 +121,12 @@ const Tag = standalone ? 'article' : 'dialog';
 
   .expand-card--standalone {
     display: grid;
-    place-items: center;
   }
   .expand-card__panel {
     position: relative;
     display: grid;
     width: min(640px, 100%);
+    margin: auto;
     overflow: hidden;
     border-radius: var(--radius-lg);
     transform-origin: 0 0;
