@@ -62,7 +62,7 @@ export const IZ_WALL = {
   title: 'İz duvarı',
   lead: 'Bir şey kuranların el izleri. Her biri boyaya bandırılıp çerçevelendi.',
   empty: 'Duvardaki ilk iz senin olabilir.',
-  emptyAction: 'Gel, beraber kuralım',
+  emptyAction: 'Beraber kuralım',
 };
 
 /** Section 7: Girişimler vitrini. Empty state from section 16. */

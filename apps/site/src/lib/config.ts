@@ -41,7 +41,7 @@ export const navSide = (path: string): number => {
 };
 
 /** Main call to action: home page hero and the call section (sections 1 and 5). */
-export const CTA: NavItem = { label: 'Gel, beraber kuralım', href: '/girisimler#kurulus' };
+export const CTA: NavItem = { label: 'Beraber kuralım', href: '/girisimler#kurulus' };
 
 /** Section tabs: Yarışmalar under Etkinlikler. (Destek talepleri gave way to Kuruluş, 4B.7.) */
 export const SECTION_TABS: Record<string, NavItem[]> = {

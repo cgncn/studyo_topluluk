@@ -1,5 +1,5 @@
 ---
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, ChevronDown } from 'lucide-react';
 import EventCard from '../components/EventCard.astro';
 import EventItem from '../components/EventItem.astro';
 import Base from '../layouts/Base.astro';
@@ -82,20 +82,21 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     </div>
 
     {upcoming.length > 0 && (
-      <details class="grid gap-16 desktop:col-span-12">
-        <summary class="min-h-[44px] cursor-pointer py-8 font-display text-h4 text-ink">
+      <details class="calendar grid gap-16 desktop:col-span-12">
+        <summary class="glass glass-btn w-fit">
+          <ChevronDown size={18} aria-hidden="true" />
           {T.calendar}
         </summary>
-        <div class="grid gap-32 pt-16">
+        <div class="grid gap-24 pt-16">
           {months.map((m) => (
-            <table class="w-full table-fixed border-collapse text-body-s">
+            <table class="calendar__month glass glass-card w-full table-fixed border-separate border-spacing-4 p-12 text-body-s tablet:p-16">
               <caption class="pb-8 text-left font-display text-h4 text-ink">
                 {MONTHS[m.month - 1]} {m.year}
               </caption>
               <thead>
                 <tr>
                   {WEEKDAYS.map((d, i) => (
-                    <th scope="col" class="h-40 bg-surface-inverse text-label text-ink-inverse">
+                    <th scope="col" class="h-40 text-label text-ink-muted">
                       <abbr title={WEEKDAYS_LONG[i]} class="no-underline">
                         {d}
                       </abbr>
@@ -109,8 +110,9 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
                     {week.map((day) => (
                       <td
                         class:list={[
-                          'h-[72px] border border-line p-4 align-top',
-                          day === today && 'bg-surface-tint',
+                          'calendar__day h-[72px] rounded-md p-4 align-top',
+                          !day && 'calendar__day--empty',
+                          day === today && 'calendar__day--today',
                         ]}
                       >
                         {day && (
@@ -118,7 +120,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
                             <span class="tabular-nums text-ink-muted">{Number(day.slice(8))}</span>
                             {(byDay.get(day) ?? []).map((e) => (
                               <span
-                                class="block truncate rounded-xs bg-brand px-4 text-caption text-on-brand"
+                                class="calendar__event block truncate rounded-sm px-4 text-caption"
                                 title={`${e.title} · ${date(e.starts_at)}`}
                               >
                                 {e.title}
@@ -152,6 +154,39 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
   </section>
 </Base>
 <style>
+  /*
+   * Calendar view in the glass format (12/12/2026): the toggle is a glass button, each month a
+   * glass card; days are soft cells, today and the events take the switch thumb's fill.
+   */
+  .calendar > summary {
+    list-style: none;
+  }
+  .calendar > summary::-webkit-details-marker {
+    display: none;
+  }
+  .calendar[open] > summary :global(svg) {
+    rotate: 180deg;
+  }
+  .calendar__month caption {
+    padding-inline: 4px;
+  }
+  .calendar__day {
+    background-color: color-mix(in srgb, var(--st-porsuk-50) 70%, transparent);
+  }
+  .calendar__day--empty {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .calendar__day--today {
+    background-color: var(--glass-thumb);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  .calendar__event {
+    background-color: var(--st-neutral-0);
+    box-shadow: inset 0 0 0 1px var(--st-porsuk-200);
+    color: var(--glass-ink);
+    font-weight: 600;
+  }
   /* Phones: the subscribe box shrinks to one line so both categories stay near the top. */
   @media (max-width: 767.98px) {
     .subscribe__help {
