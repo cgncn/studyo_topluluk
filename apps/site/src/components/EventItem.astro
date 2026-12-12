@@ -6,8 +6,10 @@ import { date, formatNumber, time } from '../lib/format';
 interface Props {
   event: SiteEvent;
   past?: boolean;
+  /** the event's own page (12/12/2026) */
+  href?: string;
 }
-const { event, past = false } = Astro.props;
+const { event, past = false, href } = Astro.props;
 ---
 
 <Reveal as="li" class="glass glass-card grid gap-8 p-24 tablet:grid-cols-[160px_1fr] tablet:gap-24">
@@ -22,7 +24,15 @@ const { event, past = false } = Astro.props;
       </span>
       {past && <span class="text-caption text-ink-muted">Geçmiş etkinlik</span>}
     </p>
-    <h3 class="m-0 font-display text-h3 text-ink">{event.title}</h3>
+    <h3 class="m-0 font-display text-h3 text-ink">
+      {href ? (
+        <a href={href} class="text-ink underline-offset-4 hover:underline">
+          {event.title}
+        </a>
+      ) : (
+        event.title
+      )}
+    </h3>
     {event.venue && <p class="m-0 text-body-m text-ink-muted">Yer: {event.venue}</p>}
     <p class="m-0 text-body-s text-ink-muted">
       {past ? 'Katılımcı' : 'Kayıtlı katılımcı'}: {formatNumber(event.participant_count)}

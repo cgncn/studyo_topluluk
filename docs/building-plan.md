@@ -1071,6 +1071,7 @@ Supabase'in kendi e-posta servisi [yalnızca test içindir, saatte 2 e-posta ile
 - Açık veri lisansı
 - İleride team rolü alacak Stüdyo ekip üyeleri
 - **Aşama 5B:** gönüllü sözleşmesi, gizlilik, fikri mülkiyet ve KVKK metinleri ile gözlem kaydı saklama süresi hukukçudan; EIR sözleşmesi ve hak ediş esasları; EIR için halka açık çağrı sayfası açılıp açılmayacağı.
+- **Bilet sistemi, sonra kurulacak (Çağan 12/12/2026):** etkinlik detay kartındaki "Bilet al" (yarışmada "Başvur") düğmesi şimdilik yer tutucudur, tıklanınca "yakında" notu gösterir. Kontenjan ve dolu yer sayısını admin Yönetim'deki etkinlik formuna girer; dolu yer boşsa katılımcı listesindeki kişi sayısı kullanılır. Bilet sistemi kurulunca düğme ona bağlanır ve dolu yer sayısı oradan gelir. Seçenekler: ücretsiz etkinliklerde kendi kayıt sistemimiz (kontenjan sayacı için en uygunu), ücretli etkinliklerde iyzico.
 
 Kararlaştırılanlar: her şey baştan Supabase üzerinde kurulur; Yönetim ve Topluluk iki ayrı Supabase projesidir; tamamlanan yatırımlar sitede kümülatif toplam olarak yazılır; aktif üye tanımı yok, siteye kayıt olmak yeterli.
 

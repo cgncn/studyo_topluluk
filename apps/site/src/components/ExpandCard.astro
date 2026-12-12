@@ -1,0 +1,201 @@
+---
+/**
+ * Expanding glass card (Çağan 12/12/2026), shared by the event detail and the iz wall.
+ * A list card with data-expand="<id>" grows into this panel in the middle of the screen
+ * (lib/expandCard.ts). The panel is the footer's dark liquid glass: a photo on top with the close
+ * button in its top-right corner, the body below, and two corners at the bottom (left: a small
+ * bubble such as the seat count; right: the main action).
+ *
+ * Slots: media (top photo), default (body), footer-start, footer-end.
+ * standalone: the same panel as the body of its own page (no dialog); close is then a link.
+ */
+import { X } from 'lucide-react';
+
+interface Props {
+  id: string;
+  /** id of the heading inside the body */
+  labelledby: string;
+  /** document title while the card is open */
+  title?: string;
+  standalone?: boolean;
+  /** where close goes on the standalone page */
+  closeHref?: string;
+  closeLabel?: string;
+}
+const {
+  id,
+  labelledby,
+  title,
+  standalone = false,
+  closeHref = '/',
+  closeLabel = 'Kapat',
+} = Astro.props;
+const hasFooter = Astro.slots.has('footer-start') || Astro.slots.has('footer-end');
+const Tag = standalone ? 'article' : 'dialog';
+---
+
+<Tag
+  id={id}
+  class:list={['expand-card', standalone && 'expand-card--standalone']}
+  aria-labelledby={labelledby}
+  data-expand-dialog={standalone ? undefined : ''}
+  data-title={title}
+  data-glass-dark
+>
+  <div class="expand-card__panel glass glass--dark" data-expand-panel>
+    <div class="expand-card__media">
+      <slot name="media" />
+      {standalone ? (
+        <a href={closeHref} class="expand-card__close glass-btn" aria-label={closeLabel}>
+          <X size={20} aria-hidden="true" />
+        </a>
+      ) : (
+        <button
+          type="button"
+          class="expand-card__close glass-btn"
+          aria-label={closeLabel}
+          data-expand-close
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+    <div class="expand-card__body" data-expand-fade>
+      <slot />
+    </div>
+    {hasFooter && (
+      <div class="expand-card__footer" data-expand-fade>
+        <div class="expand-card__start">
+          <slot name="footer-start" />
+        </div>
+        <div class="expand-card__end">
+          <slot name="footer-end" />
+        </div>
+      </div>
+    )}
+  </div>
+</Tag>
+
+<script>
+  import { initExpandCards } from '../lib/expandCard';
+  initExpandCards();
+</script>
+
+<style is:global>
+  /* The dialog is the whole screen: a dim layer with the panel in the middle. */
+  dialog.expand-card {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    background: transparent;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* margin: auto on the panel centres it, and when it is taller than the screen it starts at
+     the top and scrolls (place-items: center would push its top out of reach). */
+  dialog.expand-card[open] {
+    display: grid;
+  }
+  dialog.expand-card::backdrop {
+    background-color: color-mix(in srgb, var(--st-porsuk-900) 60%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.expand-card[open]::backdrop {
+      animation: expand-card-dim var(--st-motion-slow) var(--st-ease);
+    }
+  }
+  @keyframes expand-card-dim {
+    from {
+      opacity: 0;
+    }
+  }
+  html:has(dialog.expand-card[open]) {
+    overflow: hidden;
+  }
+
+  .expand-card--standalone {
+    display: grid;
+  }
+  .expand-card__panel {
+    position: relative;
+    display: grid;
+    width: min(640px, 100%);
+    margin: auto;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    transform-origin: 0 0;
+  }
+  /* A wide, short photo band (Çağan 12/12/2026): the details get most of the panel. */
+  .expand-card__media {
+    position: relative;
+    aspect-ratio: 5 / 2;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .expand-card__media {
+      aspect-ratio: 3 / 1;
+    }
+  }
+  /* The close button sits on the photo: it keeps its own blur (it is not inside the panel's
+     glass, it is on a picture), square with the system radius. */
+  .expand-card .expand-card__media .expand-card__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    /* a darker fill so the white cross reads on light photos too */
+    background-color: color-mix(in srgb, var(--st-porsuk-900) 35%, transparent);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .expand-card__body {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: 24px 24px 8px;
+  }
+  .expand-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 24px 24px;
+  }
+  .expand-card__end {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    margin-inline-start: auto;
+  }
+  /* A small bubble in the panel's lower-left corner (seat count): the thumb fill, no second blur. */
+  .expand-card .expand-card__footer .glass-bubble--sm {
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 16px;
+    background-color: var(--glass-thumb);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (min-width: 768px) {
+    .expand-card__body {
+      padding: 32px 32px 8px;
+    }
+    .expand-card__footer {
+      padding: 16px 32px 32px;
+    }
+  }
+</style>
