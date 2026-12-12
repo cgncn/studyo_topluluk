@@ -34,16 +34,12 @@ const CARDS = [
     {CARDS.map((c) => (
       <li
         id={c.id}
-        class="grid scroll-mt-[96px] grid-rows-[auto_1fr_auto] gap-12 rounded-lg bg-surface-raised p-24 tablet:p-32"
+        class="glass glass-card grid scroll-mt-[96px] grid-rows-[auto_1fr_auto] gap-12 p-24 tablet:p-32"
       >
         <h3 class="m-0 font-display text-h3 text-ink">{c.tab}</h3>
         <p class="m-0 text-body-m text-ink-muted">{c.text}</p>
         <p class="m-0 pt-8">
-          <a
-            href={accountHref(c.href)}
-            data-auth-href={c.href}
-            class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
-          >
+          <a href={accountHref(c.href)} data-auth-href={c.href} class="glass glass-btn">
             {c.button}
           </a>
         </p>

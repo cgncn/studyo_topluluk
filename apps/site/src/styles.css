@@ -288,6 +288,107 @@
 }
 
 /*
+ * The glass family for the whole site (Çağan 12/12/2026: "ana sayfadaki sistemi bütün siteye
+ * yay"). Three reusable pieces, all plain .glass underneath, so they follow the same two tones:
+ * - .glass-btn: every button and button-like link (radius-md, never a capsule);
+ * - .glass-card: every card, box and empty state (radius-lg);
+ * - .glass-bubble: a short label or tag in a bubble, like the bar's logo (radius-lg).
+ * Tone follows the ground: light on white pages, dark on the green theme, on photos
+ * ([data-glass-dark]) and on the deep sections (bg-surface-inverse). .glass--dark forces dark.
+ * Inside another glass piece a button does not blur again (a second blur would show as a box in
+ * a box): it takes the switch thumb's fill instead, like a control in the iOS control centre.
+ */
+.theme-porsuk :is(.glass-btn, .glass-card, .glass-bubble),
+[data-glass-dark] :is(.glass-btn, .glass-card, .glass-bubble),
+.bg-surface-inverse :is(.glass-btn, .glass-card, .glass-bubble) {
+  --glass-alpha: 14%;
+  --glass-thumb: color-mix(in srgb, var(--st-neutral-0) 20%, transparent);
+  --glass-ink: var(--st-neutral-0);
+  --glass-ink-muted: color-mix(in srgb, var(--st-neutral-0) 85%, transparent);
+  --glass-edge: color-mix(in srgb, var(--st-neutral-0) 38%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--st-neutral-0) 55%, transparent);
+  --glass-outline: transparent;
+  --glass-blur: blur(14px) saturate(180%) brightness(70%);
+  --glass-solid: var(--st-porsuk-800);
+}
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--glass-ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    transform 120ms ease-out;
+}
+a.glass-btn,
+.glass a.glass-btn,
+.glass-btn:hover {
+  color: var(--glass-ink);
+  text-decoration: none;
+}
+.glass-btn:hover {
+  --glass-alpha: 45%;
+}
+.glass-btn--lg {
+  min-height: 56px;
+  padding-inline: 28px;
+  font-size: 16px;
+}
+.glass-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.glass-btn:disabled,
+.glass-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 55%;
+}
+.theme-porsuk .glass-btn:hover,
+[data-glass-dark] .glass-btn:hover,
+.bg-surface-inverse .glass-btn:hover,
+.glass--dark.glass-btn:hover {
+  --glass-alpha: 24%;
+}
+:is(.glass, .glass-card) .glass-btn {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-thumb);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+:is(.glass, .glass-card) .glass-btn:hover {
+  background-color: color-mix(in srgb, var(--glass-thumb), var(--glass-tint) 20%);
+}
+.glass-card {
+  border-radius: var(--radius-lg);
+}
+.glass-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/*
  * Footer: a nearly full-width frosted panel over the lower part of a landscape.
  * The photo runs on behind the panel; the panel's top edge is where it turns from sharp to
  * frosted. Rounded corners, like the other glass pieces.
@@ -396,6 +497,11 @@
 }
 .glass-switch[data-side='1'] .glass-switch__thumb {
   transform: translateX(100%);
+}
+/* A switch inside the page (section tabs): no shared page-change name with the bar's switch. */
+.glass-switch--local,
+.glass-switch--local[data-side] .glass-switch__thumb {
+  view-transition-name: none;
 }
 @media not (prefers-reduced-motion: reduce) {
   .glass-switch__thumb {

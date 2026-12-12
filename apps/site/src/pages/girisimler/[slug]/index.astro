@@ -163,7 +163,7 @@ const og = `/girisimler/${slug}/og.png`;
 
       <aside class="grid content-start gap-48 desktop:col-span-4">
         {has.roles && (
-          <section aria-labelledby="aranan" class="grid gap-16 rounded-md border border-line p-24">
+          <section aria-labelledby="aranan" class="glass glass-card grid gap-16 p-24">
             <h2 id="aranan" class="m-0 font-display text-h3 text-ink">
               Ekip arkadaşı arıyor
             </h2>
@@ -173,10 +173,7 @@ const og = `/girisimler/${slug}/og.png`;
               ))}
             </ul>
             <p class="m-0">
-              <a
-                href={CTA.href}
-                class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
-              >
+              <a href={CTA.href} class="glass-btn">
                 {LIBRARY.join}
               </a>
             </p>

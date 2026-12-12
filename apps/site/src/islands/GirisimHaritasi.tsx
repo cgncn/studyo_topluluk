@@ -275,14 +275,10 @@ function GirisimHaritasi({ startups, compact = false, emptyText, add }: Props) {
 
       {add && (
         <div className="st-smap__cta absolute inset-x-0 bottom-0 flex justify-center px-24">
-          <div className="glass rounded-lg p-12">
-            <a
-              href={add.href}
-              className="inline-flex min-h-[48px] items-center rounded-sm bg-[var(--st-porsuk-500)] px-24 font-text text-[15px] font-semibold text-[var(--st-neutral-0)] no-underline hover:bg-[var(--st-porsuk-600)]"
-            >
-              {add.label}
-            </a>
-          </div>
+          {/* One glass button, no frame around it (Çağan 12/12/2026: "ikinci kareye gerek yok"). */}
+          <a href={add.href} className="glass glass--dark glass-btn glass-btn--lg">
+            {add.label}
+          </a>
         </div>
       )}
     </div>
@@ -324,14 +320,10 @@ function GirisimHaritasi({ startups, compact = false, emptyText, add }: Props) {
           </div>
 
           {shown.length === 0 ? (
-            <div className="grid gap-16 rounded-md border border-dashed border-line-strong p-24">
+            <div className="glass glass-card grid gap-16 p-24">
               <p className="m-0 font-display text-h4 text-ink">Bu sektörde girişim yok.</p>
               <p className="m-0">
-                <button
-                  type="button"
-                  onClick={() => setSector('')}
-                  className="inline-flex min-h-[48px] items-center rounded-sm border border-ink bg-surface px-20 font-text text-[15px] font-semibold text-ink hover:bg-surface-subtle"
-                >
+                <button type="button" onClick={() => setSector('')} className="glass-btn">
                   Tüm sektörler
                 </button>
               </p>
@@ -341,10 +333,7 @@ function GirisimHaritasi({ startups, compact = false, emptyText, add }: Props) {
               {shown.map((s) => {
                 const web = safeUrl(s.website);
                 return (
-                  <li
-                    key={s.id}
-                    className="grid gap-8 rounded-md border border-line bg-surface p-20"
-                  >
+                  <li key={s.id} className="glass glass-card grid gap-8 p-20">
                     <h2 className="m-0 font-display text-h4">
                       <a href={ventureHref(s)}>{s.name}</a>
                     </h2>

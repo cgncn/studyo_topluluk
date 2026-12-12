@@ -12,7 +12,7 @@ export interface LogoProps {
   className?: string;
 }
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'tertiary';
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'glass';
   icon?: React.ReactNode;
   loading?: boolean;
 }

@@ -18,7 +18,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
       <div role="alert" className="grid justify-items-start gap-12">
         <p className="m-0 font-display text-h3">Bir şeyler ters gitti.</p>
         <p className="m-0 text-ink-muted">Sayfayı yenileyip tekrar dene.</p>
-        <Button variant="secondary" onClick={() => window.location.reload()}>
+        <Button variant="glass" onClick={() => window.location.reload()}>
           Sayfayı yenile
         </Button>
       </div>

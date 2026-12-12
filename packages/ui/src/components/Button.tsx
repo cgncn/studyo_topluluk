@@ -8,6 +8,12 @@ const VARIANT = {
     'border-transparent bg-transparent text-brand px-0 min-h-[44px] hover:underline hover:underline-offset-4',
 } as const;
 
+/*
+ * Liquid glass button (Topluluk site, 12/12/2026). Looks come from the site's .glass and
+ * .glass-btn classes (design system 05, "Cam yüzey"); here only the classes and the spinner.
+ */
+const GLASS = 'glass glass-btn';
+
 export function Button({
   variant = 'primary',
   icon,
@@ -22,12 +28,16 @@ export function Button({
       {...rest}
       aria-busy={loading ? 'true' : undefined}
       className={cx(
-        'font-text text-[15px] font-semibold leading-5 min-h-48 px-20 py-12 rounded-sm border',
-        'inline-flex items-center gap-8 cursor-pointer',
-        TRANSITION,
-        FOCUS,
-        VARIANT[variant],
-        'disabled:bg-disabled disabled:text-ink-muted disabled:border-transparent disabled:cursor-not-allowed disabled:hover:no-underline',
+        variant === 'glass'
+          ? cx(GLASS, FOCUS)
+          : cx(
+              'font-text text-[15px] font-semibold leading-5 min-h-48 px-20 py-12 rounded-sm border',
+              'inline-flex items-center gap-8 cursor-pointer',
+              TRANSITION,
+              FOCUS,
+              VARIANT[variant],
+              'disabled:bg-disabled disabled:text-ink-muted disabled:border-transparent disabled:cursor-not-allowed disabled:hover:no-underline',
+            ),
         className,
       )}
     >

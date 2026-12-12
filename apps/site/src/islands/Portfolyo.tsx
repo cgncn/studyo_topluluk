@@ -140,10 +140,7 @@ export default function Portfolyo({
             const src = item.image_path ? images[item.image_path] : undefined;
             const link = item.url && LINK.test(item.url) ? item.url : null;
             return (
-              <li
-                key={item.id}
-                className="grid content-start overflow-hidden rounded-md border border-line bg-surface"
-              >
+              <li key={item.id} className="glass glass-card grid content-start overflow-hidden">
                 <div className="aspect-[4/3] bg-surface-subtle">
                   {src ? (
                     <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -223,7 +220,7 @@ export default function Portfolyo({
           </p>
         )}
         <div>
-          <Button type="submit" variant="secondary" loading={sending}>
+          <Button type="submit" variant="glass" loading={sending}>
             İşi ekle
           </Button>
         </div>

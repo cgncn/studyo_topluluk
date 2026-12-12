@@ -1,5 +1,5 @@
 ---
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import EventCard from '../components/EventCard.astro';
 import EventItem from '../components/EventItem.astro';
 import Base from '../layouts/Base.astro';
@@ -37,13 +37,10 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
 
     <aside
       aria-labelledby="abone-baslik"
-      class="subscribe grid content-start gap-8 self-start rounded-md border border-line p-12 desktop:col-span-4 desktop:max-w-[320px] desktop:justify-self-end desktop:p-20"
+      class="subscribe glass glass-card grid content-start gap-12 self-start p-12 desktop:col-span-4 desktop:max-w-[340px] desktop:justify-self-end desktop:p-20"
     >
       <h2 id="abone-baslik" class="m-0">
-        <a
-          href="/events.ics"
-          class="inline-flex min-h-[44px] items-center gap-8 font-text text-[15px] font-semibold"
-        >
+        <a href="/events.ics" class="glass-btn w-full">
           <CalendarPlus size={18} aria-hidden="true" />
           {T.subscribe}
         </a>
@@ -57,9 +54,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
           {T.events}
         </h2>
         {upcomingEvents.length === 0 ? (
-          <p class="m-0 rounded-md border border-dashed border-line-strong p-24 text-body-m text-ink">
-            {T.noEvents}
-          </p>
+          <p class="glass glass-card m-0 p-24 text-body-m">{T.noEvents}</p>
         ) : (
           <ul class="m-0 grid list-none gap-16 p-0">
             {upcomingEvents.map((e) => (
@@ -75,9 +70,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
           </a>
         </h2>
         {competitions.length === 0 ? (
-          <p class="m-0 rounded-md border border-dashed border-line-strong p-24 text-body-m text-ink">
-            {T.noCompetitions}
-          </p>
+          <p class="glass glass-card m-0 p-24 text-body-m">{T.noCompetitions}</p>
         ) : (
           <ul class="m-0 grid list-none gap-16 p-0">
             {competitions.map((e) => (
@@ -89,20 +82,54 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     </div>
 
     {upcoming.length > 0 && (
-      <details class="grid gap-16 desktop:col-span-12">
-        <summary class="min-h-[44px] cursor-pointer py-8 font-display text-h4 text-ink">
+      <details class="calendar grid gap-16 desktop:col-span-12">
+        <summary class="glass glass-btn w-fit">
+          <ChevronDown size={18} aria-hidden="true" />
           {T.calendar}
         </summary>
-        <div class="grid gap-32 pt-16">
-          {months.map((m) => (
-            <table class="w-full table-fixed border-collapse text-body-s">
-              <caption class="pb-8 text-left font-display text-h4 text-ink">
+        {/* One month at a time; the arrows step through the coming months (12/12/2026). */}
+        <div class="calendar__card glass glass-card grid gap-12 p-12 tablet:p-16" data-calendar>
+          <div class="flex items-center justify-between gap-12 ps-4">
+            <h3 class="m-0 font-display text-h4 text-ink" aria-live="polite" data-cal-title>
+              {MONTHS[months[0]!.month - 1]} {months[0]!.year}
+            </h3>
+            <div class="flex gap-8">
+              <button type="button" class="glass-btn calendar__today" data-cal-today disabled>
+                Bugün
+              </button>
+              <button
+                type="button"
+                class="glass-btn calendar__nav"
+                data-cal-step="-1"
+                aria-label="Önceki ay"
+                disabled
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="glass-btn calendar__nav"
+                data-cal-step="1"
+                aria-label="Sonraki ay"
+                disabled={months.length < 2}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          {months.map((m, i) => (
+            <table
+              class="calendar__month w-full table-fixed border-separate border-spacing-4 text-body-s"
+              data-cal-month={i}
+              data-cal-label={`${MONTHS[m.month - 1]} ${m.year}`}
+            >
+              <caption class="sr-only">
                 {MONTHS[m.month - 1]} {m.year}
               </caption>
               <thead>
                 <tr>
                   {WEEKDAYS.map((d, i) => (
-                    <th scope="col" class="h-40 bg-surface-inverse text-label text-ink-inverse">
+                    <th scope="col" class="h-40 text-label text-ink-muted">
                       <abbr title={WEEKDAYS_LONG[i]} class="no-underline">
                         {d}
                       </abbr>
@@ -116,8 +143,9 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
                     {week.map((day) => (
                       <td
                         class:list={[
-                          'h-[72px] border border-line p-4 align-top',
-                          day === today && 'bg-surface-tint',
+                          'calendar__day h-[72px] rounded-md p-4 align-top',
+                          !day && 'calendar__day--empty',
+                          day === today && 'calendar__day--today',
                         ]}
                       >
                         {day && (
@@ -125,7 +153,7 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
                             <span class="tabular-nums text-ink-muted">{Number(day.slice(8))}</span>
                             {(byDay.get(day) ?? []).map((e) => (
                               <span
-                                class="block truncate rounded-xs bg-brand px-4 text-caption text-on-brand"
+                                class="calendar__event block truncate rounded-sm px-4 text-caption"
                                 title={`${e.title} · ${date(e.starts_at)}`}
                               >
                                 {e.title}
@@ -159,6 +187,48 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
   </section>
 </Base>
 <style>
+  /*
+   * Calendar view in the glass format (12/12/2026): the toggle is a glass button, each month a
+   * glass card; days are soft cells, today and the events take the switch thumb's fill.
+   */
+  .calendar > summary {
+    list-style: none;
+  }
+  .calendar > summary::-webkit-details-marker {
+    display: none;
+  }
+  .calendar[open] > summary :global(svg) {
+    rotate: 180deg;
+  }
+  .calendar__today {
+    min-height: 44px;
+    padding-inline: 16px;
+  }
+  .calendar__nav {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .calendar__card[data-ready] .calendar__month:not([data-current]) {
+    display: none;
+  }
+  .calendar__day {
+    background-color: color-mix(in srgb, var(--st-porsuk-50) 70%, transparent);
+  }
+  .calendar__day--empty {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .calendar__day--today {
+    background-color: var(--glass-thumb);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  .calendar__event {
+    background-color: var(--st-neutral-0);
+    box-shadow: inset 0 0 0 1px var(--st-porsuk-200);
+    color: var(--glass-ink);
+    font-weight: 600;
+  }
   /* Phones: the subscribe box shrinks to one line so both categories stay near the top. */
   @media (max-width: 767.98px) {
     .subscribe__help {
@@ -166,3 +236,34 @@ const months = upcomingMonths(today, last ? isoDay(last.starts_at!) : null);
     }
   }
 </style>
+
+<script>
+  // Calendar view: show one month, the arrows move between the coming months. Without the
+  // script every month stays visible, one under the other.
+  for (const cal of document.querySelectorAll<HTMLElement>('[data-calendar]')) {
+    const months = [...cal.querySelectorAll<HTMLElement>('[data-cal-month]')];
+    const title = cal.querySelector<HTMLElement>('[data-cal-title]')!;
+    const [prev, next] = cal.querySelectorAll<HTMLButtonElement>('[data-cal-step]');
+    const today = cal.querySelector<HTMLButtonElement>('[data-cal-today]')!;
+    let at = 0;
+    const show = () => {
+      months.forEach((m, i) => m.toggleAttribute('data-current', i === at));
+      title.textContent = months[at]!.dataset.calLabel!;
+      prev!.disabled = at === 0;
+      next!.disabled = at === months.length - 1;
+      today.disabled = at === 0;
+    };
+    // The first month is this month: "Bugün" brings the visitor back to it.
+    today.addEventListener('click', () => {
+      at = 0;
+      show();
+    });
+    for (const btn of [prev!, next!])
+      btn.addEventListener('click', () => {
+        at = Math.min(Math.max(at + Number(btn.dataset.calStep), 0), months.length - 1);
+        show();
+      });
+    cal.setAttribute('data-ready', '');
+    show();
+  }
+</script>

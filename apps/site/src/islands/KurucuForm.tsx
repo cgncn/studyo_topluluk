@@ -240,7 +240,7 @@ function KurucuForm({ projects, note, submit: submitLabel }: Props) {
           </div>
         )}
         <div>
-          <Button type="submit" loading={sending} disabled={!open && !app}>
+          <Button type="submit" variant="glass" loading={sending} disabled={!open && !app}>
             {submitLabel}
           </Button>
         </div>

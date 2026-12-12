@@ -24,7 +24,7 @@ const form = FOUNDING.founder.form;
     ) : (
       <ul class="m-0 grid list-none gap-16 p-0 tablet:grid-cols-2 desktop:grid-cols-3">
         {projects.map((p) => (
-          <li class="grid content-start gap-12 rounded-lg bg-surface-raised p-24">
+          <li class="glass glass-card grid content-start gap-12 p-24">
             {(p.sector || p.stage) && (
               <p class="m-0 flex flex-wrap gap-8 text-label text-ink-muted">
                 {p.sector && <span>{p.sector}</span>}
@@ -47,10 +47,7 @@ const form = FOUNDING.founder.form;
               </p>
             )}
             <p class="m-0">
-              <a
-                href={`${form}?proje=${p.id}`}
-                class="inline-flex min-h-[48px] items-center rounded-sm bg-brand px-20 font-text text-[15px] font-semibold text-on-brand no-underline hover:bg-brand-hover"
-              >
+              <a href={`${form}?proje=${p.id}`} class="glass-btn">
                 {FOUNDING.library.join}
                 <span class="sr-only">: {p.title}</span>
               </a>

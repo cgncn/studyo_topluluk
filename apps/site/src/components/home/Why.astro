@@ -14,7 +14,7 @@ import { WHY } from '../../lib/content';
   <dl class="m-0 grid gap-48 desktop:gap-64">
     {WHY.map((row, i) => (
       <Reveal class="grid gap-12 desktop:grid-cols-12 desktop:items-baseline" delay={i}>
-        <dt class="font-mono text-label uppercase text-ink-muted desktop:col-span-3">
+        <dt class="font-text text-h4 font-semibold text-ink-muted desktop:col-span-3">
           {row.question}
         </dt>
         <dd class="m-0 font-display text-display-l text-ink desktop:col-span-9">{row.answer}</dd>
