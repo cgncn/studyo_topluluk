@@ -136,9 +136,64 @@ Deno.serve(async (req) => {
   if (push.startups?.length) {
     const { error } = await db
       .from('startups')
-      .upsert(push.startups, { onConflict: 'yonetim_org_id' });
+      .upsert(
+        push.startups.map(({ invite_emails: _invites, ...s }) => s),
+        { onConflict: 'yonetim_org_id' },
+      );
     if (error) return fail('startups', error);
     counts.startups = push.startups.length;
+
+    // Startup panel (6.2): the invited addresses of every open panel that sent its list.
+    const listed = push.startups.filter((s) => s.panel_enabled && s.invite_emails);
+    if (listed.length > 0) {
+      const { data: ids, error: idError } = await db
+        .from('startups')
+        .select('id, yonetim_org_id')
+        .in(
+          'yonetim_org_id',
+          listed.map((s) => s.yonetim_org_id),
+        );
+      if (idError) return fail('startup_invites:startups', idError);
+      const byOrg = new Map((ids ?? []).map((s) => [s.yonetim_org_id as string, s.id as string]));
+      for (const s of listed) {
+        const startupId = byOrg.get(s.yonetim_org_id)!;
+        const emails = [...new Set(s.invite_emails)];
+        if (emails.length > 0) {
+          const { error: upsertError } = await db
+            .from('startup_invites')
+            .upsert(
+              emails.map((email) => ({ startup_id: startupId, email })),
+              { onConflict: 'startup_id,email', ignoreDuplicates: true },
+            );
+          if (upsertError) return fail('startup_invites', upsertError);
+        }
+        let gone = db.from('startup_invites').delete().eq('startup_id', startupId);
+        if (emails.length > 0) gone = gone.not('email', 'in', `(${emails.map((e) => `"${e}"`).join(',')})`);
+        const { error: deleteError } = await gone;
+        if (deleteError) return fail('startup_invites:delete', deleteError);
+      }
+    }
+
+    // Roles follow the lists; addresses without an account get the invitation e-mail once.
+    const { data: pending, error: applyError } = await db.rpc('apply_startup_invites');
+    if (applyError) return fail('startup_invites:apply', applyError);
+    const redirectTo = Deno.env.get('PANEL_URL') || undefined;
+    let sent = 0;
+    for (const invite of (pending ?? []) as { invite_id: string; email: string }[]) {
+      const { error: inviteError } = await db.auth.admin.inviteUserByEmail(invite.email, {
+        redirectTo,
+      });
+      await db
+        .from('startup_invites')
+        .update(
+          inviteError
+            ? { last_error: inviteError.message.slice(0, 500) }
+            : { invited_at: new Date().toISOString(), last_error: null },
+        )
+        .eq('id', invite.invite_id);
+      if (!inviteError) sent += 1;
+    }
+    counts.startup_invites_sent = sent;
   }
 
   if (push.referrals?.length) {

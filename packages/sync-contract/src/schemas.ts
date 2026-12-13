@@ -128,6 +128,9 @@ export const pushStartup = strict({
   studio_member: z.boolean(),
   membership: z.enum(['studio', 'independent', 'none']),
   panel_enabled: z.boolean(),
+  // Startup panel (task 6.2): the addresses invited to the panel. When present it is the full
+  // list for this startup; optional so that an older Yönetim still fits.
+  invite_emails: z.array(z.email().max(320).toLowerCase()).max(20).optional(),
 });
 
 /** An opportunity card forwarded to a startup (Topluluk `referrals`). */

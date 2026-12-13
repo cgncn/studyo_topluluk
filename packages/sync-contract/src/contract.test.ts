@@ -321,3 +321,34 @@ describe('push events: detail card fields', () => {
     expect(ok({ ...event, description: 'x'.repeat(5001) })).toBe(false);
   });
 });
+
+describe('startup panel invitations (task 6.2)', () => {
+  const startup = {
+    yonetim_org_id: ID,
+    name: 'Örnek Girişim',
+    sector: null,
+    website: null,
+    contact_email: null,
+    studio_member: true,
+    membership: 'studio',
+    panel_enabled: true,
+  };
+  it('accepts a startup without the list (older Yönetim) and with it, in lower case', () => {
+    expect(pushBody.safeParse({ version: CONTRACT_VERSION, startups: [startup] }).success).toBe(
+      true,
+    );
+    const parsed = pushBody.parse({
+      version: CONTRACT_VERSION,
+      startups: [{ ...startup, invite_emails: ['Kurucu@Ornek.Test'] }],
+    });
+    expect(parsed.startups?.[0]?.invite_emails).toEqual(['kurucu@ornek.test']);
+  });
+  it('rejects something that is not an address', () => {
+    expect(
+      pushBody.safeParse({
+        version: CONTRACT_VERSION,
+        startups: [{ ...startup, invite_emails: ['not an address'] }],
+      }).success,
+    ).toBe(false);
+  });
+});
