@@ -140,6 +140,9 @@ export const pushReferral = strict({
   title: shortText.min(1),
   summary: text.nullable(),
   link_url: z.url().max(2000).nullable(),
+  // The opportunity's deadline (task 6.4): "başvuracağız" puts it on the startup's roadmap.
+  // Optional so that an older Yönetim still fits.
+  deadline_at: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 
 /** Decision on an application; `application_id` is the id of the record in Topluluk. */
@@ -270,10 +273,20 @@ export const pullStartupProgress = strict({
   reported_at: z.iso.datetime({ offset: true }),
 });
 
+export const REFERRAL_STATUSES = [
+  'will_apply',
+  'passed',
+  'applied',
+  'accepted',
+  'rejected',
+] as const;
+
 export const pullReferralUpdate = strict({
   yonetim_id: id,
   response: z.enum(['interested', 'declined']),
   responded_at: z.iso.datetime({ offset: true }),
+  // The startup's step (task 6.4); optional so that an older Topluluk still fits.
+  status: z.enum(REFERRAL_STATUSES).nullable().optional(),
 });
 
 export const pullRequestCount = strict({

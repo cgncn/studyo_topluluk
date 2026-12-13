@@ -352,3 +352,37 @@ describe('startup panel invitations (task 6.2)', () => {
     ).toBe(false);
   });
 });
+
+describe('referral steps (task 6.4)', () => {
+  const pull = {
+    version: CONTRACT_VERSION,
+    generated_at: '2026-12-13T10:00:00Z',
+    member_count: 1,
+    applications: [],
+    startup_progress: [],
+    request_counts: [],
+  };
+  it('carries the step next to the old answer, and still accepts an answer without it', () => {
+    const update = { yonetim_id: ID, response: 'interested', responded_at: '2026-12-13T10:00:00Z' };
+    expect(pullBody.safeParse({ ...pull, referral_updates: [update] }).success).toBe(true);
+    expect(
+      pullBody.safeParse({ ...pull, referral_updates: [{ ...update, status: 'applied' }] }).success,
+    ).toBe(true);
+    expect(
+      pullBody.safeParse({ ...pull, referral_updates: [{ ...update, status: 'won' }] }).success,
+    ).toBe(false);
+  });
+  it('sends the opportunity deadline with a referral', () => {
+    const referral = {
+      yonetim_id: ID,
+      yonetim_org_id: ID,
+      title: 'Örnek fırsat',
+      summary: null,
+      link_url: null,
+      deadline_at: '2027-01-31T20:59:00Z',
+    };
+    expect(pushBody.safeParse({ version: CONTRACT_VERSION, referrals: [referral] }).success).toBe(
+      true,
+    );
+  });
+});

@@ -134,12 +134,14 @@ Deno.serve(async (req) => {
   }
 
   if (push.startups?.length) {
-    const { error } = await db
-      .from('startups')
-      .upsert(
-        push.startups.map(({ invite_emails: _invites, ...s }) => s),
-        { onConflict: 'yonetim_org_id' },
-      );
+    const { error } = await db.from('startups').upsert(
+      push.startups.map((s) => {
+        const row: Partial<typeof s> = { ...s };
+        delete row.invite_emails;
+        return row;
+      }),
+      { onConflict: 'yonetim_org_id' },
+    );
     if (error) return fail('startups', error);
     counts.startups = push.startups.length;
 
@@ -159,16 +161,15 @@ Deno.serve(async (req) => {
         const startupId = byOrg.get(s.yonetim_org_id)!;
         const emails = [...new Set(s.invite_emails)];
         if (emails.length > 0) {
-          const { error: upsertError } = await db
-            .from('startup_invites')
-            .upsert(
-              emails.map((email) => ({ startup_id: startupId, email })),
-              { onConflict: 'startup_id,email', ignoreDuplicates: true },
-            );
+          const { error: upsertError } = await db.from('startup_invites').upsert(
+            emails.map((email) => ({ startup_id: startupId, email })),
+            { onConflict: 'startup_id,email', ignoreDuplicates: true },
+          );
           if (upsertError) return fail('startup_invites', upsertError);
         }
         let gone = db.from('startup_invites').delete().eq('startup_id', startupId);
-        if (emails.length > 0) gone = gone.not('email', 'in', `(${emails.map((e) => `"${e}"`).join(',')})`);
+        if (emails.length > 0)
+          gone = gone.not('email', 'in', `(${emails.map((e) => `"${e}"`).join(',')})`);
         const { error: deleteError } = await gone;
         if (deleteError) return fail('startup_invites:delete', deleteError);
       }

@@ -459,6 +459,8 @@
     "sync-in": { "verify_jwt": false },
     "sync-out": { "verify_jwt": false },
     "cv-link": { "verify_jwt": false },
+    // Called by Supabase Cron with the Vault token (task 6.3).
+    "hatirlatma": { "verify_jwt": false },
   },
   "edge_runtime": {
     "enabled": true,
