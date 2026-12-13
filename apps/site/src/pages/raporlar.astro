@@ -1,0 +1,37 @@
+---
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+import { reports } from '../lib/reports';
+
+// Task 6.6: the files in src/content/reports, newest period first.
+const list = reports();
+---
+
+<Base title="Raporlar" description="Stüdyo'nun altı aylık faaliyet raporları, PDF ve CSV.">
+  <Page
+    overline="Şeffaflık"
+    title="Raporlar"
+    lead="Altı ayda bir ne yaptığımızı sayılarla anlatıyoruz. Raporların ham verisi CSV olarak da burada."
+  >
+    {list.length === 0 ? (
+      <section class="glass glass-card grid gap-8 p-24">
+        <p class="m-0 font-display text-h3 text-ink">İlk faaliyet raporu hazırlanıyor.</p>
+        <p class="m-0">
+          Yayınlandığında burada olacak. O zamana kadar sayıların ham verisine{' '}
+          <a href="/acik-veri">Açık veri</a> sayfasından bakabilirsin.
+        </p>
+      </section>
+    ) : (
+      <ul class="m-0 grid list-none gap-12 p-0">
+        {list.map((r) => (
+          <li class="glass glass-card flex flex-wrap items-center justify-between gap-16 p-24">
+            <span class="font-display text-h4 text-ink">{r.title}</span>
+            <a href={r.url} class="glass-btn" download>
+              {r.format} indir
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Page>
+</Base>

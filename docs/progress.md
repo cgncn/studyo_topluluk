@@ -1,5 +1,11 @@
 # İlerleme kaydı
 
+## Aşama 6.6: Yatırımlar ve Raporlar sayfaları (13/12/2026)
+
+- `public_investment_totals` (toplam, sayı) ve `public_investments` (şirket adı, kapanış yılı) görünümleri; şirket bazında tutar ve yatırımcı yok.
+- Sitede `/yatirimlar` ve `/raporlar` (src/content/reports altındaki PDF ve CSV, ad biçimi `2026-2-faaliyet-raporu.pdf`); altbilgiye iki bağlantı.
+- Çağan'ı bekliyor: migration prod'a; ilk rapor dosyası.
+
 ## Girişim haritası: kendi statik çizimimiz (11/12/2026)
 
 - Leaflet ve OpenStreetMap karoları kalktı. Harita, OpenStreetMap verisinden kendi çizdiğimiz statik bir SVG: kaydırılmaz, yakınlaştırılmaz, Porsuk tonlarında (`lib/eskisehirMap.ts`, üretici `scripts/eskisehir-map/build.py`).
