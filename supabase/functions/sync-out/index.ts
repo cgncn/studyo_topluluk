@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
   const referrals = await after(
     db
       .from('referrals')
-      .select('yonetim_id, response, responded_at')
+      .select('yonetim_id, response, responded_at, status')
       .not('response', 'is', null)
       .order('updated_at')
       .limit(LIMIT),
@@ -93,7 +93,10 @@ Deno.serve(async (req) => {
       ...rest,
       yonetim_org_id: (startups as unknown as { yonetim_org_id: string }).yonetim_org_id,
     })),
-    referral_updates: referrals.data,
+    referral_updates: (referrals.data ?? []).map((r) => ({
+      ...r,
+      responded_at: new Date(r.responded_at as string).toISOString(),
+    })),
     // Request counts arrive with the support requests (task 6.5).
     request_counts: [],
     idea_submissions,
