@@ -217,3 +217,27 @@ export function izPhotoUrl(path: string): string | null {
   if (!base || !/^[0-9a-f-]{36}\/[a-z0-9-]{8,80}\.(jpg|jpeg|png|webp)$/.test(path)) return null;
   return `${String(base).replace(/\/$/, '')}/storage/v1/object/public/iz/${path}`;
 }
+
+/** Task 6.6: completed investments, cumulative only (no per-company amount, no investor). */
+export interface InvestmentTotals {
+  cumulative_amount: number;
+  investment_count: number;
+  updated_at: string;
+}
+
+export const getInvestmentTotals = async (): Promise<InvestmentTotals | null> =>
+  (
+    await read<InvestmentTotals>('public_investment_totals', (q) =>
+      q.select('cumulative_amount, investment_count, updated_at').limit(1),
+    )
+  )[0] ?? null;
+
+export interface InvestedCompany {
+  company_name: string;
+  closed_year: number;
+}
+
+export const getInvestedCompanies = () =>
+  read<InvestedCompany>('public_investments', (q) =>
+    q.select('company_name, closed_year').order('closed_year', { ascending: false }),
+  );

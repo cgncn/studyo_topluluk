@@ -56,6 +56,8 @@ export const FOOTER_CORPORATE: NavItem[] = [
   { label: 'Biz kimiz', href: '/#biz' },
   { label: 'Yazılar', href: '/haberler' },
   { label: 'İnovasyon merkezi', href: '/inovasyon-merkezi' },
+  { label: 'Yatırımlar', href: '/yatirimlar' },
+  { label: 'Raporlar', href: '/raporlar' },
   { label: 'Açık veri', href: '/acik-veri' },
   { label: 'Açık kaynak', href: '/acik-kaynak' },
 ];

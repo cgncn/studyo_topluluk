@@ -1,5 +1,11 @@
 # İlerleme kaydı
 
+## Aşama 6.6: Yatırımlar ve Raporlar sayfaları (13/12/2026)
+
+- `public_investment_totals` (toplam, sayı) ve `public_investments` (şirket adı, kapanış yılı) görünümleri; şirket bazında tutar ve yatırımcı yok.
+- Sitede `/yatirimlar` ve `/raporlar` (src/content/reports altındaki PDF ve CSV, ad biçimi `2026-2-faaliyet-raporu.pdf`); altbilgiye iki bağlantı.
+- Çağan'ı bekliyor: migration prod'a; ilk rapor dosyası.
+
 ## Aşama 6: girişim paneli (13/12/2026, Görev 6.2, 6.3, 6.4, 6.8)
 
 - 6.2 Panel kabuğu: `apps/girisim-paneli` Supabase oturumu, `/giris`, erişim kuralı (`auth/access.ts`), "Stüdyo üyesi" rozeti. Panel yalnız davetle: Yönetim Yayınla `invite_emails` gönderir, sync-in `startup_invites` tablosunu eşitler, `apply_startup_invites()` rolleri verir/geri alır, yeni adreslere Supabase davet e-postası gider (`PANEL_URL`). `current_startup_id()` artık açık panel ister.

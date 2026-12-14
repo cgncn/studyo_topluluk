@@ -1,0 +1,59 @@
+---
+import Page from '../components/Page.astro';
+import Base from '../layouts/Base.astro';
+import { getInvestedCompanies, getInvestmentTotals } from '../lib/data';
+import { date, formatNumber } from '../lib/format';
+
+// Task 6.6: only closed investments the company approved in writing are published, as one
+// cumulative total. No per-company amount, no investor, no round information.
+const totals = await getInvestmentTotals();
+const companies = await getInvestedCompanies();
+const hasData = totals !== null && totals.investment_count > 0;
+---
+
+<Base
+  title="Yatırımlar"
+  description="Stüdyo girişimlerinin kapanmış yatırımlarının toplamı ve yatırım alan girişimler."
+>
+  <Page
+    overline="Şeffaflık"
+    title="Yatırımlar"
+    lead="Girişimlerimizin kapanmış yatırımlarını toplam olarak paylaşıyoruz. Yalnız şirketin yazılı onay verdiği yatırımlar burada yer alır; şirket bazında tutar ve yatırımcı bilgisi yayınlamayız."
+  >
+    {hasData ? (
+      <section class="grid gap-16 tablet:grid-cols-2">
+        <div class="glass glass-card grid gap-8 p-24">
+          <p class="m-0 text-label text-ink-muted">Toplam yatırım</p>
+          <p class="m-0 font-display text-h1 text-ink">
+            {formatNumber(totals.cumulative_amount, { unit: 'TL' })}
+          </p>
+        </div>
+        <div class="glass glass-card grid gap-8 p-24">
+          <p class="m-0 text-label text-ink-muted">Yatırım sayısı</p>
+          <p class="m-0 font-display text-h1 text-ink">{formatNumber(totals.investment_count)}</p>
+        </div>
+        <p class="m-0 text-body-s text-ink-muted tablet:col-span-2">
+          Son güncelleme: {date(totals.updated_at)}
+        </p>
+      </section>
+    ) : (
+      <section class="glass glass-card grid gap-8 p-24">
+        <p class="m-0 font-display text-h3 text-ink">Henüz yayınlanmış bir yatırım yok.</p>
+        <p class="m-0">İlk kapanan ve şirketin onay verdiği yatırım burada görünecek.</p>
+      </section>
+    )}
+    {companies.length > 0 && (
+      <section class="grid gap-12">
+        <h2 class="m-0 font-display text-h3">Yatırım alan girişimler</h2>
+        <ul class="m-0 grid list-none gap-8 p-0">
+          {companies.map((c) => (
+            <li class="flex justify-between gap-16 border-b border-line py-12">
+              <span>{c.company_name}</span>
+              <span class="text-ink-muted">{c.closed_year}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </Page>
+</Base>
