@@ -10,6 +10,14 @@
 - sync-contract-v4: `invite_emails`, `deadline_at`, `status` alanları (hepsi isteğe bağlı).
 - Çağan'ı bekliyor: panel için Cloudflare Pages projesi ve adresi; Topluluk secrets `PANEL_URL`, `RESEND_API_KEY`, `RESEND_FROM`; Vault `hatirlatma_url`; Auth redirect listesine panel adresi; Auth'ta MFA TOTP açık olmalı; migration'ların prod'a uygulanması ve sync-in, sync-out, hatirlatma deploy.
 
+## Aşama 6 (13/12/2026)
+
+Görev 6.5 (Destek talepleri) Çağan'ın 13/12/2026 kararıyla kalktı: girişim panelinde Destek talepleri ve Başvurular menüsü yok, 6.8'deki moderasyon da yok. 6.7 yer tutucu.
+
+### Görev 6.1: Başvurunun Yönetim kaydına bağlanması
+
+- Harita listesindeki bir girişimden gelen başvuru ya da güncelle/kaldır isteği, kaydın Yönetim kimliğini (`yonetim_org_id`) yükünde taşır; ziyaretçinin gönderdiği aynı adlı alan silinir (`20261213100000_application_org_link`, pgTAP `application_org_link.test.sql`). Yönetim, kararı bununla doğru kuruma uygular.
+
 ## Girişim haritası: kendi statik çizimimiz (11/12/2026)
 
 - Leaflet ve OpenStreetMap karoları kalktı. Harita, OpenStreetMap verisinden kendi çizdiğimiz statik bir SVG: kaydırılmaz, yakınlaştırılmaz, Porsuk tonlarında (`lib/eskisehirMap.ts`, üretici `scripts/eskisehir-map/build.py`).
