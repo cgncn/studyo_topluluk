@@ -321,3 +321,68 @@ describe('push events: detail card fields', () => {
     expect(ok({ ...event, description: 'x'.repeat(5001) })).toBe(false);
   });
 });
+
+describe('startup panel invitations (task 6.2)', () => {
+  const startup = {
+    yonetim_org_id: ID,
+    name: 'Örnek Girişim',
+    sector: null,
+    website: null,
+    contact_email: null,
+    studio_member: true,
+    membership: 'studio',
+    panel_enabled: true,
+  };
+  it('accepts a startup without the list (older Yönetim) and with it, in lower case', () => {
+    expect(pushBody.safeParse({ version: CONTRACT_VERSION, startups: [startup] }).success).toBe(
+      true,
+    );
+    const parsed = pushBody.parse({
+      version: CONTRACT_VERSION,
+      startups: [{ ...startup, invite_emails: ['Kurucu@Ornek.Test'] }],
+    });
+    expect(parsed.startups?.[0]?.invite_emails).toEqual(['kurucu@ornek.test']);
+  });
+  it('rejects something that is not an address', () => {
+    expect(
+      pushBody.safeParse({
+        version: CONTRACT_VERSION,
+        startups: [{ ...startup, invite_emails: ['not an address'] }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe('referral steps (task 6.4)', () => {
+  const pull = {
+    version: CONTRACT_VERSION,
+    generated_at: '2026-12-13T10:00:00Z',
+    member_count: 1,
+    applications: [],
+    startup_progress: [],
+    request_counts: [],
+  };
+  it('carries the step next to the old answer, and still accepts an answer without it', () => {
+    const update = { yonetim_id: ID, response: 'interested', responded_at: '2026-12-13T10:00:00Z' };
+    expect(pullBody.safeParse({ ...pull, referral_updates: [update] }).success).toBe(true);
+    expect(
+      pullBody.safeParse({ ...pull, referral_updates: [{ ...update, status: 'applied' }] }).success,
+    ).toBe(true);
+    expect(
+      pullBody.safeParse({ ...pull, referral_updates: [{ ...update, status: 'won' }] }).success,
+    ).toBe(false);
+  });
+  it('sends the opportunity deadline with a referral', () => {
+    const referral = {
+      yonetim_id: ID,
+      yonetim_org_id: ID,
+      title: 'Örnek fırsat',
+      summary: null,
+      link_url: null,
+      deadline_at: '2027-01-31T20:59:00Z',
+    };
+    expect(pushBody.safeParse({ version: CONTRACT_VERSION, referrals: [referral] }).success).toBe(
+      true,
+    );
+  });
+});

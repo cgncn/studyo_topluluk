@@ -1,5 +1,15 @@
 # İlerleme kaydı
 
+## Aşama 6: girişim paneli (13/12/2026, Görev 6.2, 6.3, 6.4, 6.8)
+
+- 6.2 Panel kabuğu: `apps/girisim-paneli` Supabase oturumu, `/giris`, erişim kuralı (`auth/access.ts`), "Stüdyo üyesi" rozeti. Panel yalnız davetle: Yönetim Yayınla `invite_emails` gönderir, sync-in `startup_invites` tablosunu eşitler, `apply_startup_invites()` rolleri verir/geri alır, yeni adreslere Supabase davet e-postası gider (`PANEL_URL`). `current_startup_id()` artık açık panel ister.
+- 6.3 Yol haritası (şablon 5 adım, `milestone_templates`), KPI'lar (4 ortak + girişimin kendi), Başarılar (sitede yalnız girişim onaylı, `public_achievements`). Hatırlatma: `hatirlatma` fonksiyonu, cron `panel-hatirlatma-daily` 06:00 UTC, ayın 1'i KPI, kilometre taşına 7 ve 1 gün kala; `panel_reminder_log` tekrarı önler. Resend ayarı yokken yalnız kayda yazar.
+- 6.4 Fırsatlar: yönlendirmede son tarih (`deadline_at`) ve durum (Başvuracağım, Geçtim, Başvurdum, Kabul, Ret). Kabul taslak başarı açar, Başvuracağım yol haritasına adım ekler. Durum saatlik çekmeyle Yönetim'e gider.
+- 6.5 Destek talepleri ve 6.8 moderasyon Çağan'ın kararıyla yapılmadı (13/12/2026).
+- 6.8 Site yönetimi (yönetici panelde): Girişimler (panel durumu, ilerleme, salt okunur panel görünümü), Üyeler (rol, askı, KVKK silme), Şablonlar, Hatırlatmalar, İşlem kaydı (`audit_log`, kişisel değer tutmaz). Üye işlemleri ve kayıt iki adımlı doğrulama (TOTP, aal2) ister.
+- sync-contract-v4: `invite_emails`, `deadline_at`, `status` alanları (hepsi isteğe bağlı).
+- Çağan'ı bekliyor: panel için Cloudflare Pages projesi ve adresi; Topluluk secrets `PANEL_URL`, `RESEND_API_KEY`, `RESEND_FROM`; Vault `hatirlatma_url`; Auth redirect listesine panel adresi; Auth'ta MFA TOTP açık olmalı; migration'ların prod'a uygulanması ve sync-in, sync-out, hatirlatma deploy.
+
 ## Aşama 6 (13/12/2026)
 
 Görev 6.5 (Destek talepleri) Çağan'ın 13/12/2026 kararıyla kalktı: girişim panelinde Destek talepleri ve Başvurular menüsü yok, 6.8'deki moderasyon da yok. 6.7 yer tutucu.
