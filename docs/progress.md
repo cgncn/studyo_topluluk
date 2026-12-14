@@ -1,5 +1,33 @@
 # İlerleme kaydı
 
+## Güncel durum (14/12/2026) — önce bunu oku
+
+Bu bölüm en güncel durumdur. Aşağıdaki eski "Çağan'ı bekliyor" listeleri (07/12) yalnızca geçmiş kaydıdır; maddelerin çoğu kapandı.
+
+**Adresler**
+- Site: https://joinstudyo.com (Pages projesi `studyo-topluluk`; www ve joinstudyo.com.tr buraya yönlenir).
+- Yönetim: https://studyo-yonetim.pages.dev.
+- Girişim paneli: henüz yayında değil. Önerilen Pages projesi `studyo-girisim-paneli`, alan adı `panel.joinstudyo.com`.
+- Supabase: Yönetim `jnuegzldptobkhqowunk`, Topluluk `wztqdgbyoiizkudzpqns`.
+
+**Canlıda olanlar:** Aşama 0-5, 4B (4B.1-4B.14), 5.6, 5.7, 5B.1-5B.7, site geri bildirim paketleri (giriş, liquid glass, etkinlik detayı, iz duvarı, mikro animasyonlar), onboarding formları ve Ek bilgi, Aşama 6 (6.1-6.4, 6.6, 6.8). 6.5 Destek talepleri iptal edildi.
+
+**Kapanan eski maddeler:** alan adı (joinstudyo.com alındı), Zoho Mail, Resend alan adı doğrulaması, Topluluk Auth Site URL (https://joinstudyo.com), Topluluk özel SMTP (Resend, noreply@joinstudyo.com) ve Türkçe tasarımlı e-posta şablonları, `PUBLIC_SITE_URL`, harita (artık kendi statik SVG çizimimiz; karo sağlayıcısı kararı düştü).
+
+**Çağan'ı bekliyor**
+1. Topluluk'ta admin olacak hesabı seçmek (şu an hiç admin yok; Site yönetimi açılmaz).
+2. Girişim paneli Pages projesi: build `pnpm --filter "@topluluk/girisim-paneli..." build`, çıktı `apps/girisim-paneli/dist`, env `NODE_VERSION=22`, `PNPM_VERSION=10.32.1`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; özel alan adı `panel.joinstudyo.com`.
+3. Topluluk Auth > Redirect URLs listesine panel adresleri (`/**`).
+4. Topluluk Edge Function secret `RESEND_API_KEY` (yeni Resend anahtarı). Ardından `PANEL_URL`, `RESEND_FROM`, Vault `hatirlatma_url` girilir.
+5. Yönetim `RESEND_FROM` hâlâ `onboarding@resend.dev` ise `Stüdyo <noreply@joinstudyo.com>` yapılmalı.
+6. `sync-contract-v4` etiketi: topluluk `9e99a44` commit'ine, Mac'ten.
+7. Görev 6.7: bağımsız girişim başvurusunun alanları, koşulları, değerlendirme süreci.
+8. KVKK, kullanım şartları (hukukçu onayı); sonra Kuruluş formlarını açmak (`founding_settings.forms_open` şu an false).
+9. Sosyal giriş sağlayıcıları (Google, LinkedIn, GitHub; 14/12 itibarıyla hiçbiri kullanılmadı, açık olup olmadıkları panelden kontrol edilmeli); geri dönüş adresi `https://wztqdgbyoiizkudzpqns.supabase.co/auth/v1/callback`.
+10. İçerik: iki yazının onayı, iz duvarı kayıtları ve fotoğrafları, ofis duvarı fotoğrafı (`iz-duvari-arka`), çizim sahnesi dosyası.
+
+**Sıradaki geliştirme:** Görev 6.7 (karar gelince), sonra Aşama 7 ve 8.
+
 ## Aşama 6.6: Yatırımlar ve Raporlar sayfaları (13/12/2026)
 
 - `public_investment_totals` (toplam, sayı) ve `public_investments` (şirket adı, kapanış yılı) görünümleri; şirket bazında tutar ve yatırımcı yok.
@@ -169,7 +197,7 @@ Bu çalışmada yönerge sırasıyla yapıldı: dört Excel production'a aktarı
 - Topluluk (`studyo-topluluk`, wztqdgbyoiizkudzpqns): tüm migration'lar `20261207130000_member_profiles.sql` dahil uygulandı (başvuru formu, `public_startups.id`, üye profilleri ve `avatars` kovası). Edge Function'lar: `sync-in`, `sync-out`. Site Cloudflare Pages'te yayında: `studyo-topluluk.pages.dev` (alan adı henüz yok, aşağıda 1).
 - Zaten ayarlı olanlar: iki projede aynı `SYNC_SECRET`, Yönetim'de `TOPLULUK_SYNC_URL` ve `PANEL_URL`, Vault'ta `cek_url`. Yalnızca `sb_publishable_` ve `sb_secret_` anahtarları kullanılıyor; eski (legacy) anahtar hiçbir kodda okunmuyor.
 
-### Çağan'ı bekliyor
+### Çağan'ı bekliyor (07/12/2026, ESKİ — güncel liste en üstte)
 
 1. **Alan adı al (studyo.com vb. araştır).** Uygun alan adlarını ve fiyatlarını araştır, birini al. Pek çok madde buna bağlı: Resend gönderen adresi (2), sitenin ve panelin adresi, Topluluk Auth Site URL'si (6), `PUBLIC_SITE_URL`. Site şimdilik `studyo-topluluk.pages.dev` adresinde.
 2. **Resend gönderen alan adı (Görev 5.5).** Anahtar girildi ve hatırlatma e-postası uçtan uca çalıştı (aşağıda "Doğrulama"). Ama `RESEND_FROM` şu an Resend'in deneme göndericisi `onboarding@resend.dev`; bu gönderici yalnızca Resend hesabının sahibine e-posta atabilir, ekibin diğer üyelerine gitmez. Alan adını aldıktan sonra Resend'de doğrula (DNS kayıtları) ve: `npx supabase secrets set RESEND_FROM="Stüdyo <hatirlatma@alanadin>" --project-ref jnuegzldptobkhqowunk`.
